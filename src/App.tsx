@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ArrowRight,
   CheckCircle2,
   ChevronDown,
   Database,
@@ -807,185 +806,182 @@ export default function App() {
       {/* =================================================================
           INTERACTIVE WORKSPACE SHELL (80% CLEAN GRAY CANVAS, HIDDEN ON PRINT)
           ================================================================= */}
-      <div className="no-print min-h-screen lg:h-screen flex flex-col bg-[#DCE0E5] text-[#141B24]">
-        {/* TOP BAR: BRAND | 5 NAV LINKS | VISIBLE SIGN IN / SIGN UP OR ACCOUNT MENU + CTA */}
-        <header className="sticky top-0 z-30 h-14 shrink-0 bg-white border-b border-[#CBD5E1] px-3 sm:px-5 lg:px-7 flex items-center justify-between gap-3">
-          {/* Zone 1: Brand Wordmark */}
-          <button
-            type="button"
-            onClick={() => setActiveTab('home')}
-            className="flex items-center gap-2 text-left whitespace-nowrap shrink-0 cursor-pointer"
+      <div className="no-print min-h-screen lg:h-screen w-full max-w-full overflow-x-hidden flex flex-col bg-[#DCE0E5] text-[#141B24]">
+        {/* TOP BAR: CLEAN 3-ZONE HEADER — BRAND | 5 NAV LINKS | ACCOUNT / AUTH (+ PDF IN EDITOR) */}
+        <header className="sticky top-0 z-30 h-15 shrink-0 bg-white/95 backdrop-blur-md border-b border-[#CBD5E1] shadow-[0_1px_3px_rgba(20,27,36,0.04)]">
+          <div
+            className={`h-full w-full mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 ${
+              isFrontView ? 'max-w-[1280px]' : ''
+            }`}
           >
-            <svg
-              width="26"
-              height="26"
-              viewBox="0 0 32 32"
-              fill="none"
-              aria-hidden="true"
-              className="shrink-0"
+            {/* Zone 1: Brand Wordmark */}
+            <button
+              type="button"
+              onClick={() => setActiveTab('home')}
+              className="flex items-center gap-2.5 text-left whitespace-nowrap shrink-0 cursor-pointer group"
             >
-              <rect
-                x="4"
-                y="2"
-                width="20"
-                height="26"
-                rx="4"
-                fill="#FFFFFF"
-                stroke="#1E3A5F"
-                strokeWidth="2"
-              />
-              <path
-                d="M4 6C4 3.79086 5.79086 2 8 2H20C22.2091 2 24 3.79086 24 6V9H4V6Z"
-                fill="#0F5C6E"
-              />
-              <rect x="8" y="13" width="12" height="2" rx="1" fill="#1E3A5F" />
-              <rect x="8" y="18" width="9" height="2" rx="1" fill="#25B9C5" />
-              <circle cx="24" cy="24" r="6" fill="#F5A000" />
-            </svg>
-            <span className="font-display text-sm sm:text-base font-bold tracking-tight text-[#1E3A5F]">
-              EuroFlow CV
-            </span>
-          </button>
+              <svg
+                width="28"
+                height="28"
+                viewBox="0 0 32 32"
+                fill="none"
+                aria-hidden="true"
+                className="shrink-0 transition-transform duration-150 group-hover:scale-105"
+              >
+                <rect
+                  x="4"
+                  y="2"
+                  width="20"
+                  height="26"
+                  rx="4"
+                  fill="#FFFFFF"
+                  stroke="#1E3A5F"
+                  strokeWidth="2"
+                />
+                <path
+                  d="M4 6C4 3.79086 5.79086 2 8 2H20C22.2091 2 24 3.79086 24 6V9H4V6Z"
+                  fill="#0F5C6E"
+                />
+                <rect x="8" y="13" width="12" height="2" rx="1" fill="#1E3A5F" />
+                <rect x="8" y="18" width="9" height="2" rx="1" fill="#25B9C5" />
+                <circle cx="24" cy="24" r="6" fill="#F5A000" />
+              </svg>
+              <span className="font-display text-[15px] sm:text-base font-bold tracking-tight text-[#1E3A5F]">
+                EuroFlow CV
+              </span>
+            </button>
 
-          {/* Zone 2: 5 Clean Single-Line Navigation Links */}
-          <nav
-            aria-label="Workspace views"
-            className="hidden lg:flex items-center gap-6 h-full"
-          >
-            {topNavItems.map((tab) => {
-              const active =
-                activeTab === tab.id ||
-                (tab.id === 'content' && activeTab === 'backup');
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => handleTopTabClick(tab.id)}
-                  className={`h-full inline-flex items-center text-sm font-semibold border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    active
-                      ? 'border-[#0F5C6E] text-[#1E3A5F]'
-                      : 'border-transparent text-[#4A5568] hover:text-[#1E3A5F]'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
-          </nav>
+            {/* Zone 2: 5 Clean Single-Line Navigation Links */}
+            <nav
+              aria-label="Workspace views"
+              className="hidden lg:flex items-center gap-7 h-full"
+            >
+              {topNavItems.map((tab) => {
+                const active =
+                  activeTab === tab.id ||
+                  (tab.id === 'content' && activeTab === 'backup');
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => handleTopTabClick(tab.id)}
+                    className={`h-full inline-flex items-center text-sm font-semibold border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      active
+                        ? 'border-[#0F5C6E] text-[#1E3A5F]'
+                        : 'border-transparent text-[#4A5568] hover:text-[#1E3A5F]'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </nav>
 
-          {/* Zone 3: Visible Sign In / Sign Up (or Account Session Menu) + Primary Action CTA */}
-          <div className="flex items-center gap-2 shrink-0">
-            {authUser ? (
-              <div ref={accountMenuRef} className="relative">
-                <button
-                  type="button"
-                  onClick={() => setIsAccountMenuOpen((o) => !o)}
-                  aria-expanded={isAccountMenuOpen}
-                  className="inline-flex items-center gap-2 rounded-lg border border-[#CBD5E1] bg-[#F4F6F8] hover:bg-[#E2E6EC] px-2.5 py-1.5 text-xs font-semibold text-[#1E3A5F] transition-colors whitespace-nowrap cursor-pointer"
-                >
-                  <span className="w-6 h-6 rounded-full bg-[#1E3A5F] text-white font-display text-[11px] font-bold flex items-center justify-center shrink-0">
-                    {userInitials}
-                  </span>
-                  <span className="hidden sm:inline max-w-[110px] truncate">
-                    {authUser.fullName.split(' ')[0]}
-                  </span>
-                  <ChevronDown className="w-3.5 h-3.5 text-[#64748B]" />
-                </button>
+            {/* Zone 3: Perfectly Aligned Sign In / Sign Up (or Account Menu) + Editor PDF Action */}
+            <div className="flex items-center gap-2 shrink-0">
+              {authUser ? (
+                <div ref={accountMenuRef} className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setIsAccountMenuOpen((o) => !o)}
+                    aria-expanded={isAccountMenuOpen}
+                    className="h-9 inline-flex items-center gap-2 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] hover:bg-[#EDF2F7] hover:border-[#94A3B8] px-2.5 sm:px-3 text-xs font-semibold text-[#1E3A5F] transition-colors whitespace-nowrap cursor-pointer"
+                  >
+                    <span className="w-6 h-6 rounded-full bg-[#1E3A5F] text-white font-display text-[11px] font-bold flex items-center justify-center shrink-0">
+                      {userInitials}
+                    </span>
+                    <span className="hidden sm:inline max-w-[110px] truncate">
+                      {authUser.fullName.split(' ')[0]}
+                    </span>
+                    <ChevronDown className="w-3.5 h-3.5 text-[#64748B]" />
+                  </button>
 
-                {isAccountMenuOpen && (
-                  <div className="absolute right-0 mt-1.5 w-60 rounded-xl border border-[#CBD5E1] bg-white shadow-xl py-1.5 z-50">
-                    <div className="px-3.5 py-2.5 border-b border-[#E2E8F0]">
-                      <div className="text-xs font-bold text-[#1E3A5F] truncate">
-                        {authUser.fullName}
+                  {isAccountMenuOpen && (
+                    <div className="absolute right-0 mt-2 w-60 rounded-2xl border border-[#CBD5E1] bg-white shadow-[0_14px_32px_rgba(30,58,95,0.16)] py-1.5 z-50">
+                      <div className="px-4 py-3 border-b border-[#E2E8F0]">
+                        <div className="text-xs font-bold text-[#1E3A5F] truncate">
+                          {authUser.fullName}
+                        </div>
+                        <div className="text-[11px] text-[#64748B] truncate mt-0.5">
+                          {authUser.email}
+                        </div>
+                        <div className="mt-1.5 inline-flex items-center gap-1 rounded-md bg-[#E8EBCB] px-2 py-0.5 text-[10px] font-bold text-[#2B4C3F]">
+                          Active Session · {authUser.provider === 'google' ? 'Google' : 'Email'}
+                        </div>
                       </div>
-                      <div className="text-[11px] text-[#64748B] truncate">
-                        {authUser.email}
-                      </div>
-                      <div className="mt-1 inline-flex items-center gap-1 rounded bg-[#E8EBCB] px-1.5 py-0.5 text-[10px] font-bold text-[#2B4C3F]">
-                        Active Session · {authUser.provider === 'google' ? 'Google' : 'Email'}
-                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsAccountMenuOpen(false);
+                          handleSaveCVToAccount();
+                        }}
+                        className="w-full px-4 py-2.5 text-left text-xs font-semibold text-[#1E3A5F] hover:bg-[#F4F6F8] flex items-center gap-2.5 cursor-pointer"
+                      >
+                        <Save className="w-3.5 h-3.5 text-[#0F5C6E]" />
+                        Save Current CV
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={handleOpenMyResumes}
+                        className="w-full px-4 py-2.5 text-left text-xs font-semibold text-[#1E3A5F] hover:bg-[#F4F6F8] flex items-center justify-between gap-2 cursor-pointer"
+                      >
+                        <span className="inline-flex items-center gap-2.5">
+                          <FolderOpen className="w-3.5 h-3.5 text-[#0F5C6E]" />
+                          My Resumes
+                        </span>
+                        <span className="font-mono-tabular text-[11px] font-bold text-[#0F5C6E] bg-[#E6F7F8] px-2 py-0.5 rounded-md">
+                          {savedCVs.length}
+                        </span>
+                      </button>
+
+                      <div className="my-1 border-t border-[#E2E8F0]" />
+
+                      <button
+                        type="button"
+                        onClick={handleSignOut}
+                        className="w-full px-4 py-2.5 text-left text-xs font-semibold text-red-700 hover:bg-red-50 flex items-center gap-2.5 cursor-pointer"
+                      >
+                        <LogOut className="w-3.5 h-3.5" />
+                        Sign Out
+                      </button>
                     </div>
+                  )}
+                </div>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => openAuthDialog('signin')}
+                    className="h-9 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3 sm:px-3.5 text-xs font-semibold text-[#1E3A5F] hover:border-[#0F5C6E] hover:bg-[#F4F6F8] transition-all whitespace-nowrap cursor-pointer"
+                  >
+                    <LogIn className="w-3.5 h-3.5 text-[#0F5C6E] shrink-0" />
+                    <span>Sign In</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openAuthDialog('signup')}
+                    className="h-9 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1E3A5F] px-3 sm:px-3.5 text-xs font-semibold text-white hover:bg-[#0F5C6E] shadow-xs transition-all whitespace-nowrap cursor-pointer"
+                  >
+                    <UserPlus className="w-3.5 h-3.5 text-[#25B9C5] shrink-0" />
+                    <span>Sign Up</span>
+                  </button>
+                </div>
+              )}
 
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsAccountMenuOpen(false);
-                        handleSaveCVToAccount();
-                      }}
-                      className="w-full px-3.5 py-2 text-left text-xs font-semibold text-[#1E3A5F] hover:bg-[#F4F6F8] flex items-center gap-2 cursor-pointer"
-                    >
-                      <Save className="w-3.5 h-3.5 text-[#0F5C6E]" />
-                      Save Current CV
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={handleOpenMyResumes}
-                      className="w-full px-3.5 py-2 text-left text-xs font-semibold text-[#1E3A5F] hover:bg-[#F4F6F8] flex items-center justify-between gap-2 cursor-pointer"
-                    >
-                      <span className="inline-flex items-center gap-2">
-                        <FolderOpen className="w-3.5 h-3.5 text-[#0F5C6E]" />
-                        My Resumes
-                      </span>
-                      <span className="font-mono-tabular text-[11px] text-[#0F5C6E] bg-[#E6F7F8] px-1.5 py-0.5 rounded">
-                        {savedCVs.length}
-                      </span>
-                    </button>
-
-                    <div className="my-1 border-t border-[#E2E8F0]" />
-
-                    <button
-                      type="button"
-                      onClick={handleSignOut}
-                      className="w-full px-3.5 py-2 text-left text-xs font-semibold text-red-700 hover:bg-red-50 flex items-center gap-2 cursor-pointer"
-                    >
-                      <LogOut className="w-3.5 h-3.5" />
-                      Sign Out
-                    </button>
-                  </div>
-                )}
-              </div>
-            ) : (
-              <div className="flex items-center gap-1.5">
+              {!isFrontView && (
                 <button
                   type="button"
-                  onClick={() => openAuthDialog('signin')}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-[#1E3A5F] hover:border-[#0F5C6E] hover:bg-[#F4F6F8] transition-colors whitespace-nowrap cursor-pointer"
+                  onClick={handlePrintPDF}
+                  className="h-9 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#F5A000] px-3 sm:px-4 text-xs sm:text-sm font-bold text-[#141B24] hover:bg-[#DC8F00] shadow-xs transition-all whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <LogIn className="w-3.5 h-3.5 text-[#0F5C6E]" />
-                  <span>Sign In</span>
+                  <Printer className="w-4 h-4 shrink-0" />
+                  <span className="hidden sm:inline">Print / Save A4 PDF</span>
+                  <span className="sm:hidden">PDF</span>
                 </button>
-                <button
-                  type="button"
-                  onClick={() => openAuthDialog('signup')}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#1E3A5F] px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#0F5C6E] transition-colors whitespace-nowrap cursor-pointer"
-                >
-                  <UserPlus className="w-3.5 h-3.5 text-[#25B9C5]" />
-                  <span>Sign Up</span>
-                </button>
-              </div>
-            )}
-
-            {isFrontView ? (
-              <button
-                type="button"
-                onClick={() => handleTopTabClick('content')}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#F5A000] px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-bold text-[#141B24] hover:bg-[#DC8F00] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <span>Open Editor</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={handlePrintPDF}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#F5A000] px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-bold text-[#141B24] hover:bg-[#DC8F00] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <Printer className="w-4 h-4" />
-                <span className="hidden sm:inline">Print / Save A4 PDF</span>
-                <span className="sm:hidden">PDF</span>
-              </button>
-            )}
+              )}
+            </div>
           </div>
         </header>
 
@@ -1011,13 +1007,13 @@ export default function App() {
           />
         ) : (
           <>
-            {/* MOBILE 3-OPTION COLORED ROUNDED BOX ROW (CLEAN PAGE ALIGNMENT + GENEROUS GAPS) */}
+            {/* MOBILE 3-OPTION COLORED ROUNDED BOX ROW (SYMMETRICAL 3-COLUMN GRID + CLEAN GAPS) */}
             <div className="lg:hidden bg-[#E2E6EC] border-b border-[#CBD5E1] px-4 py-3">
-              <div className="flex flex-wrap sm:flex-nowrap items-stretch gap-2.5">
+              <div className="grid grid-cols-3 gap-2.5">
                 <button
                   type="button"
                   onClick={() => handleMobileSwitch('design')}
-                  className={`flex-1 min-w-[104px] inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+                  className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl border px-2 sm:px-3 py-2 text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                     mobilePane === 'design'
                       ? 'bg-[#0F5C6E] text-white border-[#0F5C6E] shadow-sm'
                       : 'bg-[#E6F7F8] text-[#0F5C6E] border-[#9ADBE2] hover:bg-[#d7f2f4]'
@@ -1030,7 +1026,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => handleMobileSwitch('edit-ai')}
-                  className={`flex-1 min-w-[104px] inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+                  className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl border px-2 sm:px-3 py-2 text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                     mobilePane === 'edit-ai'
                       ? 'bg-[#1E3A5F] text-white border-[#1E3A5F] shadow-sm'
                       : 'bg-[#EDF2F7] text-[#1E3A5F] border-[#B9C9DC] hover:bg-[#e1eaf3]'
@@ -1043,7 +1039,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => handleMobileSwitch('preview')}
-                  className={`flex-1 min-w-[104px] inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+                  className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl border px-2 sm:px-3 py-2 text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                     mobilePane === 'preview'
                       ? 'bg-[#F5A000] text-[#141B24] border-[#DC8F00] shadow-sm'
                       : 'bg-[#FFF5DC] text-[#7A4F00] border-[#F2C96B] hover:bg-[#ffedc2]'
@@ -1068,11 +1064,11 @@ export default function App() {
               >
                 {/* Mobile Sub-tabs for Edit Pane */}
                 {mobilePane === 'edit-ai' && (
-                  <div className="lg:hidden flex items-center gap-1.5 px-3 pt-2 bg-white border-b border-[#CBD5E1] overflow-x-auto">
+                  <div className="lg:hidden grid grid-cols-4 bg-white border-b border-[#CBD5E1] px-2">
                     {(
                       [
                         ['content', 'CV Form'],
-                        ['cover-letter', 'Cover Letter'],
+                        ['cover-letter', 'Letter'],
                         ['ai', `AI (${aiSummary.contentSuggestions.length})`],
                         ['backup', 'Backup'],
                       ] as const
@@ -1081,7 +1077,7 @@ export default function App() {
                         key={id}
                         type="button"
                         onClick={() => handleTopTabClick(id)}
-                        className={`px-3 py-2 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                        className={`h-10 inline-flex items-center justify-center px-2 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap cursor-pointer ${
                           activeTab === id
                             ? 'border-[#0F5C6E] text-[#1E3A5F]'
                             : 'border-transparent text-[#4A5568]'
@@ -1093,46 +1089,46 @@ export default function App() {
                   </div>
                 )}
 
-                {/* Editor Utility Strip: Scan NID / Passport, LinkedIn, Save CV, My Resumes, Undo/Redo, JSON, Sample, Clear */}
-                <div className="bg-white border-b border-[#CBD5E1] px-3.5 py-2 flex items-center justify-between gap-2 flex-wrap">
+                {/* Editor Utility Strip: Uniform h-8 Rounded Buttons, Clean Alignment */}
+                <div className="bg-white border-b border-[#CBD5E1] px-4 py-2.5 flex items-center justify-between gap-2 flex-wrap">
                   <div className="flex items-center gap-1.5 flex-wrap">
                     <button
                       type="button"
                       onClick={() => setIsScannerOpen(true)}
-                      className="inline-flex items-center gap-1.5 rounded-md border border-[#D4DAA8] bg-[#E8EBCB] px-2.5 py-1 text-xs font-bold text-[#2B4C3F] hover:bg-[#dfe4bc] transition-colors whitespace-nowrap cursor-pointer"
+                      className="h-8 inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#D4DAA8] bg-[#E8EBCB] px-2.5 text-xs font-bold text-[#2B4C3F] hover:bg-[#dfe4bc] transition-colors whitespace-nowrap cursor-pointer"
                       title="Scan NID / Passport or Import PDF / DOC CV"
                     >
-                      <FileScan className="w-3.5 h-3.5 text-[#0F5C6E]" />
-                      Scan NID / Passport
+                      <FileScan className="w-3.5 h-3.5 text-[#0F5C6E] shrink-0" />
+                      <span>Scan NID / Passport</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => setIsSocialModalOpen(true)}
-                      className="inline-flex items-center gap-1.5 rounded-md bg-[#1E3A5F] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#0F5C6E] transition-colors whitespace-nowrap cursor-pointer"
+                      className="h-8 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#1E3A5F] px-2.5 text-xs font-semibold text-white hover:bg-[#0F5C6E] transition-colors whitespace-nowrap cursor-pointer"
                       title="LinkedIn & Social ID / Profile Auto-Place"
                     >
-                      <Link2 className="w-3.5 h-3.5 text-[#25B9C5]" />
-                      LinkedIn
+                      <Link2 className="w-3.5 h-3.5 text-[#25B9C5] shrink-0" />
+                      <span>LinkedIn</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => handleSaveCVToAccount()}
-                      className="inline-flex items-center gap-1 rounded-md border border-[#25B9C5]/60 bg-[#E6F7F8] px-2.5 py-1 text-xs font-bold text-[#0F5C6E] hover:bg-[#25B9C5]/20 transition-colors whitespace-nowrap cursor-pointer"
+                      className="h-8 inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#25B9C5]/60 bg-[#E6F7F8] px-2.5 text-xs font-bold text-[#0F5C6E] hover:bg-[#25B9C5]/20 transition-colors whitespace-nowrap cursor-pointer"
                       title="Save CV to your account (My Resumes)"
                     >
-                      <Save className="w-3.5 h-3.5" />
-                      Save CV
+                      <Save className="w-3.5 h-3.5 shrink-0" />
+                      <span>Save CV</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={handleOpenMyResumes}
-                      className="inline-flex items-center gap-1 rounded-md border border-[#CBD5E1] bg-white px-2 py-1 text-xs font-semibold text-[#1E3A5F] hover:bg-[#F4F6F8] transition-colors whitespace-nowrap cursor-pointer"
+                      className="h-8 inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-2.5 text-xs font-semibold text-[#1E3A5F] hover:bg-[#F4F6F8] transition-colors whitespace-nowrap cursor-pointer"
                       title="Open Multi-CV Dashboard (My Resumes)"
                     >
-                      <FolderOpen className="w-3.5 h-3.5 text-[#0F5C6E]" />
+                      <FolderOpen className="w-3.5 h-3.5 text-[#0F5C6E] shrink-0" />
                       <span className="hidden sm:inline">My Resumes</span>
                       {authUser && (
                         <span className="font-mono-tabular text-[10px] text-[#0F5C6E]">
@@ -1141,12 +1137,12 @@ export default function App() {
                       )}
                     </button>
 
-                    <div className="inline-flex items-center rounded-md border border-[#CBD5E1] bg-white overflow-hidden">
+                    <div className="h-8 inline-flex items-center rounded-lg border border-[#CBD5E1] bg-white overflow-hidden">
                       <button
                         type="button"
                         onClick={handleUndo}
                         disabled={historyPast.length === 0}
-                        className="p-1.5 text-[#4A5568] hover:bg-[#F4F6F8] hover:text-[#1E3A5F] disabled:opacity-35 cursor-pointer"
+                        className="h-full px-2 text-[#4A5568] hover:bg-[#F4F6F8] hover:text-[#1E3A5F] disabled:opacity-35 cursor-pointer"
                         title="Undo (Ctrl/Cmd+Z)"
                         aria-label="Undo"
                       >
@@ -1156,7 +1152,7 @@ export default function App() {
                         type="button"
                         onClick={handleRedo}
                         disabled={historyFuture.length === 0}
-                        className="p-1.5 border-l border-[#CBD5E1] text-[#4A5568] hover:bg-[#F4F6F8] hover:text-[#1E3A5F] disabled:opacity-35 cursor-pointer"
+                        className="h-full px-2 border-l border-[#CBD5E1] text-[#4A5568] hover:bg-[#F4F6F8] hover:text-[#1E3A5F] disabled:opacity-35 cursor-pointer"
                         title="Redo (Ctrl/Cmd+Shift+Z)"
                         aria-label="Redo"
                       >
@@ -1165,7 +1161,7 @@ export default function App() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-1.5 flex-wrap">
                     <span className="hidden 2xl:inline-flex items-center gap-1 text-[11px] text-[#64748B] font-mono-tabular whitespace-nowrap mr-0.5">
                       <CheckCircle2 className="w-3 h-3 text-[#2B4C3F] shrink-0" />
                       {lastSavedTime}
@@ -1176,10 +1172,10 @@ export default function App() {
                         setActiveTab('ai');
                         setMobilePane('edit-ai');
                       }}
-                      className="inline-flex items-center gap-1 rounded-md border border-[#0F5C6E]/30 bg-[#E6F7F8]/70 px-2 py-1 text-xs font-semibold text-[#0F5C6E] hover:bg-[#E6F7F8] transition-colors whitespace-nowrap cursor-pointer"
+                      className="h-8 inline-flex items-center justify-center gap-1 rounded-lg border border-[#0F5C6E]/30 bg-[#E6F7F8]/70 px-2.5 text-xs font-semibold text-[#0F5C6E] hover:bg-[#E6F7F8] transition-colors whitespace-nowrap cursor-pointer"
                       title="Europass Readiness Score — click for AI Auto-Suggest"
                     >
-                      <Sparkles className="w-3 h-3" />
+                      <Sparkles className="w-3 h-3 shrink-0" />
                       <span className="font-mono-tabular">{aiSummary.readinessScore}%</span>
                     </button>
                     <button
@@ -1188,28 +1184,30 @@ export default function App() {
                         setActiveTab('backup');
                         setMobilePane('edit-ai');
                       }}
-                      className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                      className={`h-8 inline-flex items-center justify-center gap-1 rounded-lg border px-2.5 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
                         activeTab === 'backup'
                           ? 'border-[#0F5C6E] bg-[#1E3A5F] text-white'
                           : 'border-[#CBD5E1] bg-white text-[#141B24] hover:bg-[#F4F6F8]'
                       }`}
                       title="JSON Backup, Snapshots & Standalone HTML"
                     >
-                      <Database className="w-3.5 h-3.5" />
-                      JSON
+                      <Database className="w-3.5 h-3.5 shrink-0" />
+                      <span>JSON</span>
                     </button>
                     <button
                       type="button"
                       onClick={handleLoadSample}
-                      className="inline-flex items-center gap-1 rounded-md border border-[#CBD5E1] bg-white px-2 py-1 text-xs font-medium text-[#141B24] hover:bg-[#F4F6F8] transition-colors whitespace-nowrap cursor-pointer"
+                      className="h-8 inline-flex items-center justify-center gap-1 rounded-lg border border-[#CBD5E1] bg-white px-2.5 text-xs font-medium text-[#141B24] hover:bg-[#F4F6F8] transition-colors whitespace-nowrap cursor-pointer"
                     >
-                      <RotateCcw className="w-3.5 h-3.5 text-[#0F5C6E]" />
-                      Sample
+                      <RotateCcw className="w-3.5 h-3.5 text-[#0F5C6E] shrink-0" />
+                      <span>Sample</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => setShowClearConfirm(true)}
-                      className="inline-flex items-center gap-1 rounded-md border border-[#CBD5E1] bg-white px-2 py-1 text-xs font-medium text-[#64748B] hover:border-red-200 hover:bg-red-50 hover:text-red-700 transition-colors whitespace-nowrap cursor-pointer"
+                      className="h-8 w-8 inline-flex items-center justify-center rounded-lg border border-[#CBD5E1] bg-white text-[#64748B] hover:border-red-200 hover:bg-red-50 hover:text-red-700 transition-colors cursor-pointer"
+                      title="Clear all CV fields"
+                      aria-label="Clear all fields"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -1218,14 +1216,14 @@ export default function App() {
 
                 {/* Sub-switcher inside Design & Order pane for Templates vs Drag-and-Drop Section Order */}
                 {activeTab === 'templates' && (
-                  <div className="bg-white border-b border-[#CBD5E1] px-4 py-2 flex items-center gap-1.5">
+                  <div className="bg-white border-b border-[#CBD5E1] px-4 py-2.5 grid grid-cols-2 gap-2">
                     <button
                       type="button"
                       onClick={() => setDesignSubTab('gallery')}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                      className={`h-9 inline-flex items-center justify-center px-3 rounded-xl text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                         designSubTab === 'gallery'
-                          ? 'bg-[#1E3A5F] text-white'
-                          : 'text-[#4A5568] border border-transparent hover:bg-[#E2E6EC] hover:text-[#1E3A5F]'
+                          ? 'bg-[#1E3A5F] text-white shadow-xs'
+                          : 'bg-[#F4F6F8] text-[#4A5568] border border-[#CBD5E1] hover:bg-[#E2E6EC] hover:text-[#1E3A5F]'
                       }`}
                     >
                       {TEMPLATE_CATALOG.length} Templates &amp; Colors
@@ -1233,10 +1231,10 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setDesignSubTab('sections')}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                      className={`h-9 inline-flex items-center justify-center px-3 rounded-xl text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                         designSubTab === 'sections'
-                          ? 'bg-[#1E3A5F] text-white'
-                          : 'text-[#4A5568] border border-transparent hover:bg-[#E2E6EC] hover:text-[#1E3A5F]'
+                          ? 'bg-[#1E3A5F] text-white shadow-xs'
+                          : 'bg-[#F4F6F8] text-[#4A5568] border border-[#CBD5E1] hover:bg-[#E2E6EC] hover:text-[#1E3A5F]'
                       }`}
                     >
                       Section Order (Drag &amp; Drop)
@@ -1309,11 +1307,11 @@ export default function App() {
                   mobilePane === 'preview' ? 'flex' : 'hidden'
                 } lg:flex flex-1 flex-col bg-[#DCE0E5] min-w-0 min-h-0`}
               >
-                {/* Preview Control Toolbar */}
-                <div className="bg-white border-b border-[#CBD5E1] px-4 py-2 flex items-center justify-between gap-2 flex-wrap">
+                {/* Preview Control Toolbar: Uniform h-8 Baseline Alignment */}
+                <div className="bg-white border-b border-[#CBD5E1] px-4 py-2.5 flex items-center justify-between gap-2.5 flex-wrap">
                   {/* Document Mode + FlowCV Template Picker Modal Trigger */}
                   <div className="flex items-center gap-2 flex-wrap">
-                    <div className="flex items-center gap-0.5 bg-[#E2E6EC] p-1 rounded-lg">
+                    <div className="h-8 inline-flex items-center gap-0.5 bg-[#E2E6EC] p-0.5 rounded-lg">
                       {(
                         [
                           ['cv', 'CV'],
@@ -1325,7 +1323,7 @@ export default function App() {
                           key={mode}
                           type="button"
                           onClick={() => setPreviewMode(mode)}
-                          className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                          className={`h-7 px-2.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                             previewMode === mode
                               ? 'bg-white text-[#1E3A5F] shadow-xs border border-[#25B9C5]/40'
                               : 'text-[#4A5568] hover:text-[#141B24]'
@@ -1340,19 +1338,19 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setIsTemplateModalOpen(true)}
-                      className="inline-flex items-center gap-2 rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-bold text-[#1E3A5F] hover:border-[#0F5C6E] hover:bg-[#F4F6F8] transition-colors whitespace-nowrap cursor-pointer"
+                      className="h-8 inline-flex items-center gap-2 rounded-lg border border-[#CBD5E1] bg-white px-3 text-xs font-bold text-[#1E3A5F] hover:border-[#0F5C6E] hover:bg-[#F4F6F8] transition-colors whitespace-nowrap cursor-pointer"
                       title="Open FlowCV-style Template Gallery with live miniature A4 previews"
                     >
-                      <LayoutTemplate className="w-3.5 h-3.5 text-[#0F5C6E]" />
+                      <LayoutTemplate className="w-3.5 h-3.5 text-[#0F5C6E] shrink-0" />
                       <span className="tracking-wide uppercase text-[11px]">
                         {activeTemplateMeta.uppercaseTitle}
                       </span>
-                      <ChevronDown className="w-3.5 h-3.5 text-[#64748B]" />
+                      <ChevronDown className="w-3.5 h-3.5 text-[#64748B] shrink-0" />
                     </button>
                   </div>
 
                   {/* Smart Layout, Density, Page Guides, Zoom, Print Preview, Page Count & PWA */}
-                  <div className="flex items-center gap-1.5 flex-wrap">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <button
                       type="button"
                       onClick={() =>
@@ -1367,7 +1365,7 @@ export default function App() {
                           true
                         )
                       }
-                      className={`px-2.5 py-1.5 rounded-md text-xs font-semibold border transition-colors whitespace-nowrap cursor-pointer ${
+                      className={`h-8 inline-flex items-center justify-center px-2.5 rounded-lg text-xs font-semibold border transition-colors whitespace-nowrap cursor-pointer ${
                         cvState.settings.smartLayout
                           ? 'bg-[#E6F7F8] text-[#0F5C6E] border-[#25B9C5]/45'
                           : 'bg-white text-[#64748B] border-[#CBD5E1] hover:text-[#141B24]'
@@ -1377,7 +1375,7 @@ export default function App() {
                       Smart Fit
                     </button>
 
-                    <div className="hidden xl:flex items-center gap-0.5 bg-[#E2E6EC] p-1 rounded-lg">
+                    <div className="hidden xl:inline-flex h-8 items-center gap-0.5 bg-[#E2E6EC] p-0.5 rounded-lg">
                       {(['compact', 'normal', 'spacious'] as FontScale[]).map((sz) => (
                         <button
                           key={sz}
@@ -1391,7 +1389,7 @@ export default function App() {
                               true
                             )
                           }
-                          className={`px-2 py-1 rounded text-[11px] font-semibold transition-colors cursor-pointer ${
+                          className={`h-7 px-2 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
                             cvState.settings.fontSize === sz
                               ? 'bg-white text-[#1E3A5F] shadow-xs'
                               : 'text-[#64748B] hover:text-[#141B24]'
@@ -1404,13 +1402,13 @@ export default function App() {
                     </div>
 
                     {/* Zoom Controls (Fit + 65% - 115%) */}
-                    <div className="flex items-center gap-0.5 bg-[#E2E6EC] p-1 rounded-lg font-mono-tabular">
+                    <div className="h-8 inline-flex items-center gap-0.5 bg-[#E2E6EC] p-0.5 rounded-lg font-mono-tabular">
                       {zoomOptions.map((z) => (
                         <button
                           key={String(z)}
                           type="button"
                           onClick={() => setZoomMode(z)}
-                          className={`px-1.5 py-1 rounded text-[11px] font-medium transition-colors cursor-pointer ${
+                          className={`h-7 px-2 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
                             zoomMode === z
                               ? 'bg-white text-[#141B24] shadow-xs'
                               : 'text-[#64748B] hover:text-[#141B24]'
@@ -1425,7 +1423,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setShowPageGuides((v) => !v)}
-                      className={`inline-flex items-center gap-1 px-2 py-1.5 rounded-md text-xs font-medium border transition-colors whitespace-nowrap cursor-pointer ${
+                      className={`h-8 inline-flex items-center justify-center gap-1 px-2.5 rounded-lg text-xs font-medium border transition-colors whitespace-nowrap cursor-pointer ${
                         showPageGuides
                           ? smartBreakCount > 0
                             ? 'bg-[#FFF5DC] text-[#7A4F00] border-[#F5A000]'
@@ -1434,7 +1432,7 @@ export default function App() {
                       }`}
                       title="Toggle A4 page-break boundary guides and Smart Page Break overflow alerts"
                     >
-                      <Scissors className="w-3.5 h-3.5" />
+                      <Scissors className="w-3.5 h-3.5 shrink-0" />
                       <span>
                         {smartBreakCount > 0 ? `${smartBreakCount} Break Alert` : 'Breaks'}
                       </span>
@@ -1445,10 +1443,10 @@ export default function App() {
                       type="button"
                       onClick={() => setIsPrintPreviewOpen(true)}
                       aria-pressed={isPrintPreviewOpen}
-                      className="inline-flex items-center gap-1.5 rounded-md bg-[#1E3A5F] px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-[#0F5C6E] transition-colors whitespace-nowrap cursor-pointer"
+                      className="h-8 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#1E3A5F] px-3 text-xs font-semibold text-white hover:bg-[#0F5C6E] transition-colors whitespace-nowrap cursor-pointer"
                       title="Open full-screen clean Print Preview & Quick Summary"
                     >
-                      <Maximize2 className="w-3.5 h-3.5 text-[#25B9C5]" />
+                      <Maximize2 className="w-3.5 h-3.5 text-[#25B9C5] shrink-0" />
                       <span>Print Preview</span>
                     </button>
 
@@ -1539,8 +1537,12 @@ export default function App() {
         {/* =================================================================
             MANDATORY FOOTER ON EVERY PAGE / VIEW (HIDDEN ON A4 PRINT)
             ================================================================= */}
-        <footer className="shrink-0 bg-white border-t border-[#CBD5E1] px-4 lg:px-7 py-2.5 text-xs text-[#4A5568]">
-          <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-1.5 text-center sm:text-left">
+        <footer className="shrink-0 bg-white border-t border-[#CBD5E1] px-4 sm:px-6 lg:px-8 py-3 text-xs text-[#4A5568]">
+          <div
+            className={`mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left ${
+              isFrontView ? 'max-w-[1280px]' : 'max-w-[1440px]'
+            }`}
+          >
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-4 gap-y-1">
               <span>
                 <strong className="font-semibold text-[#1E3A5F]">Web Page Creator:</strong>{' '}
@@ -1554,7 +1556,7 @@ export default function App() {
                 Sanaf Creative
               </span>
             </div>
-            <div className="text-[11px] font-semibold text-[#0F5C6E]">
+            <div className="text-[11px] font-semibold text-[#0F5C6E] tracking-wide">
               Connected with Supabase, GitHub &amp; TrebEdit
             </div>
           </div>

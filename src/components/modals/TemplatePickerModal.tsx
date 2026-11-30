@@ -112,37 +112,39 @@ export const TemplatePickerModal: React.FC<TemplatePickerModalProps> = ({
         </div>
 
         {/* FlowCV Category Filter Pill Bar + Instant Accent Swatch Strip */}
-        <div className="bg-white border-b border-[#E2E8F0] px-5 sm:px-6 py-3 flex items-center justify-between gap-4 flex-wrap">
-          <div className="flex flex-wrap items-center gap-1.5">
-            {TEMPLATE_CATEGORIES.map((cat) => {
-              const active = categoryFilter === cat.id;
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => setCategoryFilter(cat.id)}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all whitespace-nowrap cursor-pointer ${
-                    active
-                      ? 'bg-[#1E3A5F] text-white border-[#1E3A5F] shadow-xs'
-                      : 'bg-[#F4F6F8] text-[#4A5568] border-[#E2E8F0] hover:border-[#0F5C6E]/60 hover:text-[#1E3A5F] hover:bg-white'
-                  }`}
-                >
-                  <span>{cat.label}</span>
-                  <span
-                    className={`font-mono-tabular text-[11px] ${
-                      active ? 'text-[#25B9C5]' : 'text-[#64748B]'
+        <div className="bg-white border-b border-[#CBD5E1] px-5 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="overflow-x-auto no-scrollbar -mx-1 px-1">
+            <div className="flex items-center gap-1.5 min-w-max sm:min-w-0 sm:flex-wrap">
+              {TEMPLATE_CATEGORIES.map((cat) => {
+                const active = categoryFilter === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setCategoryFilter(cat.id)}
+                    className={`h-8 inline-flex items-center justify-center gap-1.5 px-3 rounded-xl text-xs font-semibold border transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                      active
+                        ? 'bg-[#1E3A5F] text-white border-[#1E3A5F] shadow-xs'
+                        : 'bg-[#F4F6F8] text-[#4A5568] border-[#E2E8F0] hover:border-[#0F5C6E]/60 hover:text-[#1E3A5F] hover:bg-white'
                     }`}
                   >
-                    {categoryCounts[cat.id]}
-                  </span>
-                </button>
-              );
-            })}
+                    <span>{cat.label}</span>
+                    <span
+                      className={`font-mono-tabular text-[11px] ${
+                        active ? 'text-[#25B9C5]' : 'text-[#64748B]'
+                      }`}
+                    >
+                      {categoryCounts[cat.id]}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {/* Live Accent Swatches (updates all miniatures immediately) */}
           <div className="flex items-center gap-1.5 shrink-0">
-            <span className="text-[11px] font-semibold text-[#64748B] mr-1">Accent:</span>
+            <span className="text-[11px] font-semibold text-[#64748B] mr-1 whitespace-nowrap">Accent:</span>
             {ACCENT_PRESETS.map((preset) => {
               const active =
                 state.settings.accentColor.toLowerCase() === preset.hex.toLowerCase();
@@ -153,7 +155,7 @@ export const TemplatePickerModal: React.FC<TemplatePickerModalProps> = ({
                   onClick={() => onChangeAccent(preset.hex)}
                   title={preset.name}
                   aria-label={`Set accent color to ${preset.name}`}
-                  className={`w-6 h-6 rounded-full border-2 transition-transform cursor-pointer flex items-center justify-center ${
+                  className={`w-6 h-6 rounded-full border-2 transition-transform cursor-pointer flex items-center justify-center shrink-0 ${
                     active
                       ? 'border-[#25B9C5] scale-110 shadow-xs'
                       : 'border-white ring-1 ring-[#CBD5E1] hover:scale-105'
