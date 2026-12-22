@@ -97,21 +97,21 @@ export const RichTextField: React.FC<RichTextFieldProps> = ({
   return (
     <div>
       <div className="flex items-center justify-between gap-2 mb-1">
-        <label htmlFor={id} className="block text-xs font-medium text-[#4A5568]">
+        <label htmlFor={id} className="block text-xs font-semibold ef-ink-slate">
           {label}
         </label>
         {helperRight}
       </div>
 
-      <div className="rounded-lg border border-[#DCE2E8] bg-white overflow-hidden focus-within:border-[#25B9C5] focus-within:ring-2 focus-within:ring-[#25B9C5]/20 transition-colors">
+      <div className="rounded-xl border border-[#C8BFB2] ef-input overflow-hidden focus-within:border-[#92400E] focus-within:ring-2 focus-within:ring-[#F5A000]/25 transition-colors">
         {/* Compact WYSIWYG Formatting Toolbar */}
-        <div className="flex items-center justify-between gap-2 border-b border-[#E2E8F0] bg-[#F4F6F8] px-2 py-1.5">
+        <div className="flex items-center justify-between gap-2 border-b border-[#D6CEC2] ef-subtle px-2 py-1.5">
           <div className="flex items-center gap-1">
             <button
               type="button"
               disabled={previewMode}
               onClick={() => wrapSelection('**')}
-              className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-semibold text-[#141B24] hover:bg-white disabled:opacity-40 transition-colors cursor-pointer"
+              className="btn-tactile inline-flex items-center gap-1 rounded-md border-[#D6CEC2] ef-card px-2 py-1 text-xs font-semibold ef-ink hover:border-[#92400E] disabled:opacity-40 cursor-pointer"
               title="Bold (Ctrl/Cmd + B)"
             >
               <Bold className="w-3.5 h-3.5" />
@@ -121,7 +121,7 @@ export const RichTextField: React.FC<RichTextFieldProps> = ({
               type="button"
               disabled={previewMode}
               onClick={() => wrapSelection('*')}
-              className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-semibold text-[#141B24] hover:bg-white disabled:opacity-40 transition-colors cursor-pointer"
+              className="btn-tactile inline-flex items-center gap-1 rounded-md border-[#D6CEC2] ef-card px-2 py-1 text-xs font-semibold ef-ink hover:border-[#92400E] disabled:opacity-40 cursor-pointer"
               title="Italic (Ctrl/Cmd + I)"
             >
               <Italic className="w-3.5 h-3.5" />
@@ -131,7 +131,7 @@ export const RichTextField: React.FC<RichTextFieldProps> = ({
               type="button"
               disabled={previewMode}
               onClick={toggleBulletList}
-              className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-semibold text-[#141B24] hover:bg-white disabled:opacity-40 transition-colors cursor-pointer"
+              className="btn-tactile inline-flex items-center gap-1 rounded-md border-[#D6CEC2] ef-card px-2 py-1 text-xs font-semibold ef-ink hover:border-[#92400E] disabled:opacity-40 cursor-pointer"
               title="Toggle Bullet List"
             >
               <List className="w-3.5 h-3.5" />
@@ -142,10 +142,10 @@ export const RichTextField: React.FC<RichTextFieldProps> = ({
           <button
             type="button"
             onClick={() => setPreviewMode((p) => !p)}
-            className={`inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+            className={`btn-tactile inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-bold cursor-pointer ${
               previewMode
-                ? 'bg-[#E6F7F8] text-[#0E7C86]'
-                : 'text-[#64748B] hover:bg-white hover:text-[#141B24]'
+                ? 'border-[#92400E] bg-[#FEF3C7] text-[#1C1917]'
+                : 'border-[#D6CEC2] ef-card ef-ink-muted hover:ef-ink'
             }`}
           >
             {previewMode ? (
@@ -163,11 +163,11 @@ export const RichTextField: React.FC<RichTextFieldProps> = ({
         </div>
 
         {previewMode ? (
-          <div className="min-h-[96px] p-3 text-sm text-[#141B24] bg-white">
+          <div className="min-h-[96px] p-3 text-sm ef-ink ef-input">
             {value.trim() ? (
               renderFormattedBlock(value, { treatAllLinesAsBullets: bulletMode })
             ) : (
-              <p className="text-xs text-[#94A3B8]">Nothing written yet.</p>
+              <p className="text-xs ef-ink-muted">Nothing written yet.</p>
             )}
           </div>
         ) : (
@@ -179,7 +179,7 @@ export const RichTextField: React.FC<RichTextFieldProps> = ({
             onChange={(e) => onChange(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder={placeholder}
-            className="w-full px-3 py-2.5 text-sm text-[#141B24] placeholder:text-[#94A3B8] focus:outline-none leading-relaxed resize-y"
+            className="w-full px-3 py-2.5 text-sm ef-input placeholder:text-[#78716C] focus:outline-none leading-relaxed resize-y border-0"
           />
         )}
       </div>

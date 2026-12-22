@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, Copy, FileText, Printer, Share2, X, ZoomIn, ZoomOut } from 'lucide-react';
+import { Check, Copy, FileDown, FileText, Printer, Share2, X, ZoomIn, ZoomOut } from 'lucide-react';
 import { CVState } from '../../types/cv';
 import { CVPreviewRenderer } from '../preview/CVPreviewRenderer';
 import { CoverLetterPreviewRenderer } from '../preview/CoverLetterPreviewRenderer';
@@ -12,6 +12,7 @@ interface PrintPreviewModalProps {
   estimatedPages: number;
   onClose: () => void;
   onPrint: () => void;
+  onExportWord?: () => void;
 }
 
 const A4_WIDTH_PX = 794;
@@ -29,6 +30,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
   estimatedPages,
   onClose,
   onPrint,
+  onExportWord,
 }) => {
   const viewportRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
@@ -129,30 +131,30 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label="Full-Screen Print Preview"
-      className="no-print fixed inset-0 z-50 flex flex-col bg-[#DCE0E5]"
+      className="no-print fixed inset-0 z-50 flex flex-col ef-workspace"
     >
-      {/* Minimal Clean Top Bar — Zero Editor Clutter */}
-      <div className="shrink-0 bg-white border-b border-[#CBD5E1] px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+      {/* Minimal Clean Top Bar — Luxury Editorial Light Atelier */}
+      <div className="shrink-0 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-[#D8C7B2] px-4 sm:px-6 h-15 flex items-center justify-between gap-4 shadow-[0_1px_0_rgba(55,37,22,0.04)]">
         <div className="flex items-center gap-3 min-w-0">
-          <span className="font-display text-sm sm:text-base font-bold text-[#1E3A5F] truncate">
+          <span className="font-editorial text-base sm:text-lg font-semibold text-[#372516] truncate">
             {viewMode === 'a4' ? 'Print Preview' : 'Quick Summary'} —{' '}
             {state.personal.fullName.trim() || 'Curriculum Vitae'}
           </span>
-          <span className="hidden md:inline text-xs text-[#64748B] font-mono-tabular whitespace-nowrap">
+          <span className="hidden md:inline text-xs text-[#6B5544] font-mono-tabular whitespace-nowrap">
             A4 Portrait · {totalPages} {totalPages === 1 ? 'page' : 'pages'}
           </span>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
           {/* Toggle A4 Layout vs Quick Summary View */}
-          <div className="hidden sm:flex items-center gap-0.5 bg-[#E2E6EC] p-1 rounded-lg">
+          <div className="hidden sm:flex items-center gap-0.5 ef-subplate-gray p-0.5 rounded-xl">
             <button
               type="button"
               onClick={() => setViewMode('a4')}
-              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                 viewMode === 'a4'
-                  ? 'bg-white text-[#1E3A5F] shadow-xs'
-                  : 'text-[#4A5568] hover:text-[#141B24]'
+                  ? 'bg-[#FBD271] text-[#372516] border border-[#C99B3B] shadow-xs'
+                  : 'text-[#6B5544] hover:text-[#372516]'
               }`}
             >
               <FileText className="w-3.5 h-3.5" />
@@ -161,10 +163,10 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
             <button
               type="button"
               onClick={() => setViewMode('summary')}
-              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                 viewMode === 'summary'
-                  ? 'bg-white text-[#1E3A5F] shadow-xs'
-                  : 'text-[#4A5568] hover:text-[#141B24]'
+                  ? 'bg-[#FBD271] text-[#372516] border border-[#C99B3B] shadow-xs'
+                  : 'text-[#6B5544] hover:text-[#372516]'
               }`}
             >
               <Share2 className="w-3.5 h-3.5" />
@@ -176,27 +178,39 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
             <button
               type="button"
               onClick={() => setZoomMode((prev) => (prev === 'fit' ? 1 : 'fit'))}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-[#F4F6F8] px-3 py-1.5 text-xs font-semibold text-[#1E3A5F] hover:bg-white transition-colors whitespace-nowrap cursor-pointer"
+              className="btn-tactile h-9 inline-flex items-center gap-1.5 rounded-xl border-[#D8C7B2] bg-[#FAF8F5] px-3 text-xs font-bold text-[#372516] hover:bg-white whitespace-nowrap cursor-pointer"
               title={zoomMode === 'fit' ? 'Switch to 100% Actual A4 Size' : 'Fit to Window'}
             >
               {zoomMode === 'fit' ? (
                 <>
-                  <ZoomIn className="w-3.5 h-3.5" />
+                  <ZoomIn className="w-3.5 h-3.5 text-[#0F4E77]" />
                   <span>100% A4</span>
                 </>
               ) : (
                 <>
-                  <ZoomOut className="w-3.5 h-3.5" />
+                  <ZoomOut className="w-3.5 h-3.5 text-[#0F4E77]" />
                   <span>Fit Width</span>
                 </>
               )}
             </button>
           )}
 
+          {onExportWord && (
+            <button
+              type="button"
+              onClick={onExportWord}
+              className="btn-tactile h-9 inline-flex items-center gap-1.5 rounded-xl border-[#0A3856] bg-[#0F4E77] px-3.5 text-xs font-bold text-white hover:bg-[#0B3C5C] whitespace-nowrap cursor-pointer"
+            >
+              <FileDown className="w-3.5 h-3.5 text-[#FBD271]" />
+              <span className="hidden md:inline">MS Word (.doc)</span>
+              <span className="md:hidden">.doc</span>
+            </button>
+          )}
+
           <button
             type="button"
             onClick={onPrint}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#F5A000] px-4 py-1.5 text-xs sm:text-sm font-bold text-[#141B24] hover:bg-[#DC8F00] transition-colors whitespace-nowrap cursor-pointer"
+            className="btn-tactile h-9 inline-flex items-center gap-2 rounded-xl border-[#C99B3B] bg-[#FBD271] px-4 text-xs sm:text-sm font-bold text-[#372516] hover:bg-[#F5C553] whitespace-nowrap cursor-pointer"
           >
             <Printer className="w-4 h-4" />
             <span>Print / Save PDF</span>
@@ -205,7 +219,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex items-center gap-1 rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-semibold text-[#4A5568] hover:bg-[#E2E6EC] hover:text-[#141B24] transition-colors whitespace-nowrap cursor-pointer"
+            className="btn-tactile h-9 inline-flex items-center gap-1 rounded-xl border-[#C99F6D] bg-[#E7BD8B] px-3 text-xs font-bold text-[#372516] hover:bg-[#DFB17A] whitespace-nowrap cursor-pointer"
             aria-label="Close Print Preview"
           >
             <X className="w-4 h-4" />
@@ -216,17 +230,17 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
 
       {/* Body: Either Exact A4 Paper Canvas OR Shareable Recruiter Quick Summary */}
       {viewMode === 'summary' ? (
-        <div className="flex-1 overflow-auto workspace-scroll p-6 flex justify-center items-start">
-          <div className="w-full max-w-2xl rounded-2xl border border-[#CBD5E1] bg-white p-6 sm:p-8 shadow-lg space-y-5">
-            <div className="flex items-start justify-between gap-4 flex-wrap border-b border-[#E2E8F0] pb-4">
+        <div className="flex-1 overflow-auto workspace-scroll p-6 sm:p-10 flex justify-center items-start">
+          <div className="w-full max-w-2xl rounded-2xl border border-[#D8C7B2] ef-card p-6 sm:p-8 space-y-5">
+            <div className="flex items-start justify-between gap-4 flex-wrap border-b border-[#E6DAC9] pb-4">
               <div>
-                <h2 className="font-display text-2xl font-bold text-[#1E3A5F]">
+                <h2 className="font-editorial text-2xl font-semibold text-[#372516]">
                   {state.personal.fullName || 'Unnamed Candidate'}
                 </h2>
-                <p className="text-sm font-semibold text-[#0F5C6E] mt-0.5">
+                <p className="text-sm font-semibold text-[#0F4E77] mt-0.5">
                   {state.personal.jobTitle || 'Target Role'}
                 </p>
-                <div className="text-xs text-[#4A5568] mt-2 flex flex-wrap gap-x-3 gap-y-1">
+                <div className="text-xs text-[#6B5544] mt-2 flex flex-wrap gap-x-3 gap-y-1">
                   {state.personal.email && <span>{state.personal.email}</span>}
                   {state.personal.phone && <span>{state.personal.phone}</span>}
                   {(state.personal.city || state.personal.country) && (
@@ -240,16 +254,16 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
               <button
                 type="button"
                 onClick={handleCopyShareable}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#1E3A5F] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#0F5C6E] transition-colors cursor-pointer"
+                className="btn-tactile inline-flex items-center gap-1.5 rounded-xl border-[#0A3856] bg-[#0F4E77] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#0B3C5C] cursor-pointer"
               >
                 {copiedSummary ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-[#25B9C5]" />
+                    <Check className="w-3.5 h-3.5 text-[#FBD271]" />
                     Copied Summary
                   </>
                 ) : (
                   <>
-                    <Copy className="w-3.5 h-3.5 text-[#25B9C5]" />
+                    <Copy className="w-3.5 h-3.5 text-[#FBD271]" />
                     Copy Shareable Brief
                   </>
                 )}
@@ -258,29 +272,29 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
 
             {state.summary && (
               <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#1E3A5F] mb-1">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[#0F4E77] mb-1.5">
                   Executive Overview
                 </h3>
-                <p className="text-sm text-[#334155] leading-relaxed">{state.summary}</p>
+                <p className="text-sm text-[#4A3525] leading-relaxed">{state.summary}</p>
               </div>
             )}
 
             {state.experience.length > 0 && (
               <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#1E3A5F] mb-2">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[#0F4E77] mb-2">
                   Experience Highlights ({state.experience.length})
                 </h3>
-                <div className="space-y-2.5">
+                <div className="space-y-2">
                   {state.experience.map((exp) => (
                     <div
                       key={exp.id}
-                      className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5"
+                      className="rounded-xl border border-[#E6DAC9] bg-[#F5F2EC] px-3.5 py-2.5"
                     >
                       <div className="flex items-baseline justify-between gap-2 flex-wrap">
-                        <span className="text-xs font-bold text-[#141B24]">
+                        <span className="text-xs font-bold text-[#372516]">
                           {exp.jobTitle} · {exp.employer}
                         </span>
-                        <span className="font-mono-tabular text-[11px] text-[#64748B]">
+                        <span className="font-mono-tabular text-[11px] text-[#6B5544]">
                           {exp.startDate} – {exp.isPresent ? 'Present' : exp.endDate}
                         </span>
                       </div>
@@ -292,14 +306,14 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
 
             {state.skills.length > 0 && (
               <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#1E3A5F] mb-2">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[#0F4E77] mb-2">
                   Core Skills ({state.skills.length})
                 </h3>
                 <div className="flex flex-wrap gap-1.5">
                   {state.skills.map((s) => (
                     <span
                       key={s.id}
-                      className="rounded-md border border-[#CBD5E1] bg-[#E8EBCB]/65 px-2.5 py-1 text-xs font-medium text-[#2B4C3F]"
+                      className="rounded-lg border border-[#89A377] bg-[#E7F0E2] px-2.5 py-1 text-xs font-semibold text-[#372516]"
                     >
                       {s.name}
                     </span>
@@ -312,7 +326,7 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
       ) : (
         <div
           ref={viewportRef}
-          className="flex-1 overflow-auto workspace-scroll px-4 py-8 flex justify-center items-start"
+          className="flex-1 overflow-auto workspace-scroll px-6 py-10 flex justify-center items-start"
         >
           <div
             style={{
@@ -332,7 +346,11 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
               {(previewMode === 'cv' || previewMode === 'both') && (
                 <div
                   ref={sheetRef}
-                  className="bg-white shadow-[0_20px_50px_rgba(20,27,36,0.18)]"
+                  className={
+                    state.settings.paperFinish === 'matte'
+                      ? 'bg-[#FAF9F5] shadow-[0_14px_40px_rgba(55,37,22,0.12)] ring-1 ring-[#DED5C7]'
+                      : 'bg-white shadow-[0_18px_48px_rgba(55,37,22,0.14)] ring-1 ring-[#E6DAC9]'
+                  }
                 >
                   <CVPreviewRenderer
                     state={state}
@@ -345,7 +363,11 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
               {(previewMode === 'cover-letter' || previewMode === 'both') && (
                 <div
                   ref={previewMode === 'cover-letter' ? sheetRef : undefined}
-                  className="bg-white shadow-[0_20px_50px_rgba(20,27,36,0.18)]"
+                  className={
+                    state.settings.paperFinish === 'matte'
+                      ? 'bg-[#FAF9F5] shadow-[0_14px_40px_rgba(55,37,22,0.12)] ring-1 ring-[#DED5C7]'
+                      : 'bg-white shadow-[0_18px_48px_rgba(55,37,22,0.14)] ring-1 ring-[#E6DAC9]'
+                  }
                 >
                   <CoverLetterPreviewRenderer state={state} />
                 </div>
@@ -354,6 +376,13 @@ export const PrintPreviewModal: React.FC<PrintPreviewModalProps> = ({
           </div>
         </div>
       )}
+
+      {/* Restrained Luxury Footer */}
+      <div className="shrink-0 bg-[#FAF8F5] border-t border-[#D8C7B2]/80 px-4 py-2.5 text-center text-[11px] text-[#6B5544] tracking-[0.01em]">
+        <strong className="font-semibold text-[#372516]">Web Page Creator:</strong> Shikkat Hossain Shuvo
+        <span className="mx-2.5 text-[#D8C7B2]" aria-hidden="true">|</span>
+        <strong className="font-semibold text-[#372516]">Powered By:</strong> Sanaf Creative
+      </div>
     </div>
   );
 };

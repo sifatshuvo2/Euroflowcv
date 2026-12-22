@@ -373,17 +373,17 @@ export const SocialAutoPlaceModal: React.FC<SocialAutoPlaceModalProps> = ({
                       {
                         key: 'linkedin',
                         label: 'LinkedIn URL or Username / ID',
-                        placeholder: 'clara-lindholm-eng or linkedin.com/in/...',
+                        placeholder: 'shikkat-shuvo or linkedin.com/in/...',
                       },
                       {
                         key: 'github',
                         label: 'GitHub URL or Username',
-                        placeholder: 'claralindholm or github.com/...',
+                        placeholder: 'shikkat-shuvo or github.com/...',
                       },
                       {
                         key: 'website',
                         label: 'Portfolio / Personal Website',
-                        placeholder: 'claralindholm.eu',
+                        placeholder: 'sanafcreative.com',
                       },
                       {
                         key: 'behance',

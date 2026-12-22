@@ -106,7 +106,7 @@ function normalizeTextDate(raw: string): string {
 
 /**
  * Parses ICAO 9303 Passport MRZ lines and/or free-form National ID (NID) OCR text
- * into normalized Europass Personal Details fields.
+ * into normalized Personal Details fields.
  */
 export function parseIdentityDocumentText(rawText: string): ParsedDocumentResult {
   const lines = rawText

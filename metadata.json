@@ -1,6 +1,6 @@
 {
   "name": "EuroFlow CV",
-  "description": "Live Europass CV builder with 4 switchable A4 templates, CEFR language passport, DigComp digital skills, JSON backup, and accurate A4 PDF export.",
+  "description": "International Pro CV and Cover Letter builder with 20 switchable A4 templates, CEFR languages, digital skills, JSON backup, and accurate A4 PDF export.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

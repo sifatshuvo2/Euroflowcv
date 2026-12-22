@@ -2,8 +2,32 @@
 
 @theme {
   --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-editorial: "Source Serif 4", Georgia, "Times New Roman", serif;
   --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  color-scheme: light;
+  --bg-workspace: #F5F2EC;
+  --bg-card: #FAF8F5;
+  --bg-subtle: #F2ECE2;
+  --bg-inset: #EAE2D5;
+  --bg-input: #FFFFFF;
+  --border-warm: #D8C7B2;
+  --border-soft: #E6DAC9;
+  --border-hairline: rgba(55, 37, 22, 0.11);
+  --ink-primary: #372516;
+  --ink-slate: #4A3525;
+  --ink-amber: #0F4E77;
+  --ink-muted: #6B5544;
+  --brand-sea: #0F4E77;
+  --brand-lemon: #FBD271;
+  --brand-matcha: #89A377;
+  --brand-honey: #E7BD8B;
+  --brand-coffee: #372516;
+  --shadow-paper: 0 1px 2px rgba(55, 37, 22, 0.04), 0 6px 20px rgba(55, 37, 22, 0.055);
+  --shadow-paper-lift: 0 4px 10px rgba(55, 37, 22, 0.07), 0 14px 30px rgba(55, 37, 22, 0.1);
 }
 
 @layer base {
@@ -13,16 +37,20 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+    background-color: var(--bg-workspace);
+    color: var(--ink-primary);
   }
 
   body {
     font-family: var(--font-sans);
-    background-color: #DCE0E5;
-    color: #141B24;
   }
 
   h1, h2, h3, .font-display {
     font-family: var(--font-display);
+  }
+
+  .font-editorial {
+    font-family: var(--font-editorial);
   }
 
   .font-mono-tabular {
@@ -35,12 +63,173 @@
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible {
-    outline: 2px solid #25B9C5;
+    outline: 2px solid var(--brand-sea);
     outline-offset: 2px;
   }
 }
 
-/* Hide scrollbars cleanly on horizontal pill/tab strips while keeping touch scroll */
+/* Luxury Atelier Warm Ivory Workspace, Paper-Like Cards, Coffee Grounds Ink & Rounded Sub-Plates */
+.ef-workspace {
+  background-color: var(--bg-workspace);
+  background-image: radial-gradient(rgba(55, 37, 22, 0.035) 0.75px, transparent 0.75px);
+  background-size: 20px 20px;
+  color: var(--ink-primary);
+}
+
+.ef-card {
+  background-color: var(--bg-card);
+  border-color: var(--border-warm);
+  color: var(--ink-primary);
+  box-shadow: var(--shadow-paper);
+}
+
+.ef-subtle {
+  background-color: var(--bg-subtle);
+  border-color: var(--border-soft);
+  color: var(--ink-primary);
+}
+
+.ef-inset {
+  background-color: var(--bg-inset);
+  border-color: var(--border-warm);
+  color: var(--ink-primary);
+}
+
+.ef-subplate-gray {
+  background-color: #EDE6DA;
+  border: 1px solid #D8C7B2;
+  border-radius: 1rem;
+}
+
+.ef-subplate-honey {
+  background-color: #F7E8D4;
+  border: 1px solid #E7BD8B;
+  border-radius: 1rem;
+}
+
+.ef-subplate-lemon {
+  background-color: #FEF4D1;
+  border: 1px solid #D6AC52;
+  border-radius: 1rem;
+}
+
+.ef-subplate-mint {
+  background-color: #E7F0E2;
+  border: 1px solid #89A377;
+  border-radius: 1rem;
+}
+
+.ef-input {
+  background-color: var(--bg-input);
+  border-color: var(--border-warm);
+  color: var(--ink-primary);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.ef-input:focus {
+  border-color: var(--brand-sea);
+  box-shadow: 0 0 0 3px rgba(15, 78, 119, 0.12);
+}
+
+.ef-ink {
+  color: var(--ink-primary);
+}
+
+.ef-ink-slate {
+  color: var(--ink-slate);
+}
+
+.ef-ink-amber {
+  color: var(--ink-amber);
+}
+
+.ef-ink-muted {
+  color: var(--ink-muted);
+}
+
+/* Tactile 3D Button Mechanics with Crisp Borders & Coffee Grounds Downward Shadow */
+.btn-tactile {
+  border-width: 1px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 2px 0 rgba(55, 37, 22, 0.18),
+    0 4px 10px rgba(55, 37, 22, 0.08);
+  transition:
+    transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+
+.btn-tactile:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    0 3px 0 rgba(55, 37, 22, 0.22),
+    0 8px 16px rgba(55, 37, 22, 0.12);
+}
+
+.btn-tactile:active {
+  transform: translateY(1.5px);
+  box-shadow:
+    inset 0 1px 2px rgba(55, 37, 22, 0.18),
+    0 1px 0 rgba(55, 37, 22, 0.14);
+}
+
+/* Luxury AI Summary Suggestion Cards — Subtle Lift & Crisp Selection Ring */
+.ai-summary-card {
+  transition:
+    transform 170ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 170ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+
+.ai-summary-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-paper-lift);
+}
+
+.ai-summary-card:active {
+  transform: translateY(0.5px);
+}
+
+.ai-summary-card-active {
+  background-color: #FEF4D1;
+  border-color: #C99B3B;
+  box-shadow:
+    0 0 0 2px rgba(15, 78, 119, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 3px 0 rgba(55, 37, 22, 0.14),
+    0 8px 18px rgba(55, 37, 22, 0.09);
+}
+
+/* Smooth Bilingual EN | বাংলা Meaning Reveal */
+@keyframes bnReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.bn-reveal {
+  animation: bnReveal 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-tactile,
+  .ai-summary-card,
+  .bn-reveal {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Hide scrollbars cleanly on horizontal tab strips while keeping touch scroll */
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -58,14 +247,14 @@
   background: transparent;
 }
 .workspace-scroll::-webkit-scrollbar-thumb {
-  background-color: #CBD5E1;
+  background-color: var(--border-warm);
   border-radius: 9999px;
 }
 .workspace-scroll::-webkit-scrollbar-thumb:hover {
-  background-color: #94A3B8;
+  background-color: var(--ink-muted);
 }
 
-/* A4 Paper Canvas Base */
+/* A4 Paper Canvas Base — Always bright print-exact paper */
 .a4-sheet {
   width: 210mm;
   min-height: 297mm;
@@ -78,7 +267,7 @@
 /* Accurate A4 Print / Save PDF Stylesheet */
 @page {
   size: A4 portrait;
-  margin: 0;
+  margin: 0mm;
 }
 
 @media print {
@@ -87,6 +276,7 @@
     margin: 0 !important;
     padding: 0 !important;
     background: #FFFFFF !important;
+    background-image: none !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }

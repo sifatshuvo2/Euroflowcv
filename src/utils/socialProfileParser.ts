@@ -183,7 +183,7 @@ export function parseSocialProfileText(rawText: string): SocialAutoPlacePayload 
   const trimmed = rawText.trim();
   if (!trimmed) return {};
 
-  // Support direct JSON snippet paste (e.g., LinkedIn export or EuroFlow JSON)
+  // Support direct JSON snippet paste (e.g., LinkedIn export or CareerCanvas JSON)
   if (trimmed.startsWith('{')) {
     try {
       const parsed = JSON.parse(trimmed) as Record<string, unknown>;
@@ -409,13 +409,6 @@ export function parseSocialProfileText(rawText: string): SocialAutoPlacePayload 
     }
 
     const { startDate, endDate, isPresent } = splitDateRange(dateRaw);
-    const eqfLevel = /ph\.?d|doctor/i.test(degree)
-      ? 'EQF Level 8 (Doctorate / Third Cycle)'
-      : /m\.?sc|master|mba|m\.a\./i.test(degree)
-      ? 'EQF Level 7 (Master / Second Cycle)'
-      : /b\.?sc|bachelor|b\.a\.|b\.eng/i.test(degree)
-      ? 'EQF Level 6 (Bachelor / First Cycle)'
-      : '';
 
     education.push({
       degree,
@@ -424,7 +417,6 @@ export function parseSocialProfileText(rawText: string): SocialAutoPlacePayload 
       startDate,
       endDate,
       isOngoing: isPresent,
-      eqfLevel,
       grade: '',
       highlights: '',
     });
@@ -441,7 +433,7 @@ export function parseSocialProfileText(rawText: string): SocialAutoPlacePayload 
   const skills: NonNullable<SocialAutoPlacePayload['skills']> = uniqueSkills.map((name) => ({
     name,
     category: classifySkillCategory(name),
-    digCompArea:
+    skillDomain:
       classifySkillCategory(name) === 'digital' ? 'Information & Data Literacy' : undefined,
     level: 4,
   }));

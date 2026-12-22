@@ -1,8 +1,8 @@
 import {
-  CEFRLevel,
   CVState,
   EducationItem,
   ForeignLanguageItem,
+  LanguageProficiencyLevel,
   SkillItem,
   WorkExperienceItem,
 } from '../types/cv';
@@ -26,7 +26,7 @@ export interface ParsedCVImportResult {
   skills: SkillItem[];
   motherTongues: string;
   foreignLanguages: ForeignLanguageItem[];
-  /** Present if the uploaded file was a full EuroFlow JSON backup */
+  /** Present if the uploaded file was a full CareerCanvas JSON backup */
   fullJsonState?: CVState;
 }
 
@@ -355,7 +355,7 @@ const SECTION_HEADER_PATTERNS: Array<{
   },
   {
     section: 'languages',
-    regex: /^(language\s+skills|languages(\s*\(cefr\))?)$/i,
+    regex: /^(language\s+skills|languages)$/i,
   },
   {
     section: 'other',
@@ -366,7 +366,7 @@ const SECTION_HEADER_PATTERNS: Array<{
 const DATE_RANGE_REGEX =
   /((?:0?[1-9]|1[0-2])\/\d{4}|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{4}|\b(?:19|20)\d{2}\b)\s*(?:[-–—]|to)\s*((?:0?[1-9]|1[0-2])\/\d{4}|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{4}|\b(?:19|20)\d{2}\b|Present|Current|Ongoing)/i;
 
-function normalizeCEFR(raw: string): CEFRLevel {
+function normalizeLanguageLevel(raw: string): LanguageProficiencyLevel {
   const upper = raw.toUpperCase();
   if (upper === 'A1' || upper === 'A2' || upper === 'B1' || upper === 'B2' || upper === 'C1' || upper === 'C2') {
     return upper;
@@ -546,11 +546,6 @@ export function parseRawCVText(
       startDate,
       endDate: isOngoing ? '' : endRaw,
       isOngoing,
-      eqfLevel: /master|m\.sc|m\.a|mba/i.test(degreeText)
-        ? 'EQF Level 7 (Master / Second Cycle)'
-        : /phd|doctor/i.test(degreeText)
-        ? 'EQF Level 8 (Doctorate / Third Cycle)'
-        : 'EQF Level 6 (Bachelor / First Cycle)',
       grade: '',
       highlights: '',
     });
@@ -596,7 +591,7 @@ export function parseRawCVText(
       /^[-•*]?\s*([A-Za-z][A-Za-z\s]{1,22}?)\s*(?:[-–—:(]+)\s*(A1|A2|B1|B2|C1|C2|Native|Fluent|Proficient|Advanced|Intermediate|Basic)/i
     );
     if (langMatch) {
-      const level = normalizeCEFR(langMatch[2]);
+      const level = normalizeLanguageLevel(langMatch[2]);
       foreignLanguages.push({
         id: createId('lang'),
         name: langMatch[1].trim(),

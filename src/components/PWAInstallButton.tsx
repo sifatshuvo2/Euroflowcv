@@ -15,8 +15,8 @@ export const PWAInstallButton: React.FC = () => {
       <button
         type="button"
         onClick={install}
-        className="inline-flex items-center gap-1.5 rounded-md border border-[#25B9C5]/40 bg-[#E6F7F8] px-3 py-1.5 text-xs font-semibold text-[#0E7C86] hover:bg-[#25B9C5]/20 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-        title="Install EuroFlow CV as an offline app"
+        className="btn-tactile inline-flex items-center gap-1.5 rounded-xl border-[#372516]/35 bg-[#89A377] px-3 py-1.5 text-xs font-bold text-[#372516] hover:bg-[#7A9468] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+        title="Install CareerCanvas as an offline app"
       >
         <Download className="w-3.5 h-3.5" />
         Install App
@@ -40,33 +40,33 @@ export const PWAInstallButton: React.FC = () => {
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
             <div className="w-full max-w-sm rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-xl">
               <div className="flex items-start justify-between gap-4">
-                <h3 className="text-base font-bold text-[#141B24] font-display">
-                  Install EuroFlow CV on iOS
+                <h3 className="text-base font-bold text-[#372516] font-display">
+                  Install CareerCanvas on iOS
                 </h3>
                 <button
                   type="button"
                   onClick={() => setShowIOSGuide(false)}
-                  className="rounded-md p-1 text-[#64748B] hover:bg-[#F4F6F8] hover:text-[#141B24] cursor-pointer"
+                  className="rounded-md p-1 text-[#5C4A3A] hover:bg-[#F5F2EC] hover:text-[#372516] cursor-pointer"
                   aria-label="Close instructions"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
-              <ol className="mt-3 space-y-2 text-sm text-[#4A5568] list-decimal list-inside">
+              <ol className="mt-3 space-y-2 text-sm text-[#5C4A3A] list-decimal list-inside">
                 <li>
-                  Tap the <strong className="text-[#141B24]">Share</strong> icon in Safari&apos;s toolbar.
+                  Tap the <strong className="text-[#372516]">Share</strong> icon in Safari&apos;s toolbar.
                 </li>
                 <li>
-                  Scroll down and tap <strong className="text-[#141B24]">Add to Home Screen</strong>.
+                  Scroll down and tap <strong className="text-[#372516]">Add to Home Screen</strong>.
                 </li>
                 <li>
-                  Confirm <strong className="text-[#141B24]">Add</strong> to use EuroFlow CV like a native app.
+                  Confirm <strong className="text-[#372516]">Add</strong> to use CareerCanvas like a native app.
                 </li>
               </ol>
               <button
                 type="button"
                 onClick={() => setShowIOSGuide(false)}
-                className="mt-5 w-full rounded-lg bg-[#F5A000] py-2 text-sm font-semibold text-[#141B24] hover:bg-[#DC8F00] transition-colors cursor-pointer"
+                className="btn-tactile mt-5 w-full rounded-xl border-[#372516]/40 bg-[#FBD271] py-2 text-sm font-bold text-[#372516] hover:bg-[#F5C452] transition-colors cursor-pointer"
               >
                 Got it
               </button>

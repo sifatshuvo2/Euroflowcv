@@ -1,26 +1,62 @@
 import React from 'react';
 
 /**
- * Safely renders inline lightweight markdown (**bold** and *italic*) into React nodes
+ * Renders any plain text while highlighting `[type here]` / `[type here: ...]`
+ * bracket placeholders in a subtle, light, readable badge style so users notice
+ * user-specific fields (dates, company names, work years) immediately.
+ */
+export function renderTextWithTypeHere(text: string): React.ReactNode {
+  if (!text) return null;
+  if (!/\[type here(?::[^\]]*)?\]/i.test(text)) return text;
+
+  const parts = text.split(/(\[type here(?::[^\]]*)?\])/gi);
+  return parts.map((part, idx) => {
+    if (/^\[type here(?::[^\]]*)?\]$/i.test(part)) {
+      return (
+        <span
+          key={idx}
+          className="inline-block rounded border border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-1 py-0 text-[#94A3B8] font-normal italic"
+        >
+          {part}
+        </span>
+      );
+    }
+    return <React.Fragment key={idx}>{part}</React.Fragment>;
+  });
+}
+
+/**
+ * Safely renders inline lightweight markdown (**bold** and *italic*) plus
+ * subtle light `[type here]` bracket highlights into React nodes
  * without ever using dangerouslySetInnerHTML.
  */
 export function renderFormattedInline(text: string): React.ReactNode[] {
   if (!text) return [];
-  const tokenRegex = /(\*\*[^*]+\*\*|\*[^*]+\*)/g;
+  const tokenRegex = /(\*\*[^*]+\*\*|\*[^*]+\*|\[type here(?::[^\]]*)?\])/gi;
   const parts = text.split(tokenRegex);
 
   return parts.map((part, idx) => {
+    if (/^\[type here(?::[^\]]*)?\]$/i.test(part)) {
+      return (
+        <span
+          key={idx}
+          className="inline-block rounded border border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-1 text-[#94A3B8] font-normal italic"
+        >
+          {part}
+        </span>
+      );
+    }
     if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
       return (
         <strong key={idx} className="font-semibold text-[#141B24]">
-          {part.slice(2, -2)}
+          {renderTextWithTypeHere(part.slice(2, -2))}
         </strong>
       );
     }
     if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
       return (
         <em key={idx} className="italic">
-          {part.slice(1, -1)}
+          {renderTextWithTypeHere(part.slice(1, -1))}
         </em>
       );
     }
@@ -30,7 +66,7 @@ export function renderFormattedInline(text: string): React.ReactNode[] {
 
 /**
  * Parses a text block supporting both prose paragraphs and markdown bullet lines (- / * / •)
- * along with **bold** and *italic* inline formatting.
+ * along with **bold**, *italic*, and light `[type here]` bracket highlights.
  */
 export function renderFormattedBlock(
   text: string,

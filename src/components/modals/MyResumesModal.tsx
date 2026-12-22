@@ -9,7 +9,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { AuthUser, SavedCVRecord } from '../../services/supabaseAuth';
+import { AuthUser, SavedCVRecord } from '../../services/localAuth';
 import { TEMPLATE_CATALOG } from '../../types/cv';
 
 interface MyResumesModalProps {
@@ -118,7 +118,7 @@ export const MyResumesModal: React.FC<MyResumesModalProps> = ({
             />
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#F5A000] px-3.5 py-2 text-xs font-bold text-[#141B24] hover:bg-[#DC8F00] transition-colors whitespace-nowrap cursor-pointer"
+              className="btn-tactile inline-flex items-center gap-1.5 rounded-lg border-[#372516]/40 bg-[#FBD271] px-3.5 py-2 text-xs font-bold text-[#372516] hover:bg-[#F5C452] transition-colors whitespace-nowrap cursor-pointer"
             >
               <Save className="w-3.5 h-3.5" />
               Save Current CV
@@ -131,7 +131,7 @@ export const MyResumesModal: React.FC<MyResumesModalProps> = ({
               onCreateNew();
               onClose();
             }}
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#1E3A5F]/30 bg-[#EDF2F7] px-3.5 py-2 text-xs font-bold text-[#1E3A5F] hover:bg-[#1E3A5F] hover:text-white transition-colors whitespace-nowrap cursor-pointer"
+            className="btn-tactile inline-flex items-center justify-center gap-1.5 rounded-lg border-[#0A3552] bg-[#0F4E77] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#0B3D5E] transition-colors whitespace-nowrap cursor-pointer"
           >
             <FilePlus2 className="w-3.5 h-3.5" />
             New Blank CV
@@ -146,7 +146,7 @@ export const MyResumesModal: React.FC<MyResumesModalProps> = ({
                 No saved CVs in your account yet
               </div>
               <p className="text-xs text-[#64748B] max-w-sm mx-auto leading-relaxed">
-                Click <strong>Save Current CV</strong> above to store your active resume, then create tailored duplicates for different European or international roles.
+                Click <strong>Save Current CV</strong> above to store your active resume, then create tailored duplicates for different target roles.
               </p>
             </div>
           ) : (

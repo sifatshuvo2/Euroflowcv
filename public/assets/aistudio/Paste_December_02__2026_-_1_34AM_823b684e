@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Euroflowcv — International CV &amp; Resume Builder</title>
+  <style>
+    :root {
+      --bg-workspace: #E5E7EB;
+      --bg-canvas: #DCE0E5;
+      --surface-white: #FFFFFF;
+      --surface-soft: #F3F4F6;
+      --border-light: #CBD5E1;
+      --text-main: #0F172A;
+      --text-muted: #475569;
+
+      /* Light Accent Anchors (No dark unreadable swatches) */
+      --accent-amber: #F5A000;
+      --accent-amber-soft: #FEF3C7;
+      --accent-cyan: #25B9C5;
+      --accent-cyan-soft: #E0F7FA;
+      --accent-olive: #E8EBCB;
+      --accent-olive-soft: #F4F7EB;
+
+      /* Active Theme Variables */
+      --active-accent: #25B9C5;
+      --active-tint: #E0F7FA;
+      --active-header-tint: #F0FAFC;
+      --active-heading: #0F172A;
+      --active-badge-bg: #E8EBCB;
+      --active-badge-text: #0F172A;
+      --paper-finish-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+      --paper-border: 1px solid #CBD5E1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-workspace);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: var(--surface-white);
+      border-bottom: 1px solid var(--border-light);
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      background: var(--accent-amber-soft);
+      color: var(--text-main);
+      border: 1px solid var(--accent-amber);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      letter-spacing: 0.01em;
+    }
+
+    .status-pill {
+      background: var(--accent-olive);
+      color: var(--text-main);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button, select, input, textarea {
+      font-family: inherit;
+    }
+
+    .btn {
+      border: 1px solid var(--border-light);
+      background: var(--surface-white);
+      color: var(--text-main);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-soft);
+      transform: translateY(-1px);
+    }
+
+    .btn-cyan {
+      background: var(--accent-cyan-soft);
+      border-color: var(--accent-cyan);
+      color: var(--text-main);
+    }
+
+    .btn-amber {
+      background: var(--accent-amber-soft);
+      border-color: var(--accent-amber);
+      color: var(--text-main);
+    }
+
+    .btn-olive {
+      background: var(--accent-olive);
+      border-color: #B7C492;
+      color: var(--text-main);
+    }
+
+    /* Layout Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      padding: 16px;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      flex: 1;
+    }
+
+    @media (min-width: 980px) {
+      .workspace {
+        grid-template-columns: 430px 1fr;
+        align-items: start;
+      }
+    }
+
+    .panel {
+      background: var(--surface-white);
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    .panel-section {
+      margin-bottom: 18px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #E2E8F0;
+    }
+
+    .panel-section:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      margin-top: 8px;
+    }
+
+    .input-ctrl, .textarea-ctrl, .select-ctrl {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      background: #F8FAFC;
+      color: var(--text-main);
+      font-size: 0.88rem;
+    }
+
+    .textarea-ctrl {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    /* Light Bracket Placeholder Styling */
+    .bracket-tag {
+      display: inline-block;
+      color: #64748B;
+      background: #F1F5F9;
+      border: 1px dashed #CBD5E1;
+      border-radius: 6px;
+      padding: 0 5px;
+      font-size: 0.84em;
+      font-weight: 500;
+    }
+
+    .bracket-helper {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--accent-cyan-soft);
+      border: 1px solid var(--accent-cyan);
+      padding: 8px 12px;
+      border-radius: 12px;
+      margin-top: 10px;
+      font-size: 0.82rem;
+    }
+
+    /* Light Color Swatches */
+    .swatch-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .swatch-btn {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid #94A3B8;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #0F172A;
+      cursor: pointer;
+    }
+
+    .swatch-btn.active {
+      outline: 2px solid #0F172A;
+      outline-offset: 2px;
+    }
+
+    /* Miniature A4 Template Gallery */
+    .template-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .mini-card {
+      background: var(--surface-soft);
+      border: 2px solid transparent;
+      border-radius: 12px;
+      padding: 8px;
+      cursor: pointer;
+      text-align: center;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .mini-card.selected {
+      border-color: var(--accent-cyan);
+      background: var(--accent-cyan-soft);
+    }
+
+    .mini-a4 {
+      aspect-ratio: 1 / 1.414;
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      border-radius: 6px;
+      padding: 8px;
+      font-size: 6px;
+      text-align: left;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+
+    .mini-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-main);
+    }
+
+    /* A4 Preview Sheet */
+    .preview-stage {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .a4-sheet {
+      background: var(--surface-white);
+      max-width: 794px;
+      min-height: 1040px;
+      margin: 0 auto;
+      padding: 36px;
+      border-radius: 8px;
+      border: var(--paper-border);
+      box-shadow: var(--paper-finish-shadow);
+    }
+
+    .a4-sheet.finish-matte {
+      box-shadow: none;
+      background: #FCFDFD;
+    }
+
+    .cv-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 16px;
+      border-radius: 12px;
+      background: var(--active-header-tint);
+      border-left: 5px solid var(--active-accent);
+      margin-bottom: 18px;
+    }
+
+    .cv-photo {
+      width: 88px;
+      height: 104px;
+      object-fit: cover;
+      border: 2px solid var(--active-accent);
+      flex-shrink: 0;
+      background: var(--accent-olive-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .cv-photo.round {
+      border-radius: 50%;
+    }
+
+    .cv-photo.rounded-box {
+      border-radius: 10px;
+    }
+
+    .cv-sec-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--active-heading);
+      border-bottom: 2px solid var(--active-tint);
+      padding-bottom: 4px;
+      margin-top: 14px;
+      margin-bottom: 8px;
+    }
+
+    .skill-chip {
+      display: inline-block;
+      background: var(--active-badge-bg);
+      color: var(--active-badge-text);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin: 2px 4px 2px 0;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.35);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--surface-white);
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+      max-width: 520px;
+      width: 100%;
+      padding: 20px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 560px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .a4-sheet {
+        padding: 20px;
+      }
+    }
+
+    /* Mandatory Footer */
+    .app-footer {
+      background: var(--surface-white);
+      border-top: 1px solid var(--border-light);
+      padding: 14px 18px;
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--text-main);
+    }
+
+    .footer-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    @media print {
+      .topbar, .editor-col, .preview-toolbar, .app-footer, .modal-backdrop {
+        display: none !important;
+      }
+      body, .preview-stage {
+        background: #FFFFFF !important;
+        padding: 0 !important;
+        border: none !important;
+      }
+      .a4-sheet {
+        box-shadow: none !important;
+        border: none !important;
+        max-width: 100% !important;
+        padding: 12px !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand-group">
+      <span class="brand-badge">Euroflowcv</span>
+      <span id="sessionBadge" class="status-pill">Guest Mode</span>
+      <span id="syncBadge" class="status-pill" style="background: var(--accent-cyan-soft);">Local Draft Ready</span>
+    </div>
+
+    <div class="top-actions">
+      <button class="btn btn-amber" onclick="openScanModal()">Scan NID / Passport</button>
+      <button class="btn btn-olive" onclick="clearSampleToBlank()">Clear Sample &amp; Start My CV</button>
+      <button class="btn" onclick="resetToCreatorSample()">Creator Sample</button>
+      <button class="btn btn-cyan" onclick="openAuthModal('signin')" id="authBtn">Sign In / Sign Up</button>
+      <button class="btn" onclick="openAdminModal()" id="adminBtn" style="display:none;">Master Admin</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Editor & Controls Column -->
+    <aside class="panel editor-col">
+      <!-- Role / Designation Smart AI Suggestions -->
+      <div class="panel-section">
+        <div class="section-title">
+          <span>Job Category / Designation AI Helper</span>
+          <button class="btn" style="padding:4px 8px;font-size:0.74rem;" onclick="toggleLangHint()">EN / BN Tip</button>
+        </div>
+        <p id="langTipText" style="font-size:0.78rem;color:var(--text-muted);margin-bottom:8px;">
+          Select a role to auto-suggest Summary, Skills, and Experience with <span class="bracket-tag">[type here]</span> placeholders for dates &amp; company details.
+        </p>
+
+        <label class="field-label" for="roleSelect">Designation / Job Category</label>
+        <select id="roleSelect" class="select-ctrl" onchange="onRoleSelected()">
+          <option value="ceo">Proprietor / CEO &amp; Founder</option>
+          <option value="travel">Travel, Visa &amp; Agency Consultant</option>
+          <option value="developer">Web &amp; Frontend Developer</option>
+          <option value="admin">Front Desk / Reception &amp; Admin Coordinator</option>
+          <option value="technical">Technical Specialist / Field Engineer</option>
+          <option value="eu_standard">EU Standard International Applicant</option>
+        </select>
+
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">
+          <button class="btn btn-cyan" onclick="applyRoleSuggestion('all')">Apply All for Role</button>
+          <button class="btn" onclick="applyRoleSuggestion('summary')">Use Summary</button>
+          <button class="btn" onclick="applyRoleSuggestion('skills')">Add Skills</button>
+          <button class="btn" onclick="applyRoleSuggestion('experience')">Insert Experience</button>
+        </div>
+
+        <div class="bracket-helper">
+          <span>Remaining <span class="bracket-tag">[type here]</span> fields: <strong id="bracketCount">0</strong></span>
+          <button class="btn btn-amber" style="padding:5px 10px;font-size:0.78rem;" onclick="jumpToNextBracket()">Jump to Next [type here]</button>
+        </div>
+      </div>
+
+      <!-- Personal Details & Photo -->
+      <div class="panel-section">
+        <div class="section-title">
+          <span>Personal &amp; Contact Details</span>
+          <span style="font-size:0.74rem;color:var(--text-muted);">Default: Creator Profile</span>
+        </div>
+
+        <label class="field-label" for="fullName">Full Name</label>
+        <input id="fullName" class="input-ctrl" oninput="syncFromInputs()" />
+
+        <label class="field-label" for="jobTitle">Designation &amp; Company</label>
+        <input id="jobTitle" class="input-ctrl" oninput="syncFromInputs()" />
+
+        <div class="grid-2">
+          <div>
+            <label class="field-label" for="emailInput">Email</label>
+            <input id="emailInput" class="input-ctrl" oninput="syncFromInputs()" />
+          </div>
+          <div>
+            <label class="field-label" for="phoneInput">Phone</label>
+            <input id="phoneInput" class="input-ctrl" oninput="syncFromInputs()" />
+          </div>
+        </div>
+
+        <label class="field-label" for="addressInput">Address</label>
+        <input id="addressInput" class="input-ctrl" oninput="syncFromInputs()" />
+
+        <div class="grid-2">
+          <div>
+            <label class="field-label" for="linkedinInput">LinkedIn / Portfolio</label>
+            <input id="linkedinInput" class="input-ctrl" placeholder="[type here: LinkedIn or Website URL]" oninput="syncFromInputs()" />
+          </div>
+          <div>
+            <label class="field-label" for="photoShape">Photo Framing</label>
+            <select id="photoShape" class="select-ctrl" onchange="syncFromInputs()">
+              <option value="rounded-box">Rounded Passport Frame</option>
+              <option value="round">Circle Frame</option>
+              <option value="square">Sharp Passport Frame</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="field-label" for="photoFile">Passport-Size Photo Upload</label>
+        <input id="photoFile" type="file" accept="image/*" class="input-ctrl" onchange="handlePhotoUpload(event)" />
+      </div>
+
+      <!-- Summary, Skills, Experience & EU Standard Language Grid -->
+      <div class="panel-section">
+        <div class="section-title"><span>CV Content &amp; EU Standard Fields</span></div>
+
+        <label class="field-label" for="summaryInput">Professional Summary</label>
+        <textarea id="summaryInput" class="textarea-ctrl" oninput="syncFromInputs()"></textarea>
+
+        <label class="field-label" for="skillsInput">Skills (comma separated)</label>
+        <input id="skillsInput" class="input-ctrl" oninput="syncFromInputs()" />
+
+        <label class="field-label" for="expInput">Work Experience &amp; Achievements</label>
+        <textarea id="expInput" class="textarea-ctrl" style="min-height:110px;" oninput="syncFromInputs()"></textarea>
+
+        <div class="grid-2">
+          <div>
+            <label class="field-label" for="eduInput">Education &amp; Training</label>
+            <input id="eduInput" class="input-ctrl" oninput="syncFromInputs()" />
+          </div>
+          <div>
+            <label class="field-label" for="langGridInput">Language Proficiency (CEFR / Level)</label>
+            <input id="langGridInput" class="input-ctrl" oninput="syncFromInputs()" />
+          </div>
+        </div>
+
+        <label class="field-label" for="coverLetterInput">Matching Cover Letter Note</label>
+        <textarea id="coverLetterInput" class="textarea-ctrl" oninput="syncFromInputs()"></textarea>
+      </div>
+
+      <!-- Light Accent Palette & Custom Picker -->
+      <div class="panel-section">
+        <div class="section-title">
+          <span>Light Accent Palettes &amp; Custom Picker</span>
+          <button class="btn" style="padding:4px 8px;font-size:0.74rem;" onclick="resetColors()">Reset</button>
+        </div>
+
+        <div class="swatch-row">
+          <button class="swatch-btn active" style="background:#25B9C5;" onclick="applyPreset('cyan', this)">Cyan Breeze (#25B9C5)</button>
+          <button class="swatch-btn" style="background:#F5A000;" onclick="applyPreset('amber', this)">Amber Glow (#F5A000)</button>
+          <button class="swatch-btn" style="background:#E8EBCB;" onclick="applyPreset('olive', this)">Olive Mist (#E8EBCB)</button>
+          <button class="swatch-btn" style="background:#BAE6FD;" onclick="applyPreset('sky', this)">Soft Sky</button>
+          <button class="swatch-btn" style="background:#FDE68A;" onclick="applyPreset('sand', this)">Warm Sand</button>
+        </div>
+
+        <div class="grid-2" style="margin-top:10px;">
+          <div>
+            <label class="field-label" for="customColorPicker">Custom Light Accent</label>
+            <input id="customColorPicker" type="color" value="#25B9C5" class="input-ctrl" style="height:38px;padding:4px;" oninput="applyCustomColor(this.value)" />
+          </div>
+          <div>
+            <label class="field-label" for="colorZoneSelect">Target Zone</label>
+            <select id="colorZoneSelect" class="select-ctrl" onchange="applyCustomColor(document.getElementById('customColorPicker').value)">
+              <option value="accent">Primary Accent &amp; Borders</option>
+              <option value="header">Header Soft Tint</option>
+              <option value="badge">Skill Badge Tint</option>
+            </select>
+          </div>
+        </div>
+        <p id="contrastInfo" style="font-size:0.75rem;color:var(--text-muted);margin-top:6px;">
+          Contrast check: Dark slate text (#0F172A) enforced on light surfaces for clear legibility.
+        </p>
+      </div>
+
+      <!-- Miniature A4 Template Gallery -->
+      <div class="panel-section">
+        <div class="section-title"><span>Miniature A4 Template Gallery</span></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn" style="padding:4px 9px;font-size:0.75rem;" onclick="filterTemplates('all')">All</button>
+          <button class="btn" style="padding:4px 9px;font-size:0.75rem;" onclick="filterTemplates('executive')">Executive</button>
+          <button class="btn" style="padding:4px 9px;font-size:0.75rem;" onclick="filterTemplates('standard')">EU Standard</button>
+        </div>
+        <div id="templateGallery" class="template-grid"></div>
+      </div>
+    </aside>
+
+    <!-- Right A4 Preview & Export Column -->
+    <section class="preview-stage">
+      <div class="preview-toolbar" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <select id="paperFinishSelect" class="select-ctrl" style="width:auto;" onchange="togglePaperFinish(this.value)">
+            <option value="studio">Crisp Studio Paper</option>
+            <option value="matte">Matte Paper</option>
+          </select>
+          <button class="btn" onclick="toggleCoverLetterView()" id="coverBtn">Show Cover Letter</button>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button class="btn btn-olive" onclick="gatedSaveCV()">Save CV</button>
+          <button class="btn btn-amber" onclick="gatedExport('pdf')">Download / Print PDF</button>
+          <button class="btn btn-cyan" onclick="gatedExport('doc')">Download MS Word (.doc)</button>
+        </div>
+      </div>
+
+      <article id="cvSheet" class="a4-sheet">
+        <div class="cv-header">
+          <div>
+            <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px;" id="sheetFormatLabel">
+              EU Standard Format • International CV
+            </div>
+            <h1 id="previewName" style="font-size:1.65rem;line-height:1.2;">SHIKKAT HOSSAIN SHUVO</h1>
+            <div id="previewTitle" style="font-size:0.95rem;font-weight:700;color:var(--text-main);margin-top:3px;">
+              Proprietor / CEO — SANAF CREATIVE
+            </div>
+            <div id="previewContact" style="font-size:0.82rem;color:var(--text-muted);margin-top:8px;"></div>
+          </div>
+          <div id="previewPhotoBox" class="cv-photo rounded-box">Passport Photo</div>
+        </div>
+
+        <div id="cvBodyContent">
+          <div class="cv-sec-title">Professional Summary</div>
+          <p id="previewSummary" style="font-size:0.9rem;"></p>
+
+          <div class="cv-sec-title">Core Skills</div>
+          <div id="previewSkills"></div>
+
+          <div class="cv-sec-title">Work Experience</div>
+          <div id="previewExperience" style="font-size:0.89rem;white-space:pre-line;"></div>
+
+          <div class="cv-sec-title">Education &amp; Language Proficiency</div>
+          <p id="previewEducation" style="font-size:0.88rem;"></p>
+          <p id="previewLanguages" style="font-size:0.88rem;color:var(--text-muted);margin-top:4px;"></p>
+        </div>
+
+        <div id="coverLetterView" style="display:none;">
+          <div class="cv-sec-title">Cover Letter</div>
+          <p id="previewCoverLetter" style="font-size:0.92rem;white-space:pre-line;"></p>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- Scan NID / Passport / PDF-DOC Modal -->
+  <div id="scanModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="section-title">
+        <span>Scan NID / Passport / Import CV File</span>
+        <button class="btn" onclick="closeModal('scanModal')">Close</button>
+      </div>
+      <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:10px;">
+        Choose an option below. Uploaded files are processed locally in your browser without exposing private ID files publicly.
+      </p>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+        <button class="btn btn-amber" onclick="switchScanTab('nid')">1. NID</button>
+        <button class="btn btn-cyan" onclick="switchScanTab('passport')">2. Passport</button>
+        <button class="btn btn-olive" onclick="switchScanTab('doc')">3. PDF / DOC</button>
+      </div>
+
+      <div id="scanTabBody">
+        <label class="field-label" for="scanFileInput">Select NID / Passport Image or Saved CV (.pdf, .doc, .docx, .txt, .json)</label>
+        <input id="scanFileInput" type="file" accept="image/*,.pdf,.doc,.docx,.txt,.json" class="input-ctrl" onchange="handleScanFile(event)" />
+
+        <label class="field-label" for="scanNameInput">Extracted / Editable Full Name</label>
+        <input id="scanNameInput" class="input-ctrl" placeholder="[type here: Full Name]" />
+
+        <label class="field-label" for="scanAddressInput">Extracted / Editable Address or Nationality</label>
+        <input id="scanAddressInput" class="input-ctrl" placeholder="[type here: Address / Nationality]" />
+
+        <label class="field-label" for="scanSummaryInput">Imported CV Text / Summary (for PDF / DOC)</label>
+        <textarea id="scanSummaryInput" class="textarea-ctrl" placeholder="[type here or upload CV file to map into current template]"></textarea>
+
+        <div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end;">
+          <button class="btn btn-cyan" onclick="applyScannedData()">Apply to Current Template</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Auth Modal (Account Gate for Save & Download) -->
+  <div id="authModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="section-title">
+        <span id="authTitle">Sign In or Create Account</span>
+        <button class="btn" onclick="closeModal('authModal')">Close</button>
+      </div>
+      <p id="authGateNotice" style="font-size:0.82rem;background:var(--accent-amber-soft);padding:8px 10px;border-radius:10px;margin-bottom:10px;">
+        Editing and template previews are free in Guest Mode. Sign in or create an account to save or download your CV (no payment required).
+      </p>
+
+      <label class="field-label" for="authEmail">Email Address</label>
+      <input id="authEmail" type="email" class="input-ctrl" placeholder="you@example.com" />
+
+      <label class="field-label" for="authPassword">Password</label>
+      <input id="authPassword" type="password" class="input-ctrl" placeholder="••••••••" />
+
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;">
+        <button class="btn btn-cyan" onclick="submitAuth('signin')">Sign In</button>
+        <button class="btn btn-olive" onclick="submitAuth('signup')">Sign Up</button>
+        <button class="btn btn-amber" onclick="submitGoogleAuth()">Continue with Google</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Isolated Master Admin Modal -->
+  <div id="adminModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="section-title">
+        <span>Isolated Master Admin Panel</span>
+        <button class="btn" onclick="closeModal('adminModal')">Close</button>
+      </div>
+      <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:10px;">
+        Isolated from regular user flows via explicit admin allowlist/role check. Ready to bind to Supabase `app_admins` table with RLS policies when backend is activated.
+      </p>
+      <div id="adminStats" style="background:var(--surface-soft);padding:12px;border-radius:10px;font-size:0.85rem;"></div>
+    </div>
+  </div>
+
+  <!-- Mandatory Footer -->
+  <footer class="app-footer">
+    <div>
+      <strong>Web Page Creator: Shikkat Hossain Shuvo</strong> &nbsp;|&nbsp; <strong>Powered By: Sanaf Creative</strong>
+    </div>
+    <div class="footer-sub">
+      Connected with Supabase, GitHub &amp; TrebEdit
+    </div>
+  </footer>
+
+  <script>
+    const SUPABASE_CONFIG = {
+      url: "",
+      anonKey: "",
+      masterAdminEmails: ["sshikkat@gmail.com"]
+    };
+
+    const CREATOR_DEFAULT_PROFILE = {
+      fullName: "SHIKKAT HOSSAIN SHUVO",
+      jobTitle: "Proprietor / CEO — SANAF CREATIVE",
+      email: "sshikkat@gmail.com",
+      phone: "+880 1988090202",
+      address: "H-10, Road-10, Niketon, Gulshan-1, Dhaka-1212, Bangladesh",
+      linkedin: "[type here: LinkedIn or Portfolio URL]",
+      photoShape: "rounded-box",
+      photoDataUrl: "",
+      summary: "Visionary Proprietor / CEO leading SANAF CREATIVE in web design, digital branding, and user-centric software products. Experienced in building clean, responsive web applications and delivering reliable business solutions.",
+      skills: "Business Leadership, Web Design & UI/UX, Digital Branding, Product Strategy, Client Relations",
+      experience: "• Proprietor / CEO — SANAF CREATIVE ([type here: Start Year] – Present) | Dhaka, Bangladesh\n  Directed digital branding, web application development, and client delivery with [type here: Key Achievement / Metric].\n• Executive Director — GALAXY TRAVEL CONSULTANCY ([type here: Start Year] – Present) | Niketon, Gulshan-1, Dhaka\n  Led agency operations, travel consultancy workflows, and stakeholder partnerships.",
+      education: "Higher / University Degree — [type here: Institution Name] ([type here: Graduation Year])",
+      languages: "Bengali (Native), English (Fluent / Professional Working)",
+      coverLetter: "Dear Hiring / Partner Team,\n\nI am writing to share my profile as Proprietor / CEO of SANAF CREATIVE, specializing in web design, digital branding, and streamlined business tools. [type here: Role or Organization Name] aligns closely with my background in leadership and execution.\n\nSincerely,\nSHIKKAT HOSSAIN SHUVO\nProprietor / CEO — SANAF CREATIVE"
+    };
+
+    const ROLE_PRESETS = {
+      ceo: {
+        summary: "Strategic Proprietor / CEO leading business growth, product innovation, and client partnerships at [type here: Company Name]. Focused on clean execution and sustainable results.",
+        skills: "Executive Leadership, Business Strategy, Digital Branding, Product Management, Client Partnerships",
+        experience: "• Proprietor / CEO — [type here: Company Name] ([type here: Start Date] – Present) | [type here: City, Country]\n  Led company vision, operations, and digital product delivery across [type here: Number]+ projects."
+      },
+      travel: {
+        summary: "Detail-focused travel and consultancy professional experienced in itinerary planning, documentation guidance, and client support for [type here: Domestic / International] travelers.",
+        skills: "Travel Consultation, Documentation Accuracy, Client Care, Vendor Coordination, Multilingual Communication",
+        experience: "• [type here: Travel Consultant / Coordinator] — [type here: Agency Name] ([type here: Start Date] – [type here: End Date]) | [type here: Location]\n  Assisted [type here: Number]+ clients with accurate travel documentation and timely updates."
+      },
+      developer: {
+        summary: "Practical web builder crafting fast, responsive interfaces and clean single-file/modular web apps with strong attention to usability and light-surface readability.",
+        skills: "HTML5, CSS3, JavaScript, Responsive UI, Git & Deployment, Performance Tuning",
+        experience: "• [type here: Web / Frontend Developer] — [type here: Company or Client Name] ([type here: Start Date] – [type here: End Date]) | [type here: Location]\n  Delivered [type here: Number]+ web applications with clean layout structure and fast load times."
+      },
+      admin: {
+        summary: "Organized front-desk and administrative coordinator skilled in scheduling, record keeping, and welcoming visitors with professionalism.",
+        skills: "Front Desk Management, Record Organization, Scheduling, Client Communication, Office Tools",
+        experience: "• [type here: Reception / Admin Coordinator] — [type here: Organization Name] ([type here: Start Date] – [type here: End Date]) | [type here: Location]\n  Managed daily front-office inquiries, appointments, and records for [type here: Team Size] staff."
+      },
+      technical: {
+        summary: "Hands-on technical specialist experienced in troubleshooting, maintenance, and safe field execution across [type here: Equipment / System Type].",
+        skills: "Diagnostics & Troubleshooting, Preventive Maintenance, Safety Compliance, Field Reporting, Tool Handling",
+        experience: "• [type here: Technician / Specialist] — [type here: Company Name] ([type here: Start Date] – [type here: End Date]) | [type here: Location]\n  Resolved [type here: Number]+ service tasks with clear root-cause notes and safety adherence."
+      },
+      eu_standard: {
+        summary: "Internationally adaptable professional presenting structured skills, clear work history, and standardized language proficiency for European and global employers.",
+        skills: "Cross-Cultural Teamwork, Structured Reporting, Project Coordination, Digital Productivity, Adaptability",
+        experience: "• [type here: Job Title] — [type here: Organization Name] ([type here: MM/YYYY] – [type here: MM/YYYY or Present]) | [type here: City, Country]\n  Collaborated with international teams to deliver [type here: Key Deliverable]."
+      }
+    };
+
+    const TEMPLATES = [
+      { id: "classic-clean", name: "Classic Clean", category: "executive", label: "International Standard CV • Clean Header" },
+      { id: "eu-structured", name: "EU Structured Grid", category: "standard", label: "EU Standard Format • Structured Profile" },
+      { id: "modern-split", name: "Modern Light Split", category: "executive", label: "Modern International CV • Light Accent" },
+      { id: "compact-pro", name: "Compact Executive", category: "standard", label: "Compact A4 Format • Clear Hierarchy" }
+    ];
+
+    let state = {
+      cv: JSON.parse(JSON.stringify(CREATOR_DEFAULT_PROFILE)),
+      templateId: "classic-clean",
+      activeScanTab: "nid",
+      user: null,
+      showCoverLetter: false,
+      bnHint: false
+    };
+
+    function init() {
+      const savedDraft = localStorage.getItem("euroflowcv_draft_v2");
+      if (savedDraft) {
+        try {
+          const parsed = JSON.parse(savedDraft);
+          if (parsed && parsed.cv) {
+            state = { ...state, ...parsed, cv: { ...CREATOR_DEFAULT_PROFILE, ...parsed.cv } };
+          }
+        } catch (_) {}
+      }
+      populateInputs();
+      renderTemplateGallery("all");
+      renderPreview();
+      updateSessionUI();
+    }
+
+    function populateInputs() {
+      document.getElementById("fullName").value = state.cv.fullName || "";
+      document.getElementById("jobTitle").value = state.cv.jobTitle || "";
+      document.getElementById("emailInput").value = state.cv.email || "";
+      document.getElementById("phoneInput").value = state.cv.phone || "";
+      document.getElementById("addressInput").value = state.cv.address || "";
+      document.getElementById("linkedinInput").value = state.cv.linkedin || "";
+      document.getElementById("photoShape").value = state.cv.photoShape || "rounded-box";
+      document.getElementById("summaryInput").value = state.cv.summary || "";
+      document.getElementById("skillsInput").value = state.cv.skills || "";
+      document.getElementById("expInput").value = state.cv.experience || "";
+      document.getElementById("eduInput").value = state.cv.education || "";
+      document.getElementById("langGridInput").value = state.cv.languages || "";
+      document.getElementById("coverLetterInput").value = state.cv.coverLetter || "";
+    }
+
+    function syncFromInputs() {
+      state.cv.fullName = document.getElementById("fullName").value;
+      state.cv.jobTitle = document.getElementById("jobTitle").value;
+      state.cv.email = document.getElementById("emailInput").value;
+      state.cv.phone = document.getElementById("phoneInput").value;
+      state.cv.address = document.getElementById("addressInput").value;
+      state.cv.linkedin = document.getElementById("linkedinInput").value;
+      state.cv.photoShape = document.getElementById("photoShape").value;
+      state.cv.summary = document.getElementById("summaryInput").value;
+      state.cv.skills = document.getElementById("skillsInput").value;
+      state.cv.experience = document.getElementById("expInput").value;
+      state.cv.education = document.getElementById("eduInput").value;
+      state.cv.languages = document.getElementById("langGridInput").value;
+      state.cv.coverLetter = document.getElementById("coverLetterInput").value;
+
+      saveLocalDraft();
+      renderPreview();
+    }
+
+    function saveLocalDraft() {
+      localStorage.setItem("euroflowcv_draft_v2", JSON.stringify({
+        cv: state.cv,
+        templateId: state.templateId,
+        user: state.user
+      }));
+      document.getElementById("syncBadge").textContent = "Saved Locally";
+    }
+
+    function resetToCreatorSample() {
+      state.cv = JSON.parse(JSON.stringify(CREATOR_DEFAULT_PROFILE));
+      populateInputs();
+      saveLocalDraft();
+      renderPreview();
+    }
+
+    function clearSampleToBlank() {
+      state.cv = {
+        fullName: "[type here: Full Name]",
+        jobTitle: "[type here: Designation — Company Name]",
+        email: "[type here: Email]",
+        phone: "[type here: Phone]",
+        address: "[type here: Address]",
+        linkedin: "[type here: LinkedIn / Portfolio]",
+        photoShape: "rounded-box",
+        photoDataUrl: "",
+        summary: "[type here: Write a short summary or pick a role above]",
+        skills: "[type here: Skill 1], [type here: Skill 2], [type here: Skill 3]",
+        experience: "• [type here: Role] — [type here: Company] ([type here: Start Date] – [type here: End Date])\n  [type here: Key responsibility or achievement]",
+        education: "[type here: Degree / Qualification] — [type here: Institution] ([type here: Year])",
+        languages: "[type here: Language & Proficiency Level]",
+        coverLetter: "[type here: Write your cover letter]"
+      };
+      populateInputs();
+      saveLocalDraft();
+      renderPreview();
+    }
+
+    function formatBracketText(text) {
+      const escaped = (text || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+      return escaped.replace(/\[type here[^\]]*\]/gi, (match) => {
+        return `<span class="bracket-tag" data-bracket="1">${match}</span>`;
+      });
+    }
+
+    function renderPreview() {
+      const tpl = TEMPLATES.find((t) => t.id === state.templateId) || TEMPLATES[0];
+      document.getElementById("sheetFormatLabel").textContent = tpl.label;
+
+      document.getElementById("previewName").innerHTML = formatBracketText(state.cv.fullName);
+      document.getElementById("previewTitle").innerHTML = formatBracketText(state.cv.jobTitle);
+
+      const contactParts = [state.cv.email, state.cv.phone, state.cv.address, state.cv.linkedin].filter(Boolean);
+      document.getElementById("previewContact").innerHTML = formatBracketText(contactParts.join("  •  "));
+
+      const photoBox = document.getElementById("previewPhotoBox");
+      photoBox.className = "cv-photo " + (state.cv.photoShape || "rounded-box");
+      if (state.cv.photoDataUrl) {
+        photoBox.innerHTML = `<img src="${state.cv.photoDataUrl}" alt="Passport Photo" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;" />`;
+      } else {
+        photoBox.innerHTML = `<span>PP Photo<br/><span style="font-size:0.65rem;">[type here / upload]</span></span>`;
+      }
+
+      document.getElementById("previewSummary").innerHTML = formatBracketText(state.cv.summary);
+
+      const skillsArr = (state.cv.skills || "")
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      document.getElementById("previewSkills").innerHTML = skillsArr
+        .map((skill) => `<span class="skill-chip">${formatBracketText(skill)}</span>`)
+        .join("");
+
+      document.getElementById("previewExperience").innerHTML = formatBracketText(state.cv.experience);
+      document.getElementById("previewEducation").innerHTML = formatBracketText(state.cv.education);
+      document.getElementById("previewLanguages").innerHTML = formatBracketText(state.cv.languages);
+      document.getElementById("previewCoverLetter").innerHTML = formatBracketText(state.cv.coverLetter);
+
+      updateBracketCounter();
+    }
+
+    function updateBracketCounter() {
+      const allText = [
+        state.cv.fullName, state.cv.jobTitle, state.cv.email, state.cv.phone,
+        state.cv.address, state.cv.linkedin, state.cv.summary, state.cv.skills,
+        state.cv.experience, state.cv.education, state.cv.languages, state.cv.coverLetter
+      ].join(" ");
+      const matches = allText.match(/\[type here[^\]]*\]/gi) || [];
+      document.getElementById("bracketCount").textContent = String(matches.length);
+    }
+
+    function jumpToNextBracket() {
+      const inputs = [
+        document.getElementById("linkedinInput"),
+        document.getElementById("summaryInput"),
+        document.getElementById("skillsInput"),
+        document.getElementById("expInput"),
+        document.getElementById("eduInput"),
+        document.getElementById("langGridInput"),
+        document.getElementById("coverLetterInput")
+      ];
+      for (const el of inputs) {
+        const idx = el.value.toLowerCase().indexOf("[type here");
+        if (idx !== -1) {
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          el.focus();
+          const endIdx = el.value.indexOf("]", idx);
+          if (endIdx !== -1) {
+            el.setSelectionRange(idx, endIdx + 1);
+          }
+          return;
+        }
+      }
+      alert("No remaining [type here] bracket placeholders found.");
+    }
+
+    function onRoleSelected() {}
+
+    function applyRoleSuggestion(mode) {
+      const roleKey = document.getElementById("roleSelect").value;
+      const preset = ROLE_PRESETS[roleKey] || ROLE_PRESETS.ceo;
+
+      if (mode === "all" || mode === "summary") {
+        state.cv.summary = preset.summary;
+      }
+      if (mode === "all" || mode === "skills") {
+        state.cv.skills = preset.skills;
+      }
+      if (mode === "all" || mode === "experience") {
+        state.cv.experience = state.cv.experience
+          ? state.cv.experience + "\n" + preset.experience
+          : preset.experience;
+      }
+
+      populateInputs();
+      saveLocalDraft();
+      renderPreview();
+    }
+
+    function toggleLangHint() {
+      state.bnHint = !state.bnHint;
+      const tip = document.getElementById("langTipText");
+      tip.innerHTML = state.bnHint
+        ? `রোল সিলেক্ট করলে Summary, Skill ও Experience সাজেশন আসবে এবং নিজের তারিখ/কোম্পানির জায়গায় <span class="bracket-tag">[type here]</span> থাকবে।`
+        : `Select a role to auto-suggest Summary, Skills, and Experience with <span class="bracket-tag">[type here]</span> placeholders for dates &amp; company details.`;
+    }
+
+    function handlePhotoUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.cv.photoDataUrl = reader.result;
+        saveLocalDraft();
+        renderPreview();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Light Palettes & Custom Picker
+    const PRESETS = {
+      cyan: { accent: "#25B9C5", header: "#F0FAFC", badge: "#E8EBCB" },
+      amber: { accent: "#F5A000", header: "#FFFBEB", badge: "#FEF3C7" },
+      olive: { accent: "#8FA856", header: "#F4F7EB", badge: "#E8EBCB" },
+      sky: { accent: "#38BDF8", header: "#F0F9FF", badge: "#E0F2FE" },
+      sand: { accent: "#D97706", header: "#FAF5EB", badge: "#FDE68A" }
+    };
+
+    function applyPreset(name, btnEl) {
+      const p = PRESETS[name] || PRESETS.cyan;
+      document.documentElement.style.setProperty("--active-accent", p.accent);
+      document.documentElement.style.setProperty("--active-header-tint", p.header);
+      document.documentElement.style.setProperty("--active-badge-bg", p.badge);
+      document.getElementById("customColorPicker").value = p.accent;
+      document.querySelectorAll(".swatch-btn").forEach((b) => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+    }
+
+    function applyCustomColor(hex) {
+      const zone = document.getElementById("colorZoneSelect").value;
+      if (zone === "accent") {
+        document.documentElement.style.setProperty("--active-accent", hex);
+      } else if (zone === "header") {
+        document.documentElement.style.setProperty("--active-header-tint", hex + "33");
+      } else if (zone === "badge") {
+        document.documentElement.style.setProperty("--active-badge-bg", hex + "55");
+      }
+      document.getElementById("contrastInfo").textContent =
+        `Applied ${hex} to ${zone} — dark slate text (#0F172A) remains active for clear legibility.`;
+    }
+
+    function resetColors() {
+      applyPreset("cyan", document.querySelector(".swatch-btn"));
+    }
+
+    function togglePaperFinish(mode) {
+      const sheet = document.getElementById("cvSheet");
+      sheet.classList.toggle("finish-matte", mode === "matte");
+    }
+
+    function toggleCoverLetterView() {
+      state.showCoverLetter = !state.showCoverLetter;
+      document.getElementById("cvBodyContent").style.display = state.showCoverLetter ? "none" : "block";
+      document.getElementById("coverLetterView").style.display = state.showCoverLetter ? "block" : "none";
+      document.getElementById("coverBtn").textContent = state.showCoverLetter ? "Show CV Sheet" : "Show Cover Letter";
+    }
+
+    // Miniature A4 Gallery
+    function renderTemplateGallery(filterCat) {
+      const gallery = document.getElementById("templateGallery");
+      const list = filterCat === "all" ? TEMPLATES : TEMPLATES.filter((t) => t.category === filterCat);
+      gallery.innerHTML = list.map((tpl) => {
+        const activeClass = tpl.id === state.templateId ? "selected" : "";
+        return `
+          <div class="mini-card ${activeClass}" onclick="selectTemplate('${tpl.id}')">
+            <div class="mini-a4">
+              <div style="font-weight:700;border-bottom:1px solid #CBD5E1;padding-bottom:3px;margin-bottom:4px;">
+                ${state.cv.fullName || "CV Preview"}
+              </div>
+              <div style="color:#475569;">${tpl.name}</div>
+              <div style="height:4px;background:var(--active-badge-bg);margin-top:6px;border-radius:2px;"></div>
+              <div style="height:4px;background:#E2E8F0;margin-top:4px;width:80%;border-radius:2px;"></div>
+            </div>
+            <div class="mini-title">${tpl.name}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function selectTemplate(id) {
+      state.templateId = id;
+      saveLocalDraft();
+      renderTemplateGallery("all");
+      renderPreview();
+    }
+
+    function filterTemplates(cat) {
+      renderTemplateGallery(cat);
+    }
+
+    // Scan NID / Passport / PDF-DOC Modal
+    function openScanModal() {
+      document.getElementById("scanModal").classList.add("open");
+    }
+
+    function switchScanTab(tab) {
+      state.activeScanTab = tab;
+      document.getElementById("scanNameInput").placeholder =
+        tab === "passport" ? "[type here: Passport Full Name]" : "[type here: NID Full Name]";
+      document.getElementById("scanAddressInput").placeholder =
+        tab === "passport" ? "[type here: Nationality & Passport No.]" : "[type here: NID Address]";
+    }
+
+    function handleScanFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const lower = file.name.toLowerCase();
+      if (lower.endsWith(".txt") || lower.endsWith(".json")) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          document.getElementById("scanSummaryInput").value = String(reader.result || "").slice(0, 1800);
+        };
+        reader.readAsText(file);
+      } else {
+        document.getElementById("scanSummaryInput").value =
+          `Imported file: ${file.name} (${state.activeScanTab.toUpperCase()}). [type here: Review or paste extracted CV details before applying]`;
+      }
+    }
+
+    function applyScannedData() {
+      const n = document.getElementById("scanNameInput").value.trim();
+      const addr = document.getElementById("scanAddressInput").value.trim();
+      const sum = document.getElementById("scanSummaryInput").value.trim();
+
+      if (n) state.cv.fullName = n;
+      if (addr) state.cv.address = addr;
+      if (sum) state.cv.summary = sum;
+
+      populateInputs();
+      saveLocalDraft();
+      renderPreview();
+      closeModal("scanModal");
+    }
+
+    // Account Gate for Save & Download (No Payment Block)
+    function gatedSaveCV() {
+      if (!state.user) {
+        openAuthModal("signin");
+        return;
+      }
+      saveLocalDraft();
+      alert(`CV saved for ${state.user.email}. (Supabase cloud sync ready when SUPABASE_CONFIG is set.)`);
+    }
+
+    function gatedExport(type) {
+      if (!state.user) {
+        openAuthModal("signin");
+        return;
+      }
+      if (type === "pdf") {
+        window.print();
+      } else if (type === "doc") {
+        exportAsWordDoc();
+      }
+    }
+
+    function exportAsWordDoc() {
+      const htmlContent = `
+        <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+        <head><meta charset='utf-8'><title>${state.cv.fullName}</title></head>
+        <body style="font-family: Calibri, Arial, sans-serif; color: #0F172A;">
+          <h1>${state.cv.fullName}</h1>
+          <p><strong>${state.cv.jobTitle}</strong></p>
+          <p>${state.cv.email} | ${state.cv.phone} | ${state.cv.address}</p>
+          <h3>Summary</h3>
+          <p>${state.cv.summary}</p>
+          <h3>Skills</h3>
+          <p>${state.cv.skills}</p>
+          <h3>Experience</h3>
+          <p>${(state.cv.experience || "").replace(/\n/g, "<br/>")}</p>
+          <h3>Education &amp; Languages</h3>
+          <p>${state.cv.education}<br/>${state.cv.languages}</p>
+          <hr/>
+          <p style="font-size:11px;">Web Page Creator: Shikkat Hossain Shuvo | Powered By: Sanaf Creative</p>
+        </body></html>
+      `;
+      const blob = new Blob(["\ufeff", htmlContent], { type: "application/msword" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${(state.cv.fullName || "CV").replace(/\s+/g, "_")}.doc`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    // Auth & Isolated Master Admin
+    function openAuthModal(mode) {
+      document.getElementById("authTitle").textContent = mode === "signup" ? "Create Account (Sign Up)" : "Sign In to Save & Download";
+      document.getElementById("authModal").classList.add("open");
+    }
+
+    function submitAuth(mode) {
+      const email = (document.getElementById("authEmail").value || "").trim().toLowerCase();
+      if (!email) {
+        alert("Please enter an email address.");
+        return;
+      }
+      state.user = { email, provider: mode === "signup" ? "email-signup" : "email-signin" };
+      saveLocalDraft();
+      updateSessionUI();
+      closeModal("authModal");
+    }
+
+    function submitGoogleAuth() {
+      const email = (document.getElementById("authEmail").value || "sshikkat@gmail.com").trim().toLowerCase();
+      state.user = { email, provider: "google" };
+      saveLocalDraft();
+      updateSessionUI();
+      closeModal("authModal");
+    }
+
+    function signOutUser() {
+      state.user = null;
+      saveLocalDraft();
+      updateSessionUI();
+    }
+
+    function updateSessionUI() {
+      const badge = document.getElementById("sessionBadge");
+      const authBtn = document.getElementById("authBtn");
+      const adminBtn = document.getElementById("adminBtn");
+
+      if (state.user) {
+        badge.textContent = `Signed in: ${state.user.email}`;
+        authBtn.textContent = "Sign Out";
+        authBtn.onclick = signOutUser;
+
+        const isAdmin = SUPABASE_CONFIG.masterAdminEmails.includes(state.user.email);
+        adminBtn.style.display = isAdmin ? "inline-flex" : "none";
+      } else {
+        badge.textContent = "Guest Mode";
+        authBtn.textContent = "Sign In / Sign Up";
+        authBtn.onclick = () => openAuthModal("signin");
+        adminBtn.style.display = "none";
+      }
+    }
+
+    function openAdminModal() {
+      if (!state.user || !SUPABASE_CONFIG.masterAdminEmails.includes(state.user.email)) return;
+      document.getElementById("adminStats").innerHTML = `
+        <div><strong>Master Admin:</strong> ${state.user.email}</div>
+        <div><strong>Website:</strong> Euroflowcv</div>
+        <div><strong>Creator Profile:</strong> SHIKKAT HOSSAIN SHUVO — Proprietor / CEO, SANAF CREATIVE</div>
+      `;
+      document.getElementById("adminModal").classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    init();
+  </script>
+</body>
+</html>

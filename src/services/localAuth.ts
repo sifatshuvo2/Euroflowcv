@@ -27,25 +27,9 @@ interface LocalAccountRecord {
   createdAt: string;
 }
 
-const ACCOUNTS_STORAGE_KEY = 'euroflow_local_accounts_v1';
-const ACTIVE_USER_ID_KEY = 'euroflow_active_user_id_v1';
-const USER_CVS_PREFIX = 'euroflow_user_cvs_v1_';
-
-/**
- * Optional Supabase configuration from environment variables (never hardcoded).
- * When VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY are configured in .env / Vercel,
- * authentication calls use Supabase GoTrue REST endpoints directly.
- */
-const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim() || '';
-const SUPABASE_ANON_KEY =
-  (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim() || '';
-
-export function isSupabaseConfigured(): boolean {
-  return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY && /^https:\/\/.+/.test(SUPABASE_URL));
-}
-
-// Keep any Supabase access token strictly in JS memory (never written to localStorage)
-let inMemoryAccessToken: string | null = null;
+const ACCOUNTS_STORAGE_KEY = 'careercanvas_local_accounts_v1';
+const ACTIVE_USER_ID_KEY = 'careercanvas_active_user_id_v1';
+const USER_CVS_PREFIX = 'careercanvas_user_cvs_v1_';
 
 function bytesToHex(bytes: Uint8Array): string {
   return Array.from(bytes)
@@ -63,7 +47,7 @@ function hexToBytes(hex: string): Uint8Array {
 
 /**
  * Hashes password client-side using Web Crypto PBKDF2-SHA256 (100,000 iterations)
- * for local preview accounts when Supabase is not yet connected.
+ * for local browser accounts.
  */
 async function hashPasswordPBKDF2(password: string, saltHex: string): Promise<string> {
   const enc = new TextEncoder();
@@ -122,7 +106,7 @@ export function validateEmail(email: string): boolean {
 }
 
 /**
- * Restores active user profile on reload (non-secret local user ID lookup).
+ * Restores active user profile on reload from sessionStorage.
  */
 export function getInitialSessionUser(): AuthUser | null {
   try {
@@ -149,7 +133,7 @@ function persistSessionUserId(userId: string | null): void {
 }
 
 /**
- * #1 Email + Password Sign Up (Supabase Auth when configured, PBKDF2 local fallback otherwise)
+ * Email + Password Sign Up (Local browser storage)
  */
 export async function signUpWithEmail(params: {
   email: string;
@@ -165,38 +149,6 @@ export async function signUpWithEmail(params: {
   }
   if (password.length < 8) {
     throw new Error('Password must be at least 8 characters long.');
-  }
-
-  if (isSupabaseConfigured()) {
-    const res = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
-      method: 'POST',
-      headers: {
-        apikey: SUPABASE_ANON_KEY,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        email,
-        password,
-        data: { full_name: fullName },
-      }),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      throw new Error(data?.msg || data?.error_description || 'Could not create Supabase account.');
-    }
-    inMemoryAccessToken = data?.access_token ?? null;
-    const user: AuthUser = {
-      id: data?.user?.id || createId('usr'),
-      email,
-      fullName,
-      provider: 'email',
-      createdAt: data?.user?.created_at || new Date().toISOString(),
-    };
-    const accounts = loadLocalAccounts().filter((a) => a.email !== email);
-    accounts.push({ ...user });
-    saveLocalAccounts(accounts);
-    persistSessionUserId(user.id);
-    return user;
   }
 
   const accounts = loadLocalAccounts();
@@ -222,11 +174,12 @@ export async function signUpWithEmail(params: {
   accounts.push(newRecord);
   saveLocalAccounts(accounts);
   persistSessionUserId(newRecord.id);
+
   return toPublicUser(newRecord);
 }
 
 /**
- * #1 Email + Password Sign In
+ * Email + Password Sign In (Local browser storage)
  */
 export async function signInWithEmail(params: {
   email: string;
@@ -242,38 +195,12 @@ export async function signInWithEmail(params: {
     throw new Error('Please enter your password.');
   }
 
-  if (isSupabaseConfigured()) {
-    const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
-      method: 'POST',
-      headers: {
-        apikey: SUPABASE_ANON_KEY,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ email, password }),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      throw new Error(data?.error_description || data?.msg || 'Invalid email or password.');
-    }
-    inMemoryAccessToken = data?.access_token ?? null;
-    const user: AuthUser = {
-      id: data?.user?.id || createId('usr'),
-      email,
-      fullName: data?.user?.user_metadata?.full_name || email.split('@')[0],
-      provider: 'email',
-      createdAt: data?.user?.created_at || new Date().toISOString(),
-    };
-    const accounts = loadLocalAccounts().filter((a) => a.id !== user.id);
-    accounts.push({ ...user });
-    saveLocalAccounts(accounts);
-    persistSessionUserId(user.id);
-    return user;
-  }
-
   const accounts = loadLocalAccounts();
   const existing = accounts.find((a) => a.email === email && a.provider === 'email');
   if (!existing || !existing.saltHex || !existing.passwordHashHex) {
-    throw new Error('No account found for this email. Create an account or use Continue with Google.');
+    throw new Error(
+      'No account found for this email. Create an account or use Continue with Google.'
+    );
   }
 
   const candidateHash = await hashPasswordPBKDF2(password, existing.saltHex);
@@ -286,22 +213,12 @@ export async function signInWithEmail(params: {
 }
 
 /**
- * #2 Continue with Google Direct Account Create / Sign In
- * Uses Supabase OAuth URL when Supabase env vars are configured, or a seamless
- * local Google profile sign-in when running standalone without external keys.
+ * Quick Google-style local profile sign-in
  */
 export async function signInWithGoogle(googleProfile?: {
   email: string;
   fullName: string;
-}): Promise<AuthUser> {
-  if (isSupabaseConfigured()) {
-    const redirectTo = encodeURIComponent(window.location.origin);
-    window.location.assign(`${SUPABASE_URL}/auth/v1/authorize?provider=google&redirect_to=${redirectTo}`);
-    return new Promise(() => {
-      // Redirecting to Supabase Google OAuth flow
-    });
-  }
-
+}): Promise<AuthUser | null> {
   const email = (googleProfile?.email || 'user@gmail.com').trim().toLowerCase();
   const fullName = (googleProfile?.fullName || 'Google User').trim();
 
@@ -326,32 +243,19 @@ export async function signInWithGoogle(googleProfile?: {
   accounts.push(created);
   saveLocalAccounts(accounts);
   persistSessionUserId(created.id);
+
   return toPublicUser(created);
 }
 
 /**
- * #4 Sign Out cleanly
+ * Sign Out cleanly
  */
-export async function signOutAccount(): Promise<void> {
-  if (isSupabaseConfigured() && inMemoryAccessToken) {
-    try {
-      await fetch(`${SUPABASE_URL}/auth/v1/logout`, {
-        method: 'POST',
-        headers: {
-          apikey: SUPABASE_ANON_KEY,
-          Authorization: `Bearer ${inMemoryAccessToken}`,
-        },
-      });
-    } catch {
-      // Proceed with local sign-out even if network fails
-    }
-  }
-  inMemoryAccessToken = null;
+export function signOutAccount(): void {
   persistSessionUserId(null);
 }
 
 /* =========================================================================
-   #9 MULTI-CV ACCOUNT STORAGE ("MY RESUMES")
+   MULTI-CV LOCAL BROWSER STORAGE ("MY RESUMES")
    ========================================================================= */
 
 export function loadUserCVs(userId: string): SavedCVRecord[] {
@@ -365,7 +269,7 @@ export function loadUserCVs(userId: string): SavedCVRecord[] {
       .map((item) => ({
         id: item.id,
         userId,
-        title: typeof item.title === 'string' && item.title.trim() ? item.title : 'Untitled CV',
+        title: typeof item.title === 'string' && item.title.trim() ? item.title : 'Untitled Resume',
         updatedAt: typeof item.updatedAt === 'string' ? item.updatedAt : new Date().toISOString(),
         state: normalizeCVState(item.state),
       }));
@@ -393,8 +297,8 @@ export function upsertUserCV(
   const defaultTitle =
     customTitle?.trim() ||
     (state.personal.fullName.trim()
-      ? `${state.personal.fullName.trim()} — ${state.personal.jobTitle.trim() || 'CV'}`
-      : 'Untitled Europass CV');
+      ? `${state.personal.fullName.trim()} — ${state.personal.jobTitle.trim() || 'Resume'}`
+      : 'Untitled Resume');
 
   const idx = recordId ? existing.findIndex((r) => r.id === recordId) : -1;
   let saved: SavedCVRecord;

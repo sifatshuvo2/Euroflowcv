@@ -56,7 +56,7 @@ type FieldKey =
   | 'documentNumber';
 
 const FIELD_META: Array<{ key: FieldKey; label: string; type?: string; placeholder: string }> = [
-  { key: 'fullName', label: 'Full Name', placeholder: 'e.g. Clara Sophie Lindholm' },
+  { key: 'fullName', label: 'Full Name', placeholder: 'e.g. Shikkat Hossain Shuvo' },
   { key: 'dateOfBirth', label: 'Date of Birth', type: 'date', placeholder: 'YYYY-MM-DD' },
   { key: 'nationality', label: 'Nationality', placeholder: 'e.g. German' },
   { key: 'gender', label: 'Gender (Optional)', placeholder: 'Female / Male' },
@@ -646,7 +646,7 @@ export const DocumentScannerModal: React.FC<DocumentScannerModalProps> = ({
                     </div>
                     <p className="text-[11px] text-[#64748B] mt-0.5">
                       Supports <strong>.pdf</strong>, <strong>.docx</strong>, <strong>.doc</strong>,{' '}
-                      <strong>.txt</strong>, and EuroFlow <strong>.json</strong> backups.
+                      <strong>.txt</strong>, and CareerCanvas <strong>.json</strong> backups.
                     </p>
                   </div>
 

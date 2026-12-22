@@ -108,7 +108,7 @@ function capitalizeFirst(str: string): string {
 }
 
 function buildRoleTailoredSummary(state: CVState): string {
-  const role = state.personal.jobTitle.trim() || 'European-ready professional';
+  const role = state.personal.jobTitle.trim() || 'results-driven professional';
   const location = [state.personal.city, state.personal.country].filter(Boolean).join(', ');
   const topTech = state.skills
     .filter((s) => s.category === 'technical' || s.category === 'digital')
@@ -126,10 +126,10 @@ function buildRoleTailoredSummary(state: CVState): string {
   if (topTech.length > 0) {
     parts.push(`Skilled in **${topTech.join(', ')}**, delivering measurable operational and quality improvements.`);
   } else {
-    parts.push('Focused on delivering reliable, measurable outcomes across cross-functional European teams.');
+    parts.push('Focused on delivering reliable, measurable outcomes across cross-functional teams.');
   }
   if (topEdu) {
-    parts.push(`Backed by *${topEdu}* and multilingual collaboration readiness.`);
+    parts.push(`Backed by *${topEdu}* and strong cross-cultural collaboration.`);
   }
   return parts.join(' ');
 }
@@ -158,14 +158,14 @@ const TEMPLATE_DISPLAY_NAMES: Record<TemplateId, string> = {
   'atlantic-blue': 'Atlantic Blue (Deep Slate Sidebar)',
   'mercury-flow': 'Mercury Flow (Modern Photo)',
   'true-blue': 'True Blue (Structured Executive)',
-  'classic-sidebar': 'Europass Classic (Left Sidebar)',
-  'modern-header': 'Europass Modern (Split Header)',
+  'classic-sidebar': 'Classic Sidebar (Left Rail)',
+  'modern-header': 'Modern Header (Split Header)',
   'minimal-corporate': 'Open Form (Minimal Single-Column)',
   'corporate-two-tone': 'Classic Portrait (Two-Tone Timeline)',
-  'it-skill-matrix': 'Tech Matrix (IT & DigComp)',
+  'it-skill-matrix': 'Tech Matrix (IT & Digital)',
   'academic-technical': 'Academic Compact (High-Density)',
-  'academic-research': 'Harvard Research (Academic & CEFR)',
-  'skilled-hospitality': 'Mobility & Trades (Driving Licence Spotlight)',
+  'academic-research': 'Academic Centered (Editorial)',
+  'skilled-hospitality': 'Operations & Trades (Availability Spotlight)',
   'swiss-grid': 'Swiss Grid (Modernist Rail)',
   'nordic-minimal': 'Nordic Minimal (Scandinavian Clean)',
   'executive-slate': 'Executive Slate (Right Rail)',
@@ -173,7 +173,19 @@ const TEMPLATE_DISPLAY_NAMES: Record<TemplateId, string> = {
   'mono-compact': 'Mono Compact (Single-Page Power)',
   'metro-right-bar': 'Metro Right Bar (Solid Right Column)',
   'editorial-serif': 'Editorial Serif (Classic Publication)',
-  'europass-executive': 'Europass Executive (EU Mobility Grid)',
+  'pro-executive': 'Pro Executive (Executive Grid)',
+  'clean-emerald': 'Clean Emerald (Teal Header Line)',
+  'sapphire-executive': 'Sapphire Executive (Modern Dual-Column)',
+  'amber-compact': 'Amber Compact (High-Density Engineering)',
+  'slate-timeline': 'Slate Timeline (Career Milestone Nodes)',
+  'pacific-split': 'Pacific Split (Asymmetric Dual-Column)',
+  'berlin-modern': 'Berlin Modern (Architectural Divider)',
+  'vienna-classic': 'Vienna Classic (Centered Double-Rule)',
+  'tokyo-minimal': 'Tokyo Minimal (Delicate Whitespace)',
+  'oxford-academic': 'Oxford Academic (Scholarly Publication)',
+  'toronto-corporate': 'Toronto Corporate (Corporate Highlight Rail)',
+  'dublin-tech': 'Dublin Tech (Cloud & Microservices)',
+  'stockholm-clean': 'Stockholm Clean (Nordic Architectural)',
 };
 
 function isSkilledOrHospitalityRole(jobTitle: string): boolean {
@@ -184,14 +196,14 @@ function isSkilledOrHospitalityRole(jobTitle: string): boolean {
 
 /**
  * Client-side AI Auto-Suggest engine.
- * Evaluates Europass completeness, detects weak bullets or missing impact metrics,
+ * Evaluates resume completeness, detects weak bullets or missing impact metrics,
  * and computes optimal layout/density recommendations with one-click apply functions.
  */
 export function analyzeCV(state: CVState): AIAnalysisResult {
   const domain = detectRoleDomain(state.personal.jobTitle);
   const domainVerbs = getActionVerbsForDomain(domain);
 
-  // 1. Europass Completeness & Readiness Checks
+  // 1. CV Completeness & Readiness Checks
   const summaryWordCount = state.summary.trim()
     ? state.summary.trim().split(/\s+/).length
     : 0;
@@ -203,11 +215,11 @@ export function analyzeCV(state: CVState): AIAnalysisResult {
   const hasPortfolioOrLinkedIn = Boolean(
     state.personal.linkedin.trim() || state.personal.website.trim()
   );
-  const hasCEFR =
+  const hasLanguages =
     Boolean(state.languages.motherTongues.trim()) &&
     state.languages.foreignLanguages.length > 0;
-  const hasDigComp = state.skills.some((s) => s.category === 'digital');
-  const hasEduEQF = state.education.some((e) => Boolean(e.degree.trim()));
+  const hasDigitalSkills = state.skills.some((s) => s.category === 'digital');
+  const hasEducation = state.education.some((e) => Boolean(e.degree.trim()));
   const hasExperienceHighlights = state.experience.some(
     (e) => e.highlights.trim().length > 20
   );
@@ -217,14 +229,14 @@ export function analyzeCV(state: CVState): AIAnalysisResult {
       id: 'chk-identity',
       label: 'Full Name & Target Job Title',
       passed: Boolean(state.personal.fullName.trim() && state.personal.jobTitle.trim()),
-      tip: 'Add both your full name and target role so European recruiters immediately match your profile.',
+      tip: 'Add both your full name and target role so recruiters immediately match your profile.',
       sectionHint: 'personal',
     },
     {
       id: 'chk-contact',
       label: 'Contact Details & Location',
       passed: hasContactCore,
-      tip: 'Include email, international phone number (+country code), and city/country.',
+      tip: 'Include email, phone number with country code, and city/country.',
       sectionHint: 'personal',
     },
     {
@@ -251,22 +263,22 @@ export function analyzeCV(state: CVState): AIAnalysisResult {
     {
       id: 'chk-edu',
       label: 'Education & Qualification Details',
-      passed: hasEduEQF,
-      tip: 'Include your degree/diploma, institution, and optional EQF level (e.g., EQF Level 6 or 7).',
+      passed: hasEducation,
+      tip: 'Include your degree or diploma, institution, and graduation timeframe.',
       sectionHint: 'education',
     },
     {
-      id: 'chk-cefr',
-      label: 'Europass CEFR Language Passport',
-      passed: hasCEFR,
-      tip: 'Specify your mother tongue and at least one foreign language with A1–C2 CEFR ratings.',
+      id: 'chk-languages',
+      label: 'Languages & Proficiency',
+      passed: hasLanguages,
+      tip: 'Specify your native language and any additional languages with proficiency levels.',
       sectionHint: 'languages',
     },
     {
-      id: 'chk-digcomp',
-      label: 'EU DigComp Digital Skills',
-      passed: hasDigComp,
-      tip: 'Include categorized Digital Skills (DigComp) alongside your technical or soft skills.',
+      id: 'chk-digital-skills',
+      label: 'Core & Digital Skills',
+      passed: hasDigitalSkills,
+      tip: 'Include digital and technical skills alongside your leadership and soft skills.',
       sectionHint: 'skills',
     },
   ];
@@ -287,7 +299,7 @@ export function analyzeCV(state: CVState): AIAnalysisResult {
       title: summaryWordCount === 0 ? 'Generate tailored Professional Summary' : 'Strengthen concise Professional Summary',
       reason:
         summaryWordCount === 0
-          ? 'Your Professional Summary is empty. A crisp 3-line summary anchors Europass profiles.'
+          ? 'Your Professional Summary is empty. A crisp 3-line summary anchors modern resumes.'
           : `Your summary is only ${summaryWordCount} words. Expanding it with your role, skills, and emphasis improves scannability.`,
       originalText: state.summary || undefined,
       suggestedText: drafted,
@@ -335,7 +347,7 @@ export function analyzeCV(state: CVState): AIAnalysisResult {
       const verb2 = domainVerbs[1];
       const starterBullets = [
         `- ${verb1} core **${exp.jobTitle || 'project'}** deliverables at ${exp.employer || 'the organization'}, improving workflow reliability by **20%+**.`,
-        `- ${verb2} cross-functional documentation and quality checks across European stakeholder teams.`,
+        `- ${verb2} cross-functional documentation and quality checks across stakeholder teams.`,
       ].join('\n');
 
       contentSuggestions.push({
@@ -343,7 +355,7 @@ export function analyzeCV(state: CVState): AIAnalysisResult {
         category: 'experience',
         severity: 'impact',
         title: `Add achievement bullets for ${exp.jobTitle || exp.employer}`,
-        reason: 'Roles without bullet points look incomplete in ATS and Europass screening.',
+        reason: 'Roles without bullet points look incomplete in ATS and recruiter screening.',
         suggestedText: starterBullets,
         applyLabel: 'Insert Draft Bullets',
         apply: (prev) => ({
@@ -501,7 +513,7 @@ export function analyzeCV(state: CVState): AIAnalysisResult {
   const hasPhoto = Boolean(state.personal.photoDataUrl);
   const hasStrongAcademicProfile =
     domain === 'academic' ||
-    state.education.some((e) => /level 7|level 8|ph\.?d|master/i.test(`${e.eqfLevel} ${e.degree}`)) &&
+    state.education.some((e) => /ph\.?d|doctor|master|m\.sc|mba/i.test(e.degree)) &&
       state.projects.length >= 2 &&
       state.experience.length <= 2;
 
@@ -518,35 +530,35 @@ export function analyzeCV(state: CVState): AIAnalysisResult {
     recommendedTemplate = 'skilled-hospitality';
     recommendedFontSize = totalWords > 400 ? 'compact' : 'normal';
     layoutReason =
-      'Skilled Trades, Healthcare & Hospitality brings your driving licence categories, practical work history, language levels, and availability directly to the top.';
+      'Operations & Trades brings your practical work history, certifications, language levels, and availability directly to the top.';
   } else if (hasStrongAcademicProfile) {
     recommendedTemplate = 'academic-research';
     recommendedFontSize = totalWords > 430 ? 'compact' : 'normal';
     layoutReason =
-      'Your profile emphasizes advanced EQF degrees and research projects. Academic, Research & Study Abroad prioritizes Education, Research, Awards, and the full 5-column CEFR table.';
+      'Your profile emphasizes advanced degrees and research projects. Academic Centered prioritizes Education, Research, Awards, and Languages.';
   } else if (isITRole && state.skills.length >= 6) {
     recommendedTemplate = totalWords > 440 ? 'academic-technical' : 'it-skill-matrix';
     recommendedFontSize = totalWords > 440 ? 'compact' : 'normal';
     layoutReason =
       totalWords > 440
-        ? 'With extensive engineering history and certifications, Engineering & Technical Compact fits everything cleanly without awkward page splits.'
-        : 'IT & Tech Skill-Matrix showcases your technical stack, DigComp matrix, portfolio links, and projects upfront for fast technical screening.';
+        ? 'With extensive engineering history and certifications, Academic Compact fits everything cleanly without awkward page splits.'
+        : 'Tech Matrix showcases your technical stack, digital skills, portfolio links, and projects upfront for fast technical screening.';
   } else if (!hasPhoto || (domain === 'business' && totalWords > 380)) {
     recommendedTemplate = totalWords > 420 ? 'minimal-corporate' : 'corporate-two-tone';
     recommendedFontSize = totalWords > 460 ? 'compact' : totalWords < 220 ? 'spacious' : 'normal';
     layoutReason = !hasPhoto
-      ? 'Without a profile photo, Corporate Executive Single-Column creates a balanced, ATS-friendly European layout.'
-      : 'Corporate Clean Two-Tone highlights your leadership progression with crisp timeline markers and subtle tinted headers.';
+      ? 'Without a profile photo, Open Form creates a balanced, ATS-friendly modern layout.'
+      : 'Classic Portrait highlights your leadership progression with crisp timeline markers and subtle tinted headers.';
   } else if (totalWords < 280 && entryCount <= 6) {
     recommendedTemplate = 'modern-header';
     recommendedFontSize = 'spacious';
     layoutReason =
-      'With concise content and a profile photo, Europass Modern Split Header fills the A4 page gracefully using a structured banner and balanced two-column body.';
+      'With concise content and a profile photo, Modern Header fills the A4 page gracefully using a structured banner and balanced two-column body.';
   } else {
     recommendedTemplate = 'classic-sidebar';
     recommendedFontSize = totalWords > 440 ? 'compact' : 'normal';
     layoutReason =
-      'Europass Official Classic balances your photo, personal details, CEFR language grid, and DigComp skills in the sidebar while giving your experience timeline room to breathe.';
+      'Classic Sidebar balances your photo, personal details, languages, and skills in the sidebar while giving your experience timeline room to breathe.';
   }
 
   const alreadyOptimal =

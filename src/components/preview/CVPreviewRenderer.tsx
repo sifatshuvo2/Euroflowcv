@@ -10,8 +10,12 @@ import {
   SkillDisplayMode,
   SkillItem,
 } from '../../types/cv';
-import { renderFormattedBlock, renderFormattedInline } from '../../utils/markdown';
-import { EuropassHeaderBadge } from './EuropassHeaderBadge';
+import {
+  renderFormattedBlock,
+  renderFormattedInline,
+  renderTextWithTypeHere,
+} from '../../utils/markdown';
+import { ensureLegibleOnWhite, getReadableTextOnBg } from '../../utils/colorContrast';
 
 const A4_PAGE_HEIGHT_PX = 1123;
 const PhotoZoomContext = React.createContext<number>(1);
@@ -46,6 +50,11 @@ interface CVPreviewRendererProps {
    * Reports how many Work Experience / Education entries currently straddle a page boundary.
    */
   onSmartBreakCountChange?: (count: number) => void;
+  /**
+   * Lightweight miniature render mode used inside scaled A4 template gallery cards.
+   * Skips break-alert DOM measurements and ResizeObserver work.
+   */
+  thumbnailMode?: boolean;
 }
 
 interface ScaleTokens {
@@ -143,14 +152,8 @@ function getFontFamilyCss(id: CVState['settings']['fontFamily']): string {
   );
 }
 
-function getContrastTextColor(hex: string): '#FFFFFF' | '#141B24' {
-  const clean = hex.replace('#', '');
-  if (clean.length !== 6) return '#FFFFFF';
-  const r = parseInt(clean.slice(0, 2), 16);
-  const g = parseInt(clean.slice(2, 4), 16);
-  const b = parseInt(clean.slice(4, 6), 16);
-  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-  return luminance > 0.62 ? '#141B24' : '#FFFFFF';
+function getContrastTextColor(hex: string): '#FFFFFF' | '#0F172A' {
+  return getReadableTextOnBg(hex);
 }
 
 function formatDateRange(start: string, end: string, ongoing: boolean): string {
@@ -191,6 +194,10 @@ const ProfilePhoto: React.FC<{
 }> = ({ src, name, shape, focus, sizeClass, borderColor }) => {
   const [failed, setFailed] = useState(false);
   const zoom = useContext(PhotoZoomContext);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
 
   if (!src) return null;
 
@@ -238,7 +245,7 @@ const ProfilePhoto: React.FC<{
   );
 };
 
-const CEFRTable: React.FC<{
+const LanguageProficiencyTable: React.FC<{
   motherTongues: string;
   languages: ForeignLanguageItem[];
   accentColor: string;
@@ -338,7 +345,7 @@ const CEFRTable: React.FC<{
             className="px-2.5 py-1 bg-[#F8FAFC] border-t border-[#E2E8F0] text-[#64748B]"
             style={{ fontSize: '7.4pt' }}
           >
-            Levels: A1/A2 Basic user · B1/B2 Independent user · C1/C2 Proficient user (CEFR)
+            Proficiency: A1/A2 Basic · B1/B2 Intermediate · C1/C2 Fluent / Native
           </div>
         </div>
       )}
@@ -358,7 +365,7 @@ const SkillsRenderer: React.FC<{
   const rawGroups: Array<{ key: SkillItem['category']; label: string; items: SkillItem[] }> = [
     {
       key: 'digital',
-      label: 'Digital Skills (DigComp)',
+      label: 'Digital Skills',
       items: skills.filter((s) => s.category === 'digital'),
     },
     {
@@ -387,15 +394,23 @@ const SkillsRenderer: React.FC<{
 
           {displayMode === 'tags' && (
             <div className="flex flex-wrap gap-1">
-              {group.items.map((item) => (
-                <span
-                  key={item.id}
-                  className="inline-block border border-[#DCE2E8] bg-[#F8FAFC] px-1.5 py-0.5 rounded text-[#1E293B]"
-                  style={{ fontSize: metaSize }}
-                >
-                  {item.name}
-                </span>
-              ))}
+              {group.items.map((item) => {
+                const isLightBadge = getReadableTextOnBg(accentColor) === '#0F172A';
+                return (
+                  <span
+                    key={item.id}
+                    className="inline-block border px-1.5 py-0.5 rounded font-medium"
+                    style={{
+                      fontSize: metaSize,
+                      backgroundColor: isLightBadge ? accentColor : `${accentColor}16`,
+                      borderColor: isLightBadge ? '#CBD5E1' : `${accentColor}40`,
+                      color: '#0F172A',
+                    }}
+                  >
+                    {renderTextWithTypeHere(item.name)}
+                  </span>
+                );
+              })}
             </div>
           )}
 
@@ -405,8 +420,8 @@ const SkillsRenderer: React.FC<{
                 <div key={item.id} className="flex items-center justify-between gap-2">
                   <div className="min-w-0 flex-1" style={{ fontSize: metaSize }}>
                     <span className="text-[#1E293B] font-medium">{item.name}</span>
-                    {item.digCompArea && !compact && (
-                      <span className="text-[#64748B]"> · {item.digCompArea}</span>
+                    {item.skillDomain && !compact && (
+                      <span className="text-[#64748B]"> · {item.skillDomain}</span>
                     )}
                   </div>
                   <div className="flex items-center gap-0.5 shrink-0" aria-label={`Level ${item.level} of 5`}>
@@ -430,9 +445,9 @@ const SkillsRenderer: React.FC<{
               {group.key === 'digital' ? (
                 group.items.map((item) => (
                   <div key={item.id} className="text-[#334155] leading-snug">
-                    {item.digCompArea ? (
+                    {item.skillDomain ? (
                       <>
-                        <span className="font-medium text-[#141B24]">{item.digCompArea}: </span>
+                        <span className="font-medium text-[#141B24]">{item.skillDomain}: </span>
                         <span>{item.name}</span>
                       </>
                     ) : (
@@ -524,6 +539,7 @@ function renderSectionBlock(
     headingStyle: 'underline' | 'bar' | 'academic';
     compact?: boolean;
     twoColTimeline?: boolean;
+    timelineDots?: boolean;
   }
 ): React.ReactNode {
   const { settings } = state;
@@ -534,6 +550,7 @@ function renderSectionBlock(
     settings.colorZones?.headings || settings.colorZones?.primary || settings.accentColor;
   const accent =
     settings.colorZones?.badges || settings.colorZones?.primary || settings.accentColor;
+  const accentInk = ensureLegibleOnWhite(accent);
   const primaryBarColor = settings.colorZones?.primary || headingColor;
 
   const renderHeading = (title: string) => {
@@ -597,7 +614,16 @@ function renderSectionBlock(
       return (
         <section key="experience" style={{ marginBottom: tokens.sectionGap }}>
           {renderHeading('Work Experience')}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: tokens.itemGap }}>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: tokens.itemGap,
+              ...(options.timelineDots
+                ? { paddingLeft: '14px', borderLeft: `2px solid ${accent}45` }
+                : {}),
+            }}
+          >
             {items.map((item) => {
               const dateRange = formatDateRange(item.startDate, item.endDate, item.isPresent);
               const location = [item.city, item.country].filter(Boolean).join(', ');
@@ -619,22 +645,22 @@ function renderSectionBlock(
                       className="font-mono-tabular text-[#4A5568] pt-0.5 leading-snug"
                       style={{ fontSize: tokens.meta }}
                     >
-                      <div>{dateRange}</div>
-                      {location && <div className="text-[#64748B] mt-0.5">{location}</div>}
+                      <div>{renderTextWithTypeHere(dateRange)}</div>
+                      {location && <div className="text-[#64748B] mt-0.5">{renderTextWithTypeHere(location)}</div>}
                     </div>
                     <div>
                       <div
                         className="font-display font-bold text-[#141B24] leading-snug"
                         style={{ fontSize: tokens.itemTitle }}
                       >
-                        {item.jobTitle || 'Role Title'}
+                        {renderTextWithTypeHere(item.jobTitle || 'Role Title')}
                       </div>
                       {item.employer && (
                         <div
                           className="font-medium mb-0.5"
-                          style={{ color: accent, fontSize: tokens.meta }}
+                          style={{ color: accentInk, fontSize: tokens.meta }}
                         >
-                          {item.employer}
+                          {renderTextWithTypeHere(item.employer)}
                         </div>
                       )}
                       {item.highlights.trim() &&
@@ -650,23 +676,30 @@ function renderSectionBlock(
                   data-cv-entry-kind="experience"
                   data-cv-entry-id={item.id}
                   data-cv-entry-label={entryLabel}
-                  className={`cv-entry-avoid-break ${
+                  className={`cv-entry-avoid-break relative ${
                     isForcedBreak ? 'a4-page-break-before' : ''
                   }`}
                 >
+                  {options.timelineDots && (
+                    <span
+                      className="absolute -left-[19px] top-1.5 w-2 h-2 rounded-full border border-white"
+                      style={{ backgroundColor: accentInk }}
+                      aria-hidden="true"
+                    />
+                  )}
                   <div className="flex items-baseline justify-between gap-2 flex-wrap">
                     <div
                       className="font-display font-bold text-[#141B24]"
                       style={{ fontSize: tokens.itemTitle }}
                     >
-                      {item.jobTitle || 'Role Title'}
+                      {renderTextWithTypeHere(item.jobTitle || 'Role Title')}
                     </div>
                     {dateRange && (
                       <span
                         className="font-mono-tabular text-[#4A5568] shrink-0"
                         style={{ fontSize: tokens.meta }}
                       >
-                        {dateRange}
+                        {renderTextWithTypeHere(dateRange)}
                       </span>
                     )}
                   </div>
@@ -675,8 +708,8 @@ function renderSectionBlock(
                     style={{ fontSize: tokens.meta }}
                   >
                     {item.employer && (
-                      <span className="font-semibold" style={{ color: accent }}>
-                        {item.employer}
+                      <span className="font-semibold" style={{ color: accentInk }}>
+                        {renderTextWithTypeHere(item.employer)}
                       </span>
                     )}
                     {item.employer && location && (
@@ -684,7 +717,7 @@ function renderSectionBlock(
                         ·
                       </span>
                     )}
-                    {location && <span className="text-[#4A5568]">{location}</span>}
+                    {location && <span className="text-[#4A5568]">{renderTextWithTypeHere(location)}</span>}
                   </div>
                   {item.highlights.trim() &&
                     renderFormattedBlock(item.highlights, { treatAllLinesAsBullets: true })}
@@ -725,39 +758,31 @@ function renderSectionBlock(
                       className="font-mono-tabular text-[#4A5568] pt-0.5 leading-snug"
                       style={{ fontSize: tokens.meta }}
                     >
-                      <div>{dateRange}</div>
-                      {item.location && <div className="text-[#64748B] mt-0.5">{item.location}</div>}
+                      <div>{renderTextWithTypeHere(dateRange)}</div>
+                      {item.location && <div className="text-[#64748B] mt-0.5">{renderTextWithTypeHere(item.location)}</div>}
                     </div>
                     <div>
                       <div
                         className="font-display font-bold text-[#141B24] leading-snug"
                         style={{ fontSize: tokens.itemTitle }}
                       >
-                        {item.degree || 'Qualification'}
+                        {renderTextWithTypeHere(item.degree || 'Qualification')}
                       </div>
                       <div
                         className="flex items-center gap-1.5 flex-wrap mb-0.5"
                         style={{ fontSize: tokens.meta }}
                       >
                         {item.institution && (
-                          <span className="font-medium" style={{ color: accent }}>
-                            {item.institution}
+                          <span className="font-medium" style={{ color: accentInk }}>
+                            {renderTextWithTypeHere(item.institution)}
                           </span>
-                        )}
-                        {item.eqfLevel && (
-                          <>
-                            <span className="text-[#94A3B8]" aria-hidden="true">
-                              ·
-                            </span>
-                            <span className="font-mono-tabular text-[#4A5568]">{item.eqfLevel}</span>
-                          </>
                         )}
                         {item.grade && (
                           <>
                             <span className="text-[#94A3B8]" aria-hidden="true">
                               ·
                             </span>
-                            <span className="text-[#4A5568]">Grade: {item.grade}</span>
+                            <span className="text-[#4A5568]">Grade: {renderTextWithTypeHere(item.grade)}</span>
                           </>
                         )}
                       </div>
@@ -783,14 +808,14 @@ function renderSectionBlock(
                       className="font-display font-bold text-[#141B24]"
                       style={{ fontSize: tokens.itemTitle }}
                     >
-                      {item.degree || 'Qualification'}
+                      {renderTextWithTypeHere(item.degree || 'Qualification')}
                     </div>
                     {dateRange && (
                       <span
                         className="font-mono-tabular text-[#4A5568] shrink-0"
                         style={{ fontSize: tokens.meta }}
                       >
-                        {dateRange}
+                        {renderTextWithTypeHere(dateRange)}
                       </span>
                     )}
                   </div>
@@ -799,8 +824,8 @@ function renderSectionBlock(
                     style={{ fontSize: tokens.meta }}
                   >
                     {item.institution && (
-                      <span className="font-semibold" style={{ color: accent }}>
-                        {item.institution}
+                      <span className="font-semibold" style={{ color: accentInk }}>
+                        {renderTextWithTypeHere(item.institution)}
                       </span>
                     )}
                     {item.location && (
@@ -808,15 +833,7 @@ function renderSectionBlock(
                         <span className="text-[#94A3B8]" aria-hidden="true">
                           ·
                         </span>
-                        <span className="text-[#4A5568]">{item.location}</span>
-                      </>
-                    )}
-                    {item.eqfLevel && (
-                      <>
-                        <span className="text-[#94A3B8]" aria-hidden="true">
-                          ·
-                        </span>
-                        <span className="font-mono-tabular text-[#4A5568]">{item.eqfLevel}</span>
+                        <span className="text-[#4A5568]">{renderTextWithTypeHere(item.location)}</span>
                       </>
                     )}
                     {item.grade && (
@@ -824,7 +841,7 @@ function renderSectionBlock(
                         <span className="text-[#94A3B8]" aria-hidden="true">
                           ·
                         </span>
-                        <span className="text-[#4A5568]">Grade: {item.grade}</span>
+                        <span className="text-[#4A5568]">Grade: {renderTextWithTypeHere(item.grade)}</span>
                       </>
                     )}
                   </div>
@@ -841,8 +858,8 @@ function renderSectionBlock(
     case 'languages': {
       return (
         <section key="languages" style={{ marginBottom: tokens.sectionGap }}>
-          {renderHeading('Language Skills (CEFR)')}
-          <CEFRTable
+          {renderHeading('Languages')}
+          <LanguageProficiencyTable
             motherTongues={state.languages.motherTongues}
             languages={state.languages.foreignLanguages.filter((l) => l.name.trim())}
             accentColor={accent}
@@ -1156,22 +1173,29 @@ function renderSectionBlock(
 }
 
 /* =========================================================================
-   TEMPLATE 1: CLASSIC EUROPASS SIDEBAR
+   TEMPLATE 1: CLASSIC INTERNATIONAL SIDEBAR
    ========================================================================= */
 const ClassicSidebarTemplate: React.FC<{
   state: CVState;
   tokens: ScaleTokens;
   fontFamily: string;
-}> = ({ state, tokens, fontFamily }) => {
+  techVariant?: boolean;
+}> = ({ state, tokens, fontFamily, techVariant = false }) => {
   const { personal, settings } = state;
   const accent = settings.accentColor;
   const fullLocation = [personal.address, personal.city, personal.country]
     .filter(Boolean)
     .join(', ');
 
-  const mainSections = settings.sectionOrder.filter(
+  const rawMainSections = settings.sectionOrder.filter(
     (s) => s !== 'skills' && s !== 'languages'
   );
+  const mainSections = techVariant
+    ? [
+        ...rawMainSections.filter((s) => s === 'summary' || s === 'projects' || s === 'experience'),
+        ...rawMainSections.filter((s) => s !== 'summary' && s !== 'projects' && s !== 'experience'),
+      ]
+    : rawMainSections;
 
   return (
     <div
@@ -1271,8 +1295,7 @@ const ClassicSidebarTemplate: React.FC<{
           personal.nationality ||
           (personal.showGenderOnCV && personal.gender) ||
           personal.availability ||
-          (personal.showDocumentNumberOnCV && personal.documentNumber) ||
-          personal.drivingLicences.length > 0) && (
+          (personal.showDocumentNumberOnCV && personal.documentNumber)) && (
           <div>
             <h3
               className="font-display font-bold uppercase tracking-wider pb-1 mb-1.5 border-b"
@@ -1317,14 +1340,6 @@ const ClassicSidebarTemplate: React.FC<{
                   </dd>
                 </div>
               )}
-              {personal.drivingLicences.length > 0 && (
-                <div>
-                  <dt className="text-[#64748B] font-medium">Driving Licence</dt>
-                  <dd className="font-mono-tabular font-semibold text-[#141B24]">
-                    {personal.drivingLicences.join(', ')}
-                  </dd>
-                </div>
-              )}
             </dl>
           </div>
         )}
@@ -1343,7 +1358,7 @@ const ClassicSidebarTemplate: React.FC<{
                     className="font-display font-bold uppercase tracking-wider pb-1 mb-1.5 border-b"
                     style={{ fontSize: tokens.meta, color: accent, borderColor: `${accent}30` }}
                   >
-                    Languages (CEFR)
+                    Languages
                   </h3>
                   <div className="space-y-1.5" style={{ fontSize: tokens.meta }}>
                     {state.languages.motherTongues.trim() && (
@@ -1421,10 +1436,6 @@ const ClassicSidebarTemplate: React.FC<{
       </aside>
 
       <main style={{ padding: tokens.pagePad }}>
-        {settings.showEuropassBadge && (
-          <EuropassHeaderBadge accentColor={accent} compact={tokens.lineHeight < 1.36} />
-        )}
-
         <header style={{ marginBottom: tokens.sectionGap }}>
           <h1
             className="font-display font-bold tracking-tight text-[#141B24] leading-tight"
@@ -1482,9 +1493,6 @@ const MinimalCorporateTemplate: React.FC<{
     personal.showDocumentNumberOnCV && personal.documentNumber
       ? `${personal.documentType || 'ID'}: ${personal.documentNumber}`
       : '',
-    personal.drivingLicences.length > 0
-      ? `Driving Licence: ${personal.drivingLicences.join(', ')}`
-      : '',
   ].filter(Boolean);
 
   return (
@@ -1497,10 +1505,6 @@ const MinimalCorporateTemplate: React.FC<{
         fontFamily,
       }}
     >
-      {settings.showEuropassBadge && (
-        <EuropassHeaderBadge accentColor={accent} compact={tokens.lineHeight < 1.36} />
-      )}
-
       <header
         className="flex items-start justify-between gap-5 pb-3 border-b border-[#CBD5E1]"
         style={{ marginBottom: tokens.sectionGap }}
@@ -1628,13 +1632,6 @@ const ModernHeaderTemplate: React.FC<{
           padding: `10mm ${tokens.pagePad} 8.5mm`,
         }}
       >
-        {settings.showEuropassBadge && (
-          <EuropassHeaderBadge
-            accentColor={accent}
-            inverted={headerInk === '#FFFFFF'}
-            compact
-          />
-        )}
         <div className="flex items-center justify-between gap-5">
           <div className="min-w-0 flex-1">
             <h1
@@ -1655,8 +1652,7 @@ const ModernHeaderTemplate: React.FC<{
               personal.dateOfBirth ||
               (personal.showGenderOnCV && personal.gender) ||
               personal.availability ||
-              (personal.showDocumentNumberOnCV && personal.documentNumber) ||
-              personal.drivingLicences.length > 0) && (
+              (personal.showDocumentNumberOnCV && personal.documentNumber)) && (
               <div
                 className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 mt-1.5"
                 style={{ fontSize: tokens.meta, color: subInk }}
@@ -1668,9 +1664,6 @@ const ModernHeaderTemplate: React.FC<{
                   personal.availability ? `Availability: ${personal.availability}` : '',
                   personal.showDocumentNumberOnCV && personal.documentNumber
                     ? `${personal.documentType || 'ID'} ${personal.documentNumber}`
-                    : '',
-                  personal.drivingLicences.length > 0
-                    ? `Licence: ${personal.drivingLicences.join(', ')}`
                     : '',
                 ]
                   .filter(Boolean)
@@ -1783,10 +1776,6 @@ const AcademicTechnicalTemplate: React.FC<{
       label: `${personal.documentType || 'ID'} No.`,
       value: personal.showDocumentNumberOnCV ? personal.documentNumber : '',
     },
-    {
-      label: 'Driving Licence',
-      value: personal.drivingLicences.join(', '),
-    },
     { label: 'LinkedIn', value: personal.linkedin },
     { label: 'GitHub', value: personal.github },
     { label: 'Website', value: personal.website },
@@ -1804,10 +1793,6 @@ const AcademicTechnicalTemplate: React.FC<{
         fontFamily,
       }}
     >
-      {settings.showEuropassBadge && (
-        <EuropassHeaderBadge accentColor={accent} compact />
-      )}
-
       <header
         className="flex items-start justify-between gap-4 pb-2.5 border-b-2"
         style={{ borderColor: accent, marginBottom: tokens.sectionGap }}
@@ -1897,9 +1882,6 @@ const CorporateTwoToneTemplate: React.FC<{
     personal.availability ? `Availability: ${personal.availability}` : '',
     personal.showDocumentNumberOnCV && personal.documentNumber
       ? `${personal.documentType || 'ID'}: ${personal.documentNumber}`
-      : '',
-    personal.drivingLicences.length > 0
-      ? `Driving Licence: ${personal.drivingLicences.join(', ')}`
       : '',
   ].filter(Boolean);
 
@@ -2016,12 +1998,6 @@ const CorporateTwoToneTemplate: React.FC<{
                             <span className="text-[#4A5568]">{item.location}</span>
                           </>
                         )}
-                        {item.eqfLevel && (
-                          <>
-                            <span className="text-[#94A3B8]">·</span>
-                            <span className="font-mono-tabular text-[#4A5568]">{item.eqfLevel}</span>
-                          </>
-                        )}
                         {item.grade && (
                           <>
                             <span className="text-[#94A3B8]">·</span>
@@ -2055,7 +2031,6 @@ const CorporateTwoToneTemplate: React.FC<{
           padding: `9.5mm ${tokens.pagePad} 8mm`,
         }}
       >
-        {settings.showEuropassBadge && <EuropassHeaderBadge accentColor={accent} compact />}
         <div className="flex items-center justify-between gap-5">
           <div className="min-w-0 flex-1">
             <h1
@@ -2157,7 +2132,7 @@ const ITSkillMatrixTemplate: React.FC<{
     },
     {
       key: 'digital',
-      title: 'Digital (DigComp)',
+      title: 'Digital Skills',
       items: state.skills.filter((s) => s.category === 'digital' && s.name.trim()),
     },
     {
@@ -2187,7 +2162,6 @@ const ITSkillMatrixTemplate: React.FC<{
     personal.showDocumentNumberOnCV && personal.documentNumber
       ? `${personal.documentType || 'ID'}: ${personal.documentNumber}`
       : '',
-    personal.drivingLicences.length > 0 ? `Licence: ${personal.drivingLicences.join(', ')}` : '',
   ].filter(Boolean);
 
   return (
@@ -2200,8 +2174,6 @@ const ITSkillMatrixTemplate: React.FC<{
         fontFamily,
       }}
     >
-      {settings.showEuropassBadge && <EuropassHeaderBadge accentColor={accent} compact />}
-
       <header
         className="flex items-start justify-between gap-4 pb-3 border-b border-[#CBD5E1]"
         style={{ marginBottom: tokens.sectionGap }}
@@ -2380,9 +2352,6 @@ const AcademicResearchTemplate: React.FC<{
     personal.showDocumentNumberOnCV && personal.documentNumber
       ? `${personal.documentType || 'ID'}: ${personal.documentNumber}`
       : '',
-    personal.drivingLicences.length > 0
-      ? `Driving Licence: ${personal.drivingLicences.join(', ')}`
-      : '',
   ].filter(Boolean);
 
   return (
@@ -2395,12 +2364,6 @@ const AcademicResearchTemplate: React.FC<{
         fontFamily,
       }}
     >
-      {settings.showEuropassBadge && (
-        <div className="flex justify-center">
-          <EuropassHeaderBadge accentColor={accent} compact />
-        </div>
-      )}
-
       <header
         className="text-center pb-3 border-b-2"
         style={{ borderColor: accent, marginBottom: tokens.sectionGap }}
@@ -2469,7 +2432,7 @@ const AcademicResearchTemplate: React.FC<{
 };
 
 /* =========================================================================
-   TEMPLATE 8: SKILLED TRADES, HOSPITALITY & MOBILITY
+   TEMPLATE 8: SKILLED TRADES & HOSPITALITY
    ========================================================================= */
 const SkilledHospitalityTemplate: React.FC<{
   state: CVState;
@@ -2521,8 +2484,6 @@ const SkilledHospitalityTemplate: React.FC<{
         fontFamily,
       }}
     >
-      {settings.showEuropassBadge && <EuropassHeaderBadge accentColor={accent} compact />}
-
       <header
         className="flex items-center justify-between gap-4 pb-3 border-b border-[#DCE2E8]"
         style={{ marginBottom: '10px' }}
@@ -2565,7 +2526,7 @@ const SkilledHospitalityTemplate: React.FC<{
         )}
       </header>
 
-      {/* High-visibility Mobility, Driving Licence & Readiness Highlight Strip */}
+      {/* High-visibility Location, Languages & Readiness Highlight Strip */}
       <div
         className="grid grid-cols-3 gap-2 rounded-md border p-2.5"
         style={{
@@ -2577,12 +2538,10 @@ const SkilledHospitalityTemplate: React.FC<{
       >
         <div>
           <div className="text-[7.5pt] font-bold uppercase tracking-wider text-[#64748B]">
-            Driving Licence
+            Location
           </div>
-          <div className="font-mono-tabular font-bold text-[#141B24] mt-0.5">
-            {personal.drivingLicences.length > 0
-              ? personal.drivingLicences.join(', ')
-              : 'Not specified'}
+          <div className="font-mono-tabular font-bold text-[#141B24] mt-0.5 truncate">
+            {[personal.city, personal.country].filter(Boolean).join(', ') || 'Flexible'}
           </div>
         </div>
         <div>
@@ -2623,13 +2582,15 @@ const SkilledHospitalityTemplate: React.FC<{
 };
 
 /* =========================================================================
-   TEMPLATE 9: CLASSIC CLEAR (FLOWCV SIGNATURE SINGLE-COLUMN CLASSIC)
+   TEMPLATE 9: CLASSIC CLEAR (SIGNATURE SINGLE-COLUMN CLASSIC)
    ========================================================================= */
 const ClassicClearTemplate: React.FC<{
   state: CVState;
   tokens: ScaleTokens;
   fontFamily: string;
-}> = ({ state, tokens, fontFamily }) => {
+  topStripe?: boolean;
+  timelineDots?: boolean;
+}> = ({ state, tokens, fontFamily, topStripe = false, timelineDots = false }) => {
   const { personal, settings } = state;
   const accent = settings.accentColor;
 
@@ -2652,9 +2613,6 @@ const ClassicClearTemplate: React.FC<{
     personal.showDocumentNumberOnCV && personal.documentNumber
       ? `${personal.documentType || 'ID'}: ${personal.documentNumber}`
       : '',
-    personal.drivingLicences.length > 0
-      ? `Driving Licence: ${personal.drivingLicences.join(', ')}`
-      : '',
   ].filter(Boolean);
 
   return (
@@ -2665,15 +2623,15 @@ const ClassicClearTemplate: React.FC<{
         fontSize: tokens.base,
         lineHeight: tokens.lineHeight,
         fontFamily,
+        ...(topStripe ? { borderTop: `5px solid ${accent}` } : {}),
       }}
     >
-      {settings.showEuropassBadge && (
-        <EuropassHeaderBadge accentColor={accent} compact={tokens.lineHeight < 1.36} />
-      )}
-
       <header
-        className="pb-3.5 border-b-2 border-[#141B24]"
-        style={{ marginBottom: tokens.sectionGap }}
+        className="pb-3.5 border-b-2"
+        style={{
+          borderColor: topStripe || timelineDots ? accent : '#141B24',
+          marginBottom: tokens.sectionGap,
+        }}
       >
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0 flex-1">
@@ -2743,7 +2701,8 @@ const ClassicClearTemplate: React.FC<{
       <div>
         {settings.sectionOrder.map((sectionKey) =>
           renderSectionBlock(sectionKey, state, tokens, {
-            headingStyle: 'underline',
+            headingStyle: topStripe || timelineDots ? 'bar' : 'underline',
+            timelineDots,
           })
         )}
       </div>
@@ -2752,7 +2711,7 @@ const ClassicClearTemplate: React.FC<{
 };
 
 /* =========================================================================
-   TEMPLATE 10: ATLANTIC BLUE (FLOWCV ICONIC MEDIUM-DEEP LEFT SIDEBAR)
+   TEMPLATE 10: ATLANTIC BLUE (ICONIC MEDIUM-DEEP LEFT SIDEBAR)
    ========================================================================= */
 const AtlanticBlueTemplate: React.FC<{
   state: CVState;
@@ -2875,8 +2834,7 @@ const AtlanticBlueTemplate: React.FC<{
           personal.nationality ||
           (personal.showGenderOnCV && personal.gender) ||
           personal.availability ||
-          (personal.showDocumentNumberOnCV && personal.documentNumber) ||
-          personal.drivingLicences.length > 0) && (
+          (personal.showDocumentNumberOnCV && personal.documentNumber)) && (
           <div>
             <h3
               className="font-display font-bold uppercase tracking-wider pb-1 mb-1.5 border-b border-white/20"
@@ -2919,14 +2877,6 @@ const AtlanticBlueTemplate: React.FC<{
                   <dd className="font-mono-tabular text-white/95">{personal.documentNumber}</dd>
                 </div>
               )}
-              {personal.drivingLicences.length > 0 && (
-                <div>
-                  <dt className="text-white/60 text-[7.5pt] uppercase tracking-wide">Driving Licence</dt>
-                  <dd className="font-mono-tabular font-semibold text-white">
-                    {personal.drivingLicences.join(', ')}
-                  </dd>
-                </div>
-              )}
             </dl>
           </div>
         )}
@@ -2943,7 +2893,7 @@ const AtlanticBlueTemplate: React.FC<{
                   className="font-display font-bold uppercase tracking-wider pb-1 mb-1.5 border-b border-white/20"
                   style={{ fontSize: tokens.meta, color: sidebarHighlight }}
                 >
-                  Languages (CEFR)
+                  Languages
                 </h3>
                 <div className="space-y-1.5" style={{ fontSize: tokens.meta }}>
                   {state.languages.motherTongues.trim() && (
@@ -3034,10 +2984,6 @@ const AtlanticBlueTemplate: React.FC<{
 
       {/* Main White Content Column */}
       <main style={{ padding: tokens.pagePad }}>
-        {settings.showEuropassBadge && (
-          <EuropassHeaderBadge accentColor={sidebarBg} compact={tokens.lineHeight < 1.36} />
-        )}
-
         <header
           className="pb-3 border-b-2"
           style={{ marginBottom: tokens.sectionGap, borderColor: sidebarBg }}
@@ -3069,7 +3015,7 @@ const AtlanticBlueTemplate: React.FC<{
 };
 
 /* =========================================================================
-   TEMPLATE 11: MERCURY FLOW (FLOWCV MODERN PHOTO HEADER + 2-COL STRUCTURE)
+   TEMPLATE 11: MERCURY FLOW (MODERN PHOTO HEADER + 2-COL STRUCTURE)
    ========================================================================= */
 const MercuryFlowTemplate: React.FC<{
   state: CVState;
@@ -3105,7 +3051,6 @@ const MercuryFlowTemplate: React.FC<{
     personal.showDocumentNumberOnCV && personal.documentNumber
       ? `${personal.documentType || 'ID'} ${personal.documentNumber}`
       : '',
-    personal.drivingLicences.length > 0 ? `Licence: ${personal.drivingLicences.join(', ')}` : '',
   ].filter(Boolean);
 
   return (
@@ -3118,8 +3063,6 @@ const MercuryFlowTemplate: React.FC<{
         fontFamily,
       }}
     >
-      {settings.showEuropassBadge && <EuropassHeaderBadge accentColor={accent} compact />}
-
       <header
         className="flex items-center justify-between gap-5 pb-3.5 border-b"
         style={{ borderColor: `${accent}45`, marginBottom: tokens.sectionGap }}
@@ -3202,7 +3145,7 @@ const MercuryFlowTemplate: React.FC<{
 };
 
 /* =========================================================================
-   TEMPLATE 12: TRUE BLUE (FLOWCV STRUCTURED EXECUTIVE ATS-FRIENDLY)
+   TEMPLATE 12: TRUE BLUE (STRUCTURED EXECUTIVE ATS-FRIENDLY)
    ========================================================================= */
 const TrueBlueTemplate: React.FC<{
   state: CVState;
@@ -3231,9 +3174,6 @@ const TrueBlueTemplate: React.FC<{
     personal.showDocumentNumberOnCV && personal.documentNumber
       ? `${personal.documentType || 'ID'}: ${personal.documentNumber}`
       : '',
-    personal.drivingLicences.length > 0
-      ? `Driving Licence: ${personal.drivingLicences.join(', ')}`
-      : '',
   ].filter(Boolean);
 
   return (
@@ -3247,10 +3187,6 @@ const TrueBlueTemplate: React.FC<{
         padding: `11mm ${tokens.pagePad} ${tokens.pagePad}`,
       }}
     >
-      {settings.showEuropassBadge && (
-        <EuropassHeaderBadge accentColor={accent} compact={tokens.lineHeight < 1.36} />
-      )}
-
       <header
         className="flex items-start justify-between gap-4 pb-3 border-b"
         style={{ borderColor: `${accent}35`, marginBottom: tokens.sectionGap }}
@@ -3330,13 +3266,14 @@ const TrueBlueTemplate: React.FC<{
 };
 
 /* =========================================================================
-   TEMPLATE 13: SWISS GRID (FLOWCV ARCHITECTURAL MODERNIST RAIL)
+   TEMPLATE 13: SWISS GRID (ARCHITECTURAL MODERNIST RAIL)
    ========================================================================= */
 const SwissGridTemplate: React.FC<{
   state: CVState;
   tokens: ScaleTokens;
   fontFamily: string;
-}> = ({ state, tokens, fontFamily }) => {
+  topStripe?: boolean;
+}> = ({ state, tokens, fontFamily, topStripe = true }) => {
   const { personal, settings } = state;
   const accent = settings.accentColor;
 
@@ -3353,7 +3290,6 @@ const SwissGridTemplate: React.FC<{
     personal.nationality ? `Nationality: ${personal.nationality}` : '',
     personal.dateOfBirth ? `DOB: ${formatBirthDate(personal.dateOfBirth)}` : '',
     personal.availability ? `Availability: ${personal.availability}` : '',
-    personal.drivingLicences.length > 0 ? `Licence: ${personal.drivingLicences.join(', ')}` : '',
   ].filter(Boolean);
 
   return (
@@ -3364,31 +3300,25 @@ const SwissGridTemplate: React.FC<{
         fontSize: tokens.base,
         lineHeight: tokens.lineHeight,
         fontFamily,
+        ...(topStripe ? { borderTop: `5px solid ${accent}` } : {}),
       }}
     >
-      {settings.showEuropassBadge && <EuropassHeaderBadge accentColor={accent} compact />}
-
       <header
-        className="grid grid-cols-[125px_1fr] gap-4 pb-3.5 border-b-2"
-        style={{ borderColor: '#141B24', marginBottom: tokens.sectionGap }}
+        className={`pb-3.5 border-b-2 ${personal.photoDataUrl ? 'grid grid-cols-[125px_1fr] gap-4' : ''}`}
+        style={{ borderColor: topStripe ? '#141B24' : accent, marginBottom: tokens.sectionGap }}
       >
-        <div className="space-y-1 text-[#4A5568]" style={{ fontSize: tokens.meta }}>
-          <div className="font-mono-tabular font-bold uppercase tracking-widest" style={{ color: accent }}>
-            CURRICULUM VITAE
+        {personal.photoDataUrl && (
+          <div className="space-y-1 text-[#4A5568]" style={{ fontSize: tokens.meta }}>
+            <ProfilePhoto
+              src={personal.photoDataUrl}
+              name={personal.fullName}
+              shape={personal.photoShape}
+              focus={personal.photoFocus}
+              sizeClass="w-18 h-18"
+              borderColor="#CBD5E1"
+            />
           </div>
-          {personal.photoDataUrl && (
-            <div className="pt-1.5">
-              <ProfilePhoto
-                src={personal.photoDataUrl}
-                name={personal.fullName}
-                shape="square"
-                focus={personal.photoFocus}
-                sizeClass="w-18 h-18"
-                borderColor="#CBD5E1"
-              />
-            </div>
-          )}
-        </div>
+        )}
 
         <div className="min-w-0">
           <h1
@@ -3436,7 +3366,7 @@ const SwissGridTemplate: React.FC<{
 };
 
 /* =========================================================================
-   TEMPLATE 14: NORDIC MINIMAL (FLOWCV SCANDINAVIAN CLEAN SINGLE-COLUMN)
+   TEMPLATE 14: NORDIC MINIMAL (SCANDINAVIAN CLEAN SINGLE-COLUMN)
    ========================================================================= */
 const NordicMinimalTemplate: React.FC<{
   state: CVState;
@@ -3444,7 +3374,6 @@ const NordicMinimalTemplate: React.FC<{
   fontFamily: string;
 }> = ({ state, tokens, fontFamily }) => {
   const { personal, settings } = state;
-  const accent = settings.accentColor;
 
   const contactItems = [
     personal.email,
@@ -3465,8 +3394,6 @@ const NordicMinimalTemplate: React.FC<{
         fontFamily,
       }}
     >
-      {settings.showEuropassBadge && <EuropassHeaderBadge accentColor={accent} compact />}
-
       <header style={{ marginBottom: tokens.sectionGap }}>
         <div className="flex items-end justify-between gap-4 pb-2.5">
           <div>
@@ -3500,11 +3427,6 @@ const NordicMinimalTemplate: React.FC<{
               {idx < contactItems.length - 1 && <span className="text-[#CBD5E1]">·</span>}
             </React.Fragment>
           ))}
-          {personal.drivingLicences.length > 0 && (
-            <span style={{ color: accent }} className="font-semibold">
-              · Licence {personal.drivingLicences.join(', ')}
-            </span>
-          )}
         </div>
       </header>
 
@@ -3520,7 +3442,7 @@ const NordicMinimalTemplate: React.FC<{
 };
 
 /* =========================================================================
-   TEMPLATE 15: EXECUTIVE SLATE (FLOWCV DOMINANT LEFT + RIGHT RAIL)
+   TEMPLATE 15: EXECUTIVE SLATE (DOMINANT LEFT + RIGHT RAIL)
    ========================================================================= */
 const ExecutiveSlateTemplate: React.FC<{
   state: CVState;
@@ -3550,7 +3472,6 @@ const ExecutiveSlateTemplate: React.FC<{
     >
       {/* Dominant Left Main Column */}
       <main style={{ padding: tokens.pagePad }}>
-        {settings.showEuropassBadge && <EuropassHeaderBadge accentColor={accent} compact />}
         <header
           className="pb-3 border-b-2"
           style={{ borderColor: accent, marginBottom: tokens.sectionGap }}
@@ -3612,11 +3533,6 @@ const ExecutiveSlateTemplate: React.FC<{
                 <strong className="text-[#141B24]">DOB:</strong> {formatBirthDate(personal.dateOfBirth)}
               </div>
             )}
-            {personal.drivingLicences.length > 0 && (
-              <div className="text-[#4A5568]">
-                <strong className="text-[#141B24]">Licence:</strong> {personal.drivingLicences.join(', ')}
-              </div>
-            )}
           </div>
         </div>
 
@@ -3629,7 +3545,7 @@ const ExecutiveSlateTemplate: React.FC<{
 };
 
 /* =========================================================================
-   TEMPLATE 16: CREATIVE HORIZON (FLOWCV EDITORIAL SPLIT PHOTO HEADER)
+   TEMPLATE 16: CREATIVE HORIZON (EDITORIAL SPLIT PHOTO HEADER)
    ========================================================================= */
 const CreativeHorizonTemplate: React.FC<{
   state: CVState;
@@ -3668,7 +3584,6 @@ const CreativeHorizonTemplate: React.FC<{
         }}
       >
         <div className="min-w-0 flex-1 space-y-1.5">
-          {settings.showEuropassBadge && <EuropassHeaderBadge accentColor={accent} compact />}
           <h1
             className="font-display font-bold tracking-tight text-[#141B24] leading-tight"
             style={{ fontSize: tokens.name }}
@@ -3722,13 +3637,15 @@ const CreativeHorizonTemplate: React.FC<{
 };
 
 /* =========================================================================
-   TEMPLATE 17: MONO COMPACT (FLOWCV SINGLE-PAGE HIGH-DENSITY POWER)
+   TEMPLATE 17: MONO COMPACT (SINGLE-PAGE HIGH-DENSITY POWER)
    ========================================================================= */
 const MonoCompactTemplate: React.FC<{
   state: CVState;
   tokens: ScaleTokens;
   fontFamily: string;
-}> = ({ state, tokens, fontFamily }) => {
+  accentRule?: boolean;
+  minimalVariant?: boolean;
+}> = ({ state, tokens, fontFamily, accentRule = false, minimalVariant = false }) => {
   const { personal, settings } = state;
   const accent = settings.accentColor;
   const compactTokens: ScaleTokens = {
@@ -3761,7 +3678,10 @@ const MonoCompactTemplate: React.FC<{
     >
       <header
         className="flex items-baseline justify-between gap-4 pb-2 border-b-2"
-        style={{ borderColor: '#141B24', marginBottom: compactTokens.sectionGap }}
+        style={{
+          borderColor: accentRule ? accent : minimalVariant ? '#CBD5E1' : '#141B24',
+          marginBottom: compactTokens.sectionGap,
+        }}
       >
         <div className="min-w-0">
           <div className="flex items-baseline gap-2.5 flex-wrap">
@@ -3770,19 +3690,14 @@ const MonoCompactTemplate: React.FC<{
             </h1>
             {personal.jobTitle && (
               <span className="font-mono-tabular font-semibold" style={{ fontSize: '9.5pt', color: accent }}>
-                // {personal.jobTitle}
+                {personal.jobTitle}
               </span>
             )}
           </div>
           <div className="font-mono-tabular text-[#4A5568] mt-1 flex flex-wrap gap-x-2" style={{ fontSize: '7.8pt' }}>
-            {contactItems.join(' | ')}
+            {contactItems.join(minimalVariant ? ' · ' : ' | ')}
           </div>
         </div>
-        {settings.showEuropassBadge && (
-          <div className="shrink-0 font-mono-tabular text-[8pt] font-bold uppercase tracking-wider px-2 py-0.5 rounded border" style={{ color: accent, borderColor: `${accent}50` }}>
-            EUROPASS
-          </div>
-        )}
       </header>
 
       <div>
@@ -3831,7 +3746,6 @@ const MetroRightBarTemplate: React.FC<{
     >
       {/* Crisp White Left Body */}
       <main style={{ padding: tokens.pagePad }}>
-        {settings.showEuropassBadge && <EuropassHeaderBadge accentColor={accent} compact />}
         <header style={{ marginBottom: tokens.sectionGap }}>
           <h1
             className="font-display font-bold tracking-tight text-[#141B24] leading-tight"
@@ -3886,9 +3800,6 @@ const MetroRightBarTemplate: React.FC<{
             ))}
             {personal.nationality && <div>Nationality: {personal.nationality}</div>}
             {personal.dateOfBirth && <div>DOB: {formatBirthDate(personal.dateOfBirth)}</div>}
-            {personal.drivingLicences.length > 0 && (
-              <div>Driving Licence: {personal.drivingLicences.join(', ')}</div>
-            )}
           </div>
         </div>
 
@@ -3898,7 +3809,7 @@ const MetroRightBarTemplate: React.FC<{
               className="font-display font-bold uppercase tracking-wider pb-1 mb-1.5 border-b"
               style={{ fontSize: tokens.sectionHeading, borderColor: sideDivider }}
             >
-              Languages (CEFR)
+              Languages
             </h3>
             <div className="space-y-1.5" style={{ fontSize: tokens.meta, color: sideMuted }}>
               {state.languages.motherTongues.trim() && (
@@ -3931,7 +3842,7 @@ const MetroRightBarTemplate: React.FC<{
               className="font-display font-bold uppercase tracking-wider pb-1 mb-1.5 border-b"
               style={{ fontSize: tokens.sectionHeading, borderColor: sideDivider }}
             >
-              Core &amp; DigComp Skills
+              Core &amp; Digital Skills
             </h3>
             <div className="space-y-1" style={{ fontSize: tokens.meta, color: sideMuted }}>
               {state.skills
@@ -3952,7 +3863,7 @@ const MetroRightBarTemplate: React.FC<{
 };
 
 /* =========================================================================
-   TEMPLATE 19: EDITORIAL SERIF (FLOWCV CLASSIC PUBLICATION SERIF)
+   TEMPLATE 19: EDITORIAL SERIF (CLASSIC PUBLICATION SERIF)
    ========================================================================= */
 const EditorialSerifTemplate: React.FC<{
   state: CVState;
@@ -3981,12 +3892,6 @@ const EditorialSerifTemplate: React.FC<{
         fontFamily: serifFamily,
       }}
     >
-      {settings.showEuropassBadge && (
-        <div className="flex justify-center">
-          <EuropassHeaderBadge accentColor={accent} compact />
-        </div>
-      )}
-
       <header
         className="text-center pb-3 border-b-2 border-double"
         style={{ borderColor: accent, marginBottom: tokens.sectionGap }}
@@ -4027,9 +3932,9 @@ const EditorialSerifTemplate: React.FC<{
 };
 
 /* =========================================================================
-   TEMPLATE 20: EUROPASS EXECUTIVE (EU MOBILITY IDENTITY STRIP + GRID)
+   TEMPLATE 20: PRO FORMAT EXECUTIVE (IDENTITY STRIP + GRID)
    ========================================================================= */
-const EuropassExecutiveTemplate: React.FC<{
+const ProExecutiveTemplate: React.FC<{
   state: CVState;
   tokens: ScaleTokens;
   fontFamily: string;
@@ -4056,24 +3961,18 @@ const EuropassExecutiveTemplate: React.FC<{
         fontFamily,
       }}
     >
-      <div className="flex items-center justify-between gap-4 pb-2 mb-2 border-b border-[#DCE2E8]">
-        {settings.showEuropassBadge ? (
-          <EuropassHeaderBadge accentColor={accent} compact />
-        ) : (
-          <span className="font-display text-xs font-bold uppercase tracking-widest" style={{ color: accent }}>
-            Curriculum Vitae
-          </span>
-        )}
-        <div className="text-right font-mono-tabular text-[#4A5568]" style={{ fontSize: tokens.meta }}>
-          {[
-            personal.nationality,
-            personal.dateOfBirth ? `DOB: ${formatBirthDate(personal.dateOfBirth)}` : '',
-            personal.drivingLicences.length > 0 ? `EU Licence: ${personal.drivingLicences.join(', ')}` : '',
-          ]
-            .filter(Boolean)
-            .join(' · ')}
+      {(personal.nationality || personal.dateOfBirth) && (
+        <div className="flex items-center justify-end gap-4 pb-2 mb-2 border-b border-[#DCE2E8]">
+          <div className="text-right font-mono-tabular text-[#4A5568]" style={{ fontSize: tokens.meta }}>
+            {[
+              personal.nationality,
+              personal.dateOfBirth ? `DOB: ${formatBirthDate(personal.dateOfBirth)}` : '',
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </div>
         </div>
-      </div>
+      )}
 
       <header
         className="rounded-lg border p-3 flex items-center gap-4"
@@ -4137,11 +4036,13 @@ export const CVPreviewRenderer: React.FC<CVPreviewRendererProps> = ({
   showSmartBreakAlerts = false,
   onToggleForceBreak,
   onSmartBreakCountChange,
+  thumbnailMode = false,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [breakAlerts, setBreakAlerts] = useState<SmartBreakAlert[]>([]);
 
   useEffect(() => {
+    if (thumbnailMode) return;
     const root = containerRef.current;
     if (!root) return;
 
@@ -4227,7 +4128,7 @@ export const CVPreviewRenderer: React.FC<CVPreviewRendererProps> = ({
       window.cancelAnimationFrame(rafId);
       observer.disconnect();
     };
-  }, [state, smartTightenLevel, showSmartBreakAlerts, onSmartBreakCountChange]);
+  }, [state, smartTightenLevel, showSmartBreakAlerts, onSmartBreakCountChange, thumbnailMode]);
 
   if (isCVBlank(state)) {
     return (
@@ -4240,10 +4141,10 @@ export const CVPreviewRenderer: React.FC<CVPreviewRendererProps> = ({
             Start typing to build your CV
           </h2>
           <p className="text-sm text-[#64748B] leading-relaxed">
-            Fill in your personal details, experience, education, and CEFR languages in the editor,
+            Fill in your personal details, experience, education, and languages in the editor,
             use <strong className="text-[#141B24]">LinkedIn</strong> or{' '}
             <strong className="text-[#141B24]">Scan ID</strong> to auto-fill, or click{' '}
-            <strong className="text-[#141B24]">Sample</strong> to preview all 20 templates.
+            <strong className="text-[#141B24]">Sample</strong> to preview all 32 templates.
           </p>
         </div>
       </div>
@@ -4271,12 +4172,27 @@ export const CVPreviewRenderer: React.FC<CVPreviewRendererProps> = ({
       : state.personal,
     settings: {
       ...state.settings,
-      accentColor: resolvedZones.headerBg || fallbackAccent,
+      accentColor: resolvedZones.primary || fallbackAccent,
       colorZones: resolvedZones,
     },
   };
 
   const renderTemplate = () => {
+    const withVariantAccent = (hex: string, tintHex: string): CVState => ({
+      ...effectiveState,
+      settings: {
+        ...effectiveState.settings,
+        accentColor: hex,
+        colorZones: {
+          ...effectiveState.settings.colorZones,
+          primary: hex,
+          headings: hex,
+          headerBg: tintHex,
+          badges: tintHex,
+        },
+      },
+    });
+
     switch (effectiveState.settings.template) {
       case 'classic-clear':
         return <ClassicClearTemplate state={effectiveState} tokens={tokens} fontFamily={fontFamily} />;
@@ -4301,7 +4217,7 @@ export const CVPreviewRenderer: React.FC<CVPreviewRendererProps> = ({
       case 'skilled-hospitality':
         return <SkilledHospitalityTemplate state={effectiveState} tokens={tokens} fontFamily={fontFamily} />;
       case 'swiss-grid':
-        return <SwissGridTemplate state={effectiveState} tokens={tokens} fontFamily={fontFamily} />;
+        return <SwissGridTemplate state={effectiveState} tokens={tokens} fontFamily={fontFamily} topStripe />;
       case 'nordic-minimal':
         return <NordicMinimalTemplate state={effectiveState} tokens={tokens} fontFamily={fontFamily} />;
       case 'executive-slate':
@@ -4314,8 +4230,124 @@ export const CVPreviewRenderer: React.FC<CVPreviewRendererProps> = ({
         return <MetroRightBarTemplate state={effectiveState} tokens={tokens} fontFamily={fontFamily} />;
       case 'editorial-serif':
         return <EditorialSerifTemplate state={effectiveState} tokens={tokens} fontFamily={fontFamily} />;
-      case 'europass-executive':
-        return <EuropassExecutiveTemplate state={effectiveState} tokens={tokens} fontFamily={fontFamily} />;
+      case 'pro-executive':
+        return <ProExecutiveTemplate state={effectiveState} tokens={tokens} fontFamily={fontFamily} />;
+      case 'clean-emerald':
+        return (
+          <ClassicClearTemplate
+            state={withVariantAccent('#1E6B52', '#E6F2EC')}
+            tokens={tokens}
+            fontFamily={fontFamily}
+            topStripe
+          />
+        );
+      case 'sapphire-executive':
+        return (
+          <div className="ring-1 ring-inset ring-[#16325C]/25">
+            <AtlanticBlueTemplate
+              state={withVariantAccent('#16325C', '#E4EAF4')}
+              tokens={tokens}
+              fontFamily={fontFamily}
+            />
+          </div>
+        );
+      case 'amber-compact':
+        return (
+          <MonoCompactTemplate
+            state={withVariantAccent('#8C5B15', '#FDF2DB')}
+            tokens={tokens}
+            fontFamily={fontFamily}
+            accentRule
+          />
+        );
+      case 'slate-timeline':
+        return (
+          <ClassicClearTemplate
+            state={withVariantAccent('#334E68', '#E9EFF5')}
+            tokens={tokens}
+            fontFamily={fontFamily}
+            timelineDots
+          />
+        );
+      case 'pacific-split':
+        return (
+          <div className="border-t-[6px] border-[#0E5A68]">
+            <CreativeHorizonTemplate
+              state={withVariantAccent('#0E5A68', '#E3F0F2')}
+              tokens={tokens}
+              fontFamily={fontFamily}
+            />
+          </div>
+        );
+      case 'berlin-modern':
+        return (
+          <SwissGridTemplate
+            state={effectiveState}
+            tokens={tokens}
+            fontFamily={fontFamily}
+            topStripe={false}
+          />
+        );
+      case 'vienna-classic':
+        return (
+          <div className="p-[6px] bg-[#FAF7F2]">
+            <div className="border border-[#BFA88B] outline outline-1 outline-[#E6DAC9] outline-offset-[3px]">
+              <EditorialSerifTemplate
+                state={withVariantAccent('#5B3A29', '#F5ECE2')}
+                tokens={tokens}
+                fontFamily={fontFamily}
+              />
+            </div>
+          </div>
+        );
+      case 'tokyo-minimal':
+        return (
+          <MonoCompactTemplate
+            state={withVariantAccent('#2D3748', '#F1F3F5')}
+            tokens={tokens}
+            fontFamily={fontFamily}
+            minimalVariant
+          />
+        );
+      case 'oxford-academic':
+        return (
+          <div className="border-t-[4px] border-b-[4px] border-[#1E3A5F]">
+            <AcademicResearchTemplate
+              state={withVariantAccent('#1E3A5F', '#E8EEF6')}
+              tokens={tokens}
+              fontFamily={fontFamily}
+            />
+          </div>
+        );
+      case 'toronto-corporate':
+        return (
+          <div className="border-t-[5px] border-[#264159]">
+            <MetroRightBarTemplate
+              state={withVariantAccent('#264159', '#E6ECF2')}
+              tokens={tokens}
+              fontFamily={fontFamily}
+            />
+          </div>
+        );
+      case 'dublin-tech':
+        return (
+          <ClassicSidebarTemplate
+            state={withVariantAccent('#0F4E77', '#E3EFF6')}
+            tokens={tokens}
+            fontFamily={fontFamily}
+            techVariant
+          />
+        );
+      case 'stockholm-clean':
+        return (
+          <div className="border-t-[6px] border-[#4B6358]">
+            <MinimalCorporateTemplate
+              state={withVariantAccent('#4B6358', '#E9EFEA')}
+              tokens={tokens}
+              fontFamily={fontFamily}
+            />
+          </div>
+        );
       case 'classic-sidebar':
       default:
         return <ClassicSidebarTemplate state={effectiveState} tokens={tokens} fontFamily={fontFamily} />;
@@ -4324,11 +4356,14 @@ export const CVPreviewRenderer: React.FC<CVPreviewRendererProps> = ({
 
   return (
     <PhotoZoomContext.Provider value={state.personal.photoZoom ?? 1}>
-      <div ref={containerRef} className="relative">
+      <div
+        ref={containerRef}
+        className={thumbnailMode ? 'relative w-[794px] h-[1123px] overflow-hidden bg-white' : 'relative'}
+      >
         {renderTemplate()}
 
       {/* Smart Page Break Indicator Overlays (Screen-Only, Zero Print Interference) */}
-      {showSmartBreakAlerts &&
+      {!thumbnailMode && showSmartBreakAlerts &&
         breakAlerts.map((alert) => (
           <div
             key={alert.entryId}

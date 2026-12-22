@@ -1,11 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  CheckCircle2,
   ChevronDown,
-  Database,
   Eye,
   FileEdit,
-  FileScan,
   FolderOpen,
   LayoutTemplate,
   Link2,
@@ -13,38 +10,41 @@ import {
   LogOut,
   Maximize2,
   Printer,
-  Redo2,
-  RotateCcw,
   Save,
-  Scissors,
-  Sparkles,
-  Trash2,
-  Undo2,
+  Shield,
+  SlidersHorizontal,
+  User,
   UserPlus,
   X,
 } from 'lucide-react';
 import {
   CVSnapshot,
   CVState,
-  FontScale,
+  ExportScope,
   OCRExtractedData,
-  RolePresetId,
   SocialAutoPlacePayload,
   TEMPLATE_CATALOG,
   TemplateId,
 } from './types/cv';
 import {
+  AutoRecoverySnapshot,
   applyOCRData,
   applyRolePreset,
   applySocialAutoPlace,
+  clearAutoRecoveryDraft,
   createEmptyState,
+  createId,
   createSampleState,
+  createStarterBlankState,
   deleteSnapshot,
   exportJSON,
   exportStandaloneCVHtml,
   importJSON,
+  loadAutoRecoveryDraft,
   loadSnapshots,
   loadState,
+  normalizeCVState,
+  saveAutoRecoveryDraft,
   saveSnapshot,
   saveState,
 } from './store/cvState';
@@ -58,8 +58,24 @@ import {
   renameUserCV,
   signOutAccount,
   upsertUserCV,
-} from './services/supabaseAuth';
+} from './services/localAuth';
+import {
+  AdminProfileDefaults,
+  AdminSession,
+  AdminSystemSettings,
+  applyPaletteTokensToDocument,
+  getActiveAdminSession,
+  loadAdminSystemSettings,
+} from './services/adminService';
+import { exportWordDoc } from './utils/wordExport';
 import { ParsedCVImportResult } from './utils/cvFileParser';
+import { buildLightZonesFromAccent } from './utils/colorContrast';
+import { buildCVWithJobCategory } from './utils/roleSuggestions';
+import {
+  TypeHereOccurrence,
+  findTypeHereOccurrences,
+  focusNextTypeHereInput,
+} from './utils/typeHereTracker';
 import { EditorSectionId, FormEditor } from './components/editor/FormEditor';
 import { AISuggestPanel } from './components/editor/AISuggestPanel';
 import { CoverLetterEditor } from './components/editor/CoverLetterEditor';
@@ -71,20 +87,24 @@ import {
 import { CVPreviewRenderer } from './components/preview/CVPreviewRenderer';
 import { CoverLetterPreviewRenderer } from './components/preview/CoverLetterPreviewRenderer';
 import { FrontShowcase } from './components/front/FrontShowcase';
+import { AdminPanelModal } from './components/modals/AdminPanelModal';
 import { AuthModal } from './components/modals/AuthModal';
 import { DocumentScannerModal } from './components/modals/DocumentScannerModal';
 import { MyResumesModal } from './components/modals/MyResumesModal';
+import { OptionsDrawer, ZoomOption } from './components/modals/OptionsDrawer';
+import { PreExportCheckModal } from './components/modals/PreExportCheckModal';
 import { PrintPreviewModal } from './components/modals/PrintPreviewModal';
 import { SocialAutoPlaceModal } from './components/modals/SocialAutoPlaceModal';
 import { TemplatePickerModal } from './components/modals/TemplatePickerModal';
-import { OfflineIndicator, PWAInstallButton } from './components/PWAInstallButton';
+import { UploadFlowModal } from './components/modals/UploadFlowModal';
+import { JobCategorySelection } from './components/modals/JobCategoryDrawer';
 import { analyzeCV } from './utils/aiSuggestEngine';
 
 type WorkspaceTab = 'home' | 'content' | 'cover-letter' | 'templates' | 'ai' | 'backup';
 type DesignSubTab = 'gallery' | 'sections';
 type MobilePane = 'edit-ai' | 'design' | 'preview';
-type PreviewDocumentMode = 'cv' | 'cover-letter' | 'both';
-type ZoomMode = 'fit' | 0.65 | 0.8 | 1 | 1.15;
+type PreviewDocumentMode = ExportScope;
+type ZoomMode = ZoomOption;
 
 const A4_WIDTH_PX = 794; // 210mm at 96 DPI
 const A4_HEIGHT_PX = 1123; // 297mm at 96 DPI
@@ -92,11 +112,13 @@ const MAX_HISTORY = 40;
 
 declare global {
   interface Window {
-    EuroFlowCV?: {
+    careercanvas?: {
       loadState: typeof loadState;
       saveState: typeof saveState;
       exportJSON: typeof exportJSON;
       importJSON: typeof importJSON;
+      exportWordDoc: typeof exportWordDoc;
+      exportPDF: () => void;
       renderCV: () => void;
       renderTemplateGallery: () => void;
     };
@@ -139,17 +161,43 @@ export default function App() {
   );
   const [isTemplateModalOpen, setIsTemplateModalOpen] = useState(false);
   const [isPrintPreviewOpen, setIsPrintPreviewOpen] = useState(false);
+  const [isPreExportOpen, setIsPreExportOpen] = useState(false);
   const [isScannerOpen, setIsScannerOpen] = useState(false);
+  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
+  const [isOptionsDrawerOpen, setIsOptionsDrawerOpen] = useState(false);
+  const [selectedJobCategory, setSelectedJobCategory] = useState<string>('');
   const [isSocialModalOpen, setIsSocialModalOpen] = useState(false);
   const [showClearConfirm, setShowClearConfirm] = useState(false);
   const [smartBreakCount, setSmartBreakCount] = useState(0);
   const [toast, setToast] = useState<{ message: string; tone: 'info' | 'error' } | null>(null);
+
+  // Isolated Main Admin state (strictly separate from regular users)
+  const [adminSession, setAdminSession] = useState<AdminSession | null>(() =>
+    getActiveAdminSession()
+  );
+  const [adminSettings, setAdminSettings] = useState<AdminSystemSettings>(() =>
+    loadAdminSystemSettings()
+  );
+  const [isAdminModalOpen, setIsAdminModalOpen] = useState(false);
+
+  // Sync Master Admin 5-color palette tokens into document CSS variables
+  useEffect(() => {
+    applyPaletteTokensToDocument(adminSettings);
+  }, [adminSettings]);
+
+  // Auto-Recovery Snapshot (Local browser storage)
+  const [recoveryPrompt, setRecoveryPrompt] = useState<AutoRecoverySnapshot | null>(() => {
+    const found = loadAutoRecoveryDraft();
+    return found ? found : null;
+  });
+  const hasEditedRef = useRef(false);
 
   const previewViewportRef = useRef<HTMLDivElement>(null);
   const sheetMeasureRef = useRef<HTMLDivElement>(null);
   const [sheetHeightPx, setSheetHeightPx] = useState<number>(A4_HEIGHT_PX);
 
   const aiSummary = useMemo(() => analyzeCV(cvState), [cvState]);
+  const typeHereOccurrences = useMemo(() => findTypeHereOccurrences(cvState), [cvState]);
 
   const activeTemplateMeta = useMemo(
     () =>
@@ -161,13 +209,17 @@ export default function App() {
     setToast({ message, tone });
   }, []);
 
-  // Expose clean state/storage & render helpers for TrebEdit / Supabase / DevTools inspection
+  // Expose clean state/storage & export helpers for DevTools inspection
   useEffect(() => {
-    window.EuroFlowCV = {
+    window.careercanvas = {
       loadState,
       saveState,
       exportJSON,
       importJSON,
+      exportWordDoc,
+      exportPDF: () => {
+        window.print();
+      },
       renderCV: () => {
         setActiveTab('content');
         setMobilePane('preview');
@@ -177,7 +229,7 @@ export default function App() {
       },
     };
     return () => {
-      delete window.EuroFlowCV;
+      delete window.careercanvas;
     };
   }, []);
 
@@ -194,15 +246,25 @@ export default function App() {
   }, [isAccountMenuOpen]);
 
   /**
-   * Guest Mode Gatekeeping:
+   * Guest Mode Gatekeeping (Account Gate ONLY — ZERO Payment Block):
    * Guests can freely edit, auto-fill, scan, switch templates, and preview.
    * Saving to account or exporting/downloading triggers Sign In / Sign Up while
    * preserving the entire draft and auto-completing the action right after login.
    */
   const requireAuthOrRun = useCallback(
-    (reasonLabel: string, action: (user: AuthUser) => void) => {
+    (reasonLabel: string, action: (user: AuthUser) => void, bypassWhenGuestAllowed = false) => {
       if (authUser) {
         action(authUser);
+        return;
+      }
+      if (bypassWhenGuestAllowed && !adminSettings.requireAccountForExport) {
+        action({
+          id: 'guest',
+          email: 'guest@local',
+          fullName: 'Guest User',
+          provider: 'email',
+          createdAt: new Date().toISOString(),
+        });
         return;
       }
       pendingGatedActionRef.current = action;
@@ -210,7 +272,7 @@ export default function App() {
       setAuthInitialMode('signup');
       setIsAuthModalOpen(true);
     },
-    [authUser]
+    [authUser, adminSettings.requireAccountForExport]
   );
 
   const openAuthDialog = (mode: 'signin' | 'signup') => {
@@ -329,14 +391,18 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [toast]);
 
-  // Auto-save working draft to localStorage so guests never lose progress
+  // Auto-save working draft cleanly to browser localStorage & Auto-Recovery Snapshot
   useEffect(() => {
     const timer = window.setTimeout(() => {
       const iso = saveState(cvState);
       setLastSavedTime(
         new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       );
-    }, 180);
+      if (hasEditedRef.current) {
+        saveAutoRecoveryDraft(cvState);
+      }
+      hasEditedRef.current = true;
+    }, 320);
     return () => window.clearTimeout(timer);
   }, [cvState]);
 
@@ -405,25 +471,30 @@ export default function App() {
     return breaks;
   }, [sheetHeightPx]);
 
-  // --- GATED SAVE & EXPORT ACTIONS ---
+  // --- GATED SAVE & EXPORT ACTIONS (ACCOUNT GATE ONLY — NO PAYMENT BLOCK) ---
   const handleSaveCVToAccount = (customTitle?: string) => {
-    requireAuthOrRun('Sign in or create an account to save your CV to My Resumes.', (user) => {
+    requireAuthOrRun('Save CV to My Resumes', (user) => {
       const fallbackTitle =
         customTitle?.trim() ||
         [cvState.personal.fullName.trim(), cvState.personal.jobTitle.trim()]
           .filter(Boolean)
           .join(' — ') ||
         `Resume ${new Date().toLocaleDateString()}`;
-      const result = upsertUserCV(user.id, cvState, fallbackTitle, activeRecordId ?? undefined);
+      const result = upsertUserCV(
+        user.id,
+        cvState,
+        activeRecordId ?? undefined,
+        fallbackTitle
+      );
       setSavedCVs(result.all);
       setActiveRecordId(result.record.id);
-      showToast(`Saved "${result.record.title}" to your account.`);
+      showToast(`Saved "${result.record.title}" locally to My Resumes.`);
     });
   };
 
   const handleOpenMyResumes = () => {
     setIsAccountMenuOpen(false);
-    requireAuthOrRun('Sign in to access your saved resumes in My Resumes.', (user) => {
+    requireAuthOrRun('Open My Resumes', (user) => {
       setSavedCVs(loadUserCVs(user.id));
       setIsMyResumesOpen(true);
     });
@@ -431,31 +502,58 @@ export default function App() {
 
   const handlePrintPDF = () => {
     requireAuthOrRun(
-      'Sign in or create a free account to Print or Save your A4 PDF. Your draft is safely preserved.',
+      'Download PDF (A4 Print)',
       () => {
-        window.print();
-      }
+        setIsPreExportOpen(false);
+        window.setTimeout(() => window.print(), 80);
+      },
+      true
+    );
+  };
+
+  const handleExportWordDoc = () => {
+    requireAuthOrRun(
+      'Download MS Word (.doc)',
+      () => {
+        setIsPreExportOpen(false);
+        const fileName = exportWordDoc(cvState, previewMode);
+        showToast(`Downloaded MS Word file: ${fileName}`);
+      },
+      true
     );
   };
 
   const handleExportJSON = () => {
     requireAuthOrRun(
-      'Sign in or create an account to export your CV JSON backup.',
+      'Export JSON Backup',
       () => {
         exportJSON(cvState);
         showToast('JSON backup downloaded.');
-      }
+      },
+      true
     );
   };
 
   const handleExportHTML = () => {
     requireAuthOrRun(
-      'Sign in or create an account to download standalone printable HTML.',
+      'Download Standalone Printable HTML',
       () => {
         exportStandaloneCVHtml(cvState);
         showToast('Standalone HTML CV downloaded.');
-      }
+      },
+      true
     );
+  };
+
+  const handleRestoreAutoRecovery = () => {
+    if (!recoveryPrompt) return;
+    updateCVState(recoveryPrompt.state, true);
+    setRecoveryPrompt(null);
+    showToast(`Restored last auto-recovery draft (${recoveryPrompt.candidateName}).`);
+  };
+
+  const handleDismissAutoRecovery = () => {
+    setRecoveryPrompt(null);
   };
 
   // --- MULTI-CV DASHBOARD HANDLERS ---
@@ -519,27 +617,46 @@ export default function App() {
     }
   };
 
-  const handleApplyRolePreset = (presetId: RolePresetId) => {
-    updateCVState((prev) => applyRolePreset(prev, presetId), true);
+  const handleSelectJobCategory = (selection: JobCategorySelection) => {
+    setSelectedJobCategory(selection.label);
+    updateCVState((prev) => {
+      const updated = applyRolePreset(prev, selection.rolePresetId);
+      return buildCVWithJobCategory(updated, selection, createId);
+    }, true);
     setActiveTab('content');
     setMobilePane('edit-ai');
     setPreviewMode('cv');
-    showToast('Applied Role Preset template, color palette, and section order.');
+    showToast(`Applied "${selection.label}" — Summary, Skills & Experience auto-filled.`);
+  };
+
+  const handleApplyUploadedPhoto = (dataUrl: string) => {
+    updateCVState(
+      (prev) => ({
+        ...prev,
+        personal: {
+          ...prev.personal,
+          photoDataUrl: dataUrl,
+          photoRemoved: false,
+          hidePhoto: false,
+        },
+      }),
+      true
+    );
+    setActiveTab('content');
+    setActiveFormSection('personal');
+    setMobilePane('preview');
+    showToast('Uploaded image applied as your CV profile photo.');
   };
 
   const handleChangeAccent = (hex: string) => {
+    const zones = buildLightZonesFromAccent(hex);
     updateCVState(
       (prev) => ({
         ...prev,
         settings: {
           ...prev.settings,
-          accentColor: hex,
-          colorZones: {
-            primary: hex,
-            headerBg: hex,
-            headings: hex,
-            badges: hex,
-          },
+          accentColor: zones.primary,
+          colorZones: zones,
         },
       }),
       true
@@ -728,11 +845,34 @@ export default function App() {
         settings: {
           ...sample.settings,
           template: prev.settings.template,
+          accentColor: prev.settings.accentColor,
+          colorZones: prev.settings.colorZones,
         },
       }),
       true
     );
-    showToast('Sample Europass CV & Cover Letter loaded.');
+    showToast('Loaded Creator Sample (Shikkat Hossain Shuvo — SANAF CREATIVE).');
+  };
+
+  const handleClearSampleToStarter = () => {
+    const starter = createStarterBlankState();
+    updateCVState(
+      (prev) => ({
+        ...starter,
+        settings: {
+          ...starter.settings,
+          template: prev.settings.template,
+          accentColor: prev.settings.accentColor,
+          colorZones: prev.settings.colorZones,
+        },
+      }),
+      true
+    );
+    setActiveTab('content');
+    setActiveFormSection('personal');
+    setMobilePane('edit-ai');
+    setShowClearConfirm(false);
+    showToast('Cleared sample — use "Jump to Next [type here]" to fill your details.');
   };
 
   const handleConfirmClearAll = () => {
@@ -758,6 +898,30 @@ export default function App() {
     setActiveTab('content');
     setMobilePane('edit-ai');
   };
+
+  const handleJumpToNextTypeHere = useCallback(
+    (occurrence?: TypeHereOccurrence) => {
+      const target = occurrence ?? typeHereOccurrences[0];
+      if (!target) {
+        showToast('All [type here] placeholders have been replaced!');
+        return;
+      }
+      if (target.targetTab === 'cover-letter') {
+        setActiveTab('cover-letter');
+      } else {
+        setActiveTab('content');
+        if (target.section !== 'cover-letter') {
+          setActiveFormSection(target.section);
+        }
+      }
+      setMobilePane('edit-ai');
+      window.setTimeout(() => {
+        focusNextTypeHereInput(target.token);
+      }, 130);
+      showToast(`Jumped to ${target.fieldLabel} (${target.token})`);
+    },
+    [typeHereOccurrences, showToast]
+  );
 
   const handleTopTabClick = (tab: WorkspaceTab) => {
     setActiveTab(tab);
@@ -790,7 +954,6 @@ export default function App() {
     { id: 'ai', label: 'AI Suggest' },
   ];
 
-  const zoomOptions: ZoomMode[] = ['fit', 0.65, 0.8, 1, 1.15];
   const isFrontView = activeTab === 'home';
 
   const userInitials = authUser
@@ -806,197 +969,278 @@ export default function App() {
       {/* =================================================================
           INTERACTIVE WORKSPACE SHELL (80% CLEAN GRAY CANVAS, HIDDEN ON PRINT)
           ================================================================= */}
-      <div className="no-print min-h-screen lg:h-screen w-full max-w-full overflow-x-hidden flex flex-col bg-[#DCE0E5] text-[#141B24]">
-        {/* TOP BAR: CLEAN 3-ZONE HEADER — BRAND | 5 NAV LINKS | ACCOUNT / AUTH (+ PDF IN EDITOR) */}
-        <header className="sticky top-0 z-30 h-15 shrink-0 bg-white/95 backdrop-blur-md border-b border-[#CBD5E1] shadow-[0_1px_3px_rgba(20,27,36,0.04)]">
+      <div className="no-print min-h-screen lg:h-screen w-full max-w-full overflow-x-hidden flex flex-col ef-workspace">
+        {/* SINGLE-LINE FROSTED-GLASS HEADER: CAREERCANVAS | SEGMENTED SWITCHER | PRIMARY EXPORT PDF */}
+        <header className="sticky top-0 z-30 h-14 shrink-0 bg-[#FAF8F5]/85 backdrop-blur-md border-b border-[#D8C7B2]/75">
           <div
-            className={`h-full w-full mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 ${
-              isFrontView ? 'max-w-[1280px]' : ''
+            className={`h-full w-full mx-auto px-4 sm:px-6 flex items-center justify-between gap-4 ${
+              isFrontView ? 'max-w-[1280px]' : 'max-w-[1600px]'
             }`}
           >
-            {/* Zone 1: Brand Wordmark */}
+            {/* Left Zone: Restrained CareerCanvas Brand Wordmark (Subtle Double-C Highlight) */}
             <button
               type="button"
               onClick={() => setActiveTab('home')}
-              className="flex items-center gap-2.5 text-left whitespace-nowrap shrink-0 cursor-pointer group"
+              className="flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer group"
+              title="CareerCanvas Studio Home"
             >
-              <svg
-                width="28"
-                height="28"
-                viewBox="0 0 32 32"
-                fill="none"
-                aria-hidden="true"
-                className="shrink-0 transition-transform duration-150 group-hover:scale-105"
-              >
-                <rect
-                  x="4"
-                  y="2"
-                  width="20"
-                  height="26"
-                  rx="4"
-                  fill="#FFFFFF"
-                  stroke="#1E3A5F"
-                  strokeWidth="2"
-                />
-                <path
-                  d="M4 6C4 3.79086 5.79086 2 8 2H20C22.2091 2 24 3.79086 24 6V9H4V6Z"
-                  fill="#0F5C6E"
-                />
-                <rect x="8" y="13" width="12" height="2" rx="1" fill="#1E3A5F" />
-                <rect x="8" y="18" width="9" height="2" rx="1" fill="#25B9C5" />
-                <circle cx="24" cy="24" r="6" fill="#F5A000" />
-              </svg>
-              <span className="font-display text-[15px] sm:text-base font-bold tracking-tight text-[#1E3A5F]">
-                EuroFlow CV
+              <span className="font-display text-[17px] sm:text-[18px] font-bold tracking-tight text-[#372516] inline-flex items-baseline">
+                <span
+                  className="font-extrabold underline decoration-2 underline-offset-4 mr-[0.5px]"
+                  style={{
+                    color: adminSettings.brand.firstLetterColor,
+                    textDecorationColor: adminSettings.brand.firstLetterColor,
+                  }}
+                >
+                  {adminSettings.brand.firstLetter}
+                </span>
+                <span>{adminSettings.brand.middleText}</span>
+                <span
+                  className="font-extrabold underline decoration-2 underline-offset-4 ml-[1px] mr-[0.5px]"
+                  style={{
+                    color: adminSettings.brand.secondLetterColor,
+                    textDecorationColor: adminSettings.brand.secondLetterColor,
+                  }}
+                >
+                  {adminSettings.brand.secondLetter}
+                </span>
+                <span>{adminSettings.brand.endText}</span>
               </span>
             </button>
 
-            {/* Zone 2: 5 Clean Single-Line Navigation Links */}
+            {/* Center Zone: Clean Segmented View Switcher */}
             <nav
-              aria-label="Workspace views"
-              className="hidden lg:flex items-center gap-7 h-full"
+              aria-label="Workspace view switcher"
+              className="hidden md:flex items-center gap-0.5 bg-[#EDE6DA]/90 border border-[#D8C7B2]/80 p-1 rounded-[14px] shrink-0"
             >
-              {topNavItems.map((tab) => {
-                const active =
-                  activeTab === tab.id ||
-                  (tab.id === 'content' && activeTab === 'backup');
+              {(
+                [
+                  ['home', 'Templates'],
+                  ['editor', 'Editor'],
+                  ['preview', 'Preview'],
+                ] as const
+              ).map(([mode, label]) => {
+                const isActive =
+                  (mode === 'home' && isFrontView) ||
+                  (mode === 'editor' && !isFrontView && !isPrintPreviewOpen) ||
+                  (mode === 'preview' && isPrintPreviewOpen);
                 return (
                   <button
-                    key={tab.id}
+                    key={mode}
                     type="button"
-                    onClick={() => handleTopTabClick(tab.id)}
-                    className={`h-full inline-flex items-center text-sm font-semibold border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                      active
-                        ? 'border-[#0F5C6E] text-[#1E3A5F]'
-                        : 'border-transparent text-[#4A5568] hover:text-[#1E3A5F]'
+                    onClick={() => {
+                      if (mode === 'home') {
+                        setIsPrintPreviewOpen(false);
+                        setActiveTab('home');
+                      } else if (mode === 'editor') {
+                        setIsPrintPreviewOpen(false);
+                        if (isFrontView) setActiveTab('content');
+                      } else {
+                        setIsPrintPreviewOpen(true);
+                      }
+                    }}
+                    aria-pressed={isActive}
+                    className={`h-7 px-3.5 rounded-[10px] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                      isActive
+                        ? 'bg-[#FBD271] text-[#372516] border border-[#C99B3B]/80'
+                        : 'text-[#6B5544] border border-transparent hover:text-[#372516]'
                     }`}
                   >
-                    {tab.label}
+                    {label}
                   </button>
                 );
               })}
             </nav>
 
-            {/* Zone 3: Perfectly Aligned Sign In / Sign Up (or Account Menu) + Editor PDF Action */}
-            <div className="flex items-center gap-2 shrink-0">
-              {authUser ? (
-                <div ref={accountMenuRef} className="relative">
-                  <button
-                    type="button"
-                    onClick={() => setIsAccountMenuOpen((o) => !o)}
-                    aria-expanded={isAccountMenuOpen}
-                    className="h-9 inline-flex items-center gap-2 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] hover:bg-[#EDF2F7] hover:border-[#94A3B8] px-2.5 sm:px-3 text-xs font-semibold text-[#1E3A5F] transition-colors whitespace-nowrap cursor-pointer"
-                  >
-                    <span className="w-6 h-6 rounded-full bg-[#1E3A5F] text-white font-display text-[11px] font-bold flex items-center justify-center shrink-0">
-                      {userInitials}
-                    </span>
-                    <span className="hidden sm:inline max-w-[110px] truncate">
-                      {authUser.fullName.split(' ')[0]}
-                    </span>
-                    <ChevronDown className="w-3.5 h-3.5 text-[#64748B]" />
-                  </button>
+            {/* Right Zone: Quiet Account Trigger + One Primary Sea Blue Export Button */}
+            <div className="flex items-center gap-2.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => setIsPreExportOpen(true)}
+                className="btn-tactile h-8.5 px-4 inline-flex items-center gap-1.5 rounded-[12px] border-[#0A3856] bg-[#0F4E77] text-xs font-semibold text-white hover:bg-[#0B3C5C] whitespace-nowrap shrink-0 cursor-pointer"
+                title="Check layout & export A4 PDF or Word"
+              >
+                <Printer className="w-3.5 h-3.5 text-white shrink-0" />
+                <span>Export PDF</span>
+              </button>
 
-                  {isAccountMenuOpen && (
-                    <div className="absolute right-0 mt-2 w-60 rounded-2xl border border-[#CBD5E1] bg-white shadow-[0_14px_32px_rgba(30,58,95,0.16)] py-1.5 z-50">
-                      <div className="px-4 py-3 border-b border-[#E2E8F0]">
-                        <div className="text-xs font-bold text-[#1E3A5F] truncate">
-                          {authUser.fullName}
-                        </div>
-                        <div className="text-[11px] text-[#64748B] truncate mt-0.5">
-                          {authUser.email}
-                        </div>
-                        <div className="mt-1.5 inline-flex items-center gap-1 rounded-md bg-[#E8EBCB] px-2 py-0.5 text-[10px] font-bold text-[#2B4C3F]">
-                          Active Session · {authUser.provider === 'google' ? 'Google' : 'Email'}
-                        </div>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setIsAccountMenuOpen(false);
-                          handleSaveCVToAccount();
-                        }}
-                        className="w-full px-4 py-2.5 text-left text-xs font-semibold text-[#1E3A5F] hover:bg-[#F4F6F8] flex items-center gap-2.5 cursor-pointer"
-                      >
-                        <Save className="w-3.5 h-3.5 text-[#0F5C6E]" />
-                        Save Current CV
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={handleOpenMyResumes}
-                        className="w-full px-4 py-2.5 text-left text-xs font-semibold text-[#1E3A5F] hover:bg-[#F4F6F8] flex items-center justify-between gap-2 cursor-pointer"
-                      >
-                        <span className="inline-flex items-center gap-2.5">
-                          <FolderOpen className="w-3.5 h-3.5 text-[#0F5C6E]" />
-                          My Resumes
-                        </span>
-                        <span className="font-mono-tabular text-[11px] font-bold text-[#0F5C6E] bg-[#E6F7F8] px-2 py-0.5 rounded-md">
-                          {savedCVs.length}
-                        </span>
-                      </button>
-
-                      <div className="my-1 border-t border-[#E2E8F0]" />
-
-                      <button
-                        type="button"
-                        onClick={handleSignOut}
-                        className="w-full px-4 py-2.5 text-left text-xs font-semibold text-red-700 hover:bg-red-50 flex items-center gap-2.5 cursor-pointer"
-                      >
-                        <LogOut className="w-3.5 h-3.5" />
-                        Sign Out
-                      </button>
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => openAuthDialog('signin')}
-                    className="h-9 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3 sm:px-3.5 text-xs font-semibold text-[#1E3A5F] hover:border-[#0F5C6E] hover:bg-[#F4F6F8] transition-all whitespace-nowrap cursor-pointer"
-                  >
-                    <LogIn className="w-3.5 h-3.5 text-[#0F5C6E] shrink-0" />
-                    <span>Sign In</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => openAuthDialog('signup')}
-                    className="h-9 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1E3A5F] px-3 sm:px-3.5 text-xs font-semibold text-white hover:bg-[#0F5C6E] shadow-xs transition-all whitespace-nowrap cursor-pointer"
-                  >
-                    <UserPlus className="w-3.5 h-3.5 text-[#25B9C5] shrink-0" />
-                    <span>Sign Up</span>
-                  </button>
-                </div>
-              )}
-
-              {!isFrontView && (
+              <div ref={accountMenuRef} className="relative">
                 <button
                   type="button"
-                  onClick={handlePrintPDF}
-                  className="h-9 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#F5A000] px-3 sm:px-4 text-xs sm:text-sm font-bold text-[#141B24] hover:bg-[#DC8F00] shadow-xs transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                  onClick={() => setIsAccountMenuOpen((o) => !o)}
+                  aria-expanded={isAccountMenuOpen}
+                  aria-label="Account Menu"
+                  className="w-8.5 h-8.5 rounded-[12px] border border-[#D8C7B2] bg-[#FAF8F5] hover:bg-[#EDE6DA] text-[#372516] flex items-center justify-center cursor-pointer transition-colors shrink-0"
+                  title={authUser ? `Account: ${authUser.fullName}` : 'Saved Resumes & Options'}
                 >
-                  <Printer className="w-4 h-4 shrink-0" />
-                  <span className="hidden sm:inline">Print / Save A4 PDF</span>
-                  <span className="sm:hidden">PDF</span>
+                  {authUser ? (
+                    <span className="w-6 h-6 rounded-full bg-[#0F4E77] text-white font-display text-[11px] font-bold flex items-center justify-center">
+                      {userInitials}
+                    </span>
+                  ) : (
+                    <User className="w-4 h-4 text-[#372516]" />
+                  )}
                 </button>
-              )}
+
+                {/* Account & Auth Drawer Pop-up Modal */}
+                {isAccountMenuOpen && (
+                  <div className="absolute right-0 mt-2 w-64 rounded-[16px] border border-[#D8C7B2] ef-card shadow-[0_14px_30px_rgba(55,37,22,0.14)] p-2.5 z-50">
+                    {authUser ? (
+                      <>
+                        <div className="px-3 py-2.5 rounded-xl ef-subplate-honey mb-2">
+                          <div className="text-xs font-bold text-[#372516] truncate">
+                            {authUser.fullName}
+                          </div>
+                          <div className="text-[11px] text-[#6B5544] truncate mt-0.5">
+                            {authUser.email}
+                          </div>
+                          <div className="mt-1.5 inline-flex items-center gap-1 rounded-md bg-[#E7F0E2] border border-[#89A377] px-2 py-0.5 text-[10px] font-bold text-[#372516]">
+                            Active Session · Local Browser
+                          </div>
+                        </div>
+
+                        <div className="space-y-1">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setIsAccountMenuOpen(false);
+                              handleSaveCVToAccount();
+                            }}
+                            className="w-full px-3 py-2 rounded-xl text-left text-xs font-semibold text-[#372516] hover:bg-[#EDE6DA] flex items-center gap-2 cursor-pointer transition-colors"
+                          >
+                            <Save className="w-3.5 h-3.5 text-[#0F4E77]" />
+                            <span>Save Current CV</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={handleOpenMyResumes}
+                            className="w-full px-3 py-2 rounded-xl text-left text-xs font-semibold text-[#372516] hover:bg-[#EDE6DA] flex items-center justify-between gap-2 cursor-pointer transition-colors"
+                          >
+                            <span className="inline-flex items-center gap-2">
+                              <FolderOpen className="w-3.5 h-3.5 text-[#0F4E77]" />
+                              <span>My Resumes</span>
+                            </span>
+                            <span className="font-mono-tabular text-[11px] font-bold text-[#372516] bg-[#FBD271] px-2 py-0.5 rounded-md">
+                              {savedCVs.length}
+                            </span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setIsAccountMenuOpen(false);
+                              setIsAdminModalOpen(true);
+                            }}
+                            className="w-full px-3 py-2 rounded-xl text-left text-xs font-semibold text-[#372516] hover:bg-[#EDE6DA] flex items-center gap-2 cursor-pointer transition-colors"
+                          >
+                            <Shield className="w-3.5 h-3.5 text-[#5F7F4E]" />
+                            <span>Master Admin Portal</span>
+                          </button>
+                        </div>
+
+                        <div className="my-1.5 border-t border-[var(--border-soft)]" />
+
+                        <button
+                          type="button"
+                          onClick={handleSignOut}
+                          className="w-full px-3 py-2 rounded-xl text-left text-xs font-semibold text-red-700 hover:bg-red-50 flex items-center gap-2 cursor-pointer transition-colors"
+                        >
+                          <LogOut className="w-3.5 h-3.5" />
+                          <span>Sign Out</span>
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <div className="px-3 py-2.5 rounded-xl ef-subplate-honey mb-2.5">
+                          <div className="flex items-center gap-2 text-xs font-bold text-[#372516]">
+                            <User className="w-4 h-4 text-[#0F4E77]" />
+                            <span>Account &amp; Access</span>
+                          </div>
+                          <p className="text-[11px] text-[#6B5544] mt-1 leading-relaxed">
+                            Sign in to save multiple resumes locally, or continue editing in Guest Mode.
+                          </p>
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <button
+                            type="button"
+                            onClick={() => openAuthDialog('signin')}
+                            className="btn-tactile w-full h-9 inline-flex items-center justify-center gap-2 rounded-xl border-[#0A3856] bg-[#0F4E77] text-xs font-bold text-white hover:bg-[#0B3C5C] cursor-pointer"
+                          >
+                            <LogIn className="w-3.5 h-3.5 text-white" />
+                            <span>Sign In</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => openAuthDialog('signup')}
+                            className="btn-tactile w-full h-9 inline-flex items-center justify-center gap-2 rounded-xl border-[#C99B3B] bg-[#FBD271] text-xs font-bold text-[#372516] hover:bg-[#F5C553] cursor-pointer"
+                          >
+                            <UserPlus className="w-3.5 h-3.5 text-[#372516]" />
+                            <span>Sign Up Free</span>
+                          </button>
+                        </div>
+
+                        <div className="my-2 border-t border-[var(--border-soft)]" />
+
+                        <div className="space-y-1">
+                          <button
+                            type="button"
+                            onClick={handleOpenMyResumes}
+                            className="w-full px-3 py-1.5 rounded-xl text-left text-xs font-semibold text-[#372516] hover:bg-[#EDE6DA] flex items-center justify-between gap-2 cursor-pointer transition-colors"
+                          >
+                            <span className="inline-flex items-center gap-2">
+                              <FolderOpen className="w-3.5 h-3.5 text-[#0F4E77]" />
+                              <span>My Saved Resumes</span>
+                            </span>
+                            <span className="font-mono-tabular text-[11px] font-bold text-[#372516] bg-[#FBD271] px-2 py-0.5 rounded-md">
+                              {savedCVs.length}
+                            </span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setIsAccountMenuOpen(false);
+                              setIsAdminModalOpen(true);
+                            }}
+                            className="w-full px-3 py-1.5 rounded-xl text-left text-xs font-semibold text-[#372516] hover:bg-[#EDE6DA] flex items-center gap-2 cursor-pointer transition-colors"
+                          >
+                            <Shield className="w-3.5 h-3.5 text-[#5F7F4E]" />
+                            <span>Master Admin Portal</span>
+                          </button>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </header>
 
+        {/* OPTIONAL ADMIN ANNOUNCEMENT BANNER (SAFE TEXT RENDERING) */}
+        {adminSettings.announcementBanner && (
+          <div className="shrink-0 bg-[#0F4E77] text-white px-4 py-1.5 text-center text-xs font-medium">
+            {adminSettings.announcementBanner}
+          </div>
+        )}
+
         {/* =================================================================
-            VIEW 1: PREMIUM STUDIO FRONT & CATEGORY-WISE FLOWCV GALLERY
+            VIEW 1: STUDIO FRONT & CATEGORY-WISE LIVE GALLERY
             ================================================================= */}
         {isFrontView ? (
           <FrontShowcase
             state={cvState}
             readinessScore={aiSummary.readinessScore}
+            selectedJobCategory={selectedJobCategory}
             onSelectTemplateAndEdit={(tplId) => handleSelectTemplate(tplId, true)}
             onPreviewTemplateInHero={(tplId) => handleSelectTemplate(tplId, false)}
-            onApplyRolePreset={handleApplyRolePreset}
+            onSelectJobCategory={handleSelectJobCategory}
             onChangeAccent={handleChangeAccent}
             onStartEditing={() => handleTopTabClick('content')}
+            onOpenUpload={() => setIsUploadModalOpen(true)}
             onOpenScanner={() => setIsScannerOpen(true)}
             onOpenSocialAutoPlace={() => setIsSocialModalOpen(true)}
             onOpenCoverLetter={() => handleTopTabClick('cover-letter')}
@@ -1004,19 +1248,20 @@ export default function App() {
               setDesignSubTab('sections');
               handleTopTabClick('templates');
             }}
+            hiddenTemplateIds={adminSettings.hiddenTemplateIds}
           />
         ) : (
           <>
-            {/* MOBILE 3-OPTION COLORED ROUNDED BOX ROW (SYMMETRICAL 3-COLUMN GRID + CLEAN GAPS) */}
-            <div className="lg:hidden bg-[#E2E6EC] border-b border-[#CBD5E1] px-4 py-3">
-              <div className="grid grid-cols-3 gap-2.5">
+            {/* MOBILE 3-OPTION COLORED TACTILE ROW INSIDE ROUNDED SUB-PLATE */}
+            <div className="lg:hidden ef-workspace border-b border-[var(--border-warm)] px-3 py-2.5">
+              <div className="ef-subplate-gray rounded-2xl p-1.5 grid grid-cols-3 gap-2">
                 <button
                   type="button"
                   onClick={() => handleMobileSwitch('design')}
-                  className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl border px-2 sm:px-3 py-2 text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+                  className={`btn-tactile min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-xl px-2 sm:px-3 py-2 text-xs font-bold whitespace-nowrap cursor-pointer ${
                     mobilePane === 'design'
-                      ? 'bg-[#0F5C6E] text-white border-[#0F5C6E] shadow-sm'
-                      : 'bg-[#E6F7F8] text-[#0F5C6E] border-[#9ADBE2] hover:bg-[#d7f2f4]'
+                      ? 'bg-[#0F4E77] text-white border-[#0A3856]'
+                      : 'bg-[#FAF8F5] text-[#372516] border-[#D8C7B2] hover:bg-white'
                   }`}
                 >
                   <LayoutTemplate className="w-3.5 h-3.5 shrink-0" />
@@ -1026,10 +1271,10 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => handleMobileSwitch('edit-ai')}
-                  className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl border px-2 sm:px-3 py-2 text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+                  className={`btn-tactile min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-xl px-2 sm:px-3 py-2 text-xs font-bold whitespace-nowrap cursor-pointer ${
                     mobilePane === 'edit-ai'
-                      ? 'bg-[#1E3A5F] text-white border-[#1E3A5F] shadow-sm'
-                      : 'bg-[#EDF2F7] text-[#1E3A5F] border-[#B9C9DC] hover:bg-[#e1eaf3]'
+                      ? 'bg-[#FBD271] text-[#372516] border-[#C99B3B]'
+                      : 'bg-[#FAF8F5] text-[#372516] border-[#D8C7B2] hover:bg-white'
                   }`}
                 >
                   <FileEdit className="w-3.5 h-3.5 shrink-0" />
@@ -1039,10 +1284,10 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => handleMobileSwitch('preview')}
-                  className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl border px-2 sm:px-3 py-2 text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+                  className={`btn-tactile min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-xl px-2 sm:px-3 py-2 text-xs font-bold whitespace-nowrap cursor-pointer ${
                     mobilePane === 'preview'
-                      ? 'bg-[#F5A000] text-[#141B24] border-[#DC8F00] shadow-sm'
-                      : 'bg-[#FFF5DC] text-[#7A4F00] border-[#F2C96B] hover:bg-[#ffedc2]'
+                      ? 'bg-[#89A377] text-[#372516] border-[#6F8B5D]'
+                      : 'bg-[#FAF8F5] text-[#372516] border-[#D8C7B2] hover:bg-white'
                   }`}
                 >
                   <Eye className="w-3.5 h-3.5 shrink-0" />
@@ -1052,19 +1297,19 @@ export default function App() {
             </div>
 
             {/* =================================================================
-                VIEW 2: LIVE SPLIT-SCREEN EDITOR & A4 WORKSPACE (GRAY CANVAS)
+                VIEW 2: LIVE SPLIT-SCREEN EDITOR & A4 WORKSPACE (WARM IVORY CANVAS)
                 ================================================================= */}
-            <div className="flex-1 flex flex-col lg:flex-row lg:overflow-hidden min-h-0 bg-[#DCE0E5]">
+            <div className="flex-1 flex flex-col lg:flex-row lg:overflow-hidden min-h-0 ef-workspace">
               {/* LEFT PANE: FORM / COVER LETTER / AI / TEMPLATES / BACKUP */}
               <section
                 aria-label="CV Editor"
                 className={`${
                   mobilePane !== 'preview' ? 'flex' : 'hidden'
-                } lg:flex flex-col w-full lg:w-[46%] xl:w-[580px] shrink-0 bg-[#DCE0E5] lg:border-r border-[#CBD5E1] min-h-0`}
+                } lg:flex flex-col w-full lg:w-[46%] xl:w-[580px] shrink-0 ef-workspace lg:border-r border-[var(--border-warm)] min-h-0`}
               >
                 {/* Mobile Sub-tabs for Edit Pane */}
                 {mobilePane === 'edit-ai' && (
-                  <div className="lg:hidden grid grid-cols-4 bg-white border-b border-[#CBD5E1] px-2">
+                  <div className="lg:hidden grid grid-cols-4 ef-card border-b border-[var(--border-warm)] px-2">
                     {(
                       [
                         ['content', 'CV Form'],
@@ -1077,10 +1322,10 @@ export default function App() {
                         key={id}
                         type="button"
                         onClick={() => handleTopTabClick(id)}
-                        className={`h-10 inline-flex items-center justify-center px-2 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap cursor-pointer ${
+                        className={`h-10 inline-flex items-center justify-center px-2 text-xs font-bold border-b-2 transition-colors whitespace-nowrap cursor-pointer ${
                           activeTab === id
-                            ? 'border-[#0F5C6E] text-[#1E3A5F]'
-                            : 'border-transparent text-[#4A5568]'
+                            ? 'border-[#0F4E77] text-[#0F4E77]'
+                            : 'border-transparent ef-ink-muted'
                         }`}
                       >
                         {label}
@@ -1089,156 +1334,96 @@ export default function App() {
                   </div>
                 )}
 
-                {/* Editor Utility Strip: Uniform h-8 Rounded Buttons, Clean Alignment */}
-                <div className="bg-white border-b border-[#CBD5E1] px-4 py-2.5 flex items-center justify-between gap-2 flex-wrap">
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <button
-                      type="button"
-                      onClick={() => setIsScannerOpen(true)}
-                      className="h-8 inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#D4DAA8] bg-[#E8EBCB] px-2.5 text-xs font-bold text-[#2B4C3F] hover:bg-[#dfe4bc] transition-colors whitespace-nowrap cursor-pointer"
-                      title="Scan NID / Passport or Import PDF / DOC CV"
-                    >
-                      <FileScan className="w-3.5 h-3.5 text-[#0F5C6E] shrink-0" />
-                      <span>Scan NID / Passport</span>
-                    </button>
+                {/* Restrained Single-Row Editor Toolbar */}
+                <div className="bg-[#FAF8F5] border-b border-[#D8C7B2]/80 px-4 py-2.5 flex items-center justify-between gap-2 flex-wrap">
+                  <div className="hidden lg:inline-flex items-center gap-0.5 bg-[#EDE6DA] border border-[#D8C7B2]/80 rounded-[12px] p-0.5">
+                    {(
+                      [
+                        ['content', 'Edit'],
+                        ['templates', 'Templates'],
+                        ['cover-letter', 'Letter'],
+                        ['ai', `AI (${aiSummary.contentSuggestions.length})`],
+                      ] as const
+                    ).map(([id, label]) => {
+                      const isActive = activeTab === id;
+                      return (
+                        <button
+                          key={id}
+                          type="button"
+                          onClick={() => handleTopTabClick(id)}
+                          className={`h-7.5 inline-flex items-center justify-center rounded-[9px] px-3 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                            isActive
+                              ? 'bg-[#FBD271] text-[#372516] border border-[#C99B3B]/80'
+                              : 'text-[#6B5544] border border-transparent hover:text-[#372516]'
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      );
+                    })}
+                  </div>
 
+                  <div className="flex items-center gap-1.5 ml-auto">
                     <button
                       type="button"
                       onClick={() => setIsSocialModalOpen(true)}
-                      className="h-8 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#1E3A5F] px-2.5 text-xs font-semibold text-white hover:bg-[#0F5C6E] transition-colors whitespace-nowrap cursor-pointer"
-                      title="LinkedIn & Social ID / Profile Auto-Place"
+                      className="h-7.5 inline-flex items-center justify-center gap-1.5 rounded-[10px] border border-[#D8C7B2] bg-[#FAF8F5] px-2.5 text-xs font-semibold text-[#372516] hover:bg-[#EDE6DA] transition-colors whitespace-nowrap cursor-pointer"
+                      title="LinkedIn & Social Profile Auto-Place"
                     >
-                      <Link2 className="w-3.5 h-3.5 text-[#25B9C5] shrink-0" />
-                      <span>LinkedIn</span>
+                      <Link2 className="w-3.5 h-3.5 text-[#0F4E77] shrink-0" />
+                      <span>Import</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => handleSaveCVToAccount()}
-                      className="h-8 inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#25B9C5]/60 bg-[#E6F7F8] px-2.5 text-xs font-bold text-[#0F5C6E] hover:bg-[#25B9C5]/20 transition-colors whitespace-nowrap cursor-pointer"
-                      title="Save CV to your account (My Resumes)"
+                      aria-label="Save CV"
+                      title="Save CV locally"
+                      className="h-7.5 inline-flex items-center justify-center gap-1.5 rounded-[10px] border border-[#C99B3B]/80 bg-[#FEF4D1] px-2.5 text-xs font-semibold text-[#372516] hover:bg-[#FBD271] transition-colors whitespace-nowrap cursor-pointer"
                     >
                       <Save className="w-3.5 h-3.5 shrink-0" />
-                      <span>Save CV</span>
+                      <span>Save</span>
                     </button>
 
                     <button
                       type="button"
-                      onClick={handleOpenMyResumes}
-                      className="h-8 inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-white px-2.5 text-xs font-semibold text-[#1E3A5F] hover:bg-[#F4F6F8] transition-colors whitespace-nowrap cursor-pointer"
-                      title="Open Multi-CV Dashboard (My Resumes)"
+                      onClick={() => setIsOptionsDrawerOpen(true)}
+                      className="h-7.5 inline-flex items-center justify-center gap-1.5 rounded-[10px] border border-[#E7BD8B] bg-[#F7E8D4] px-2.5 text-xs font-semibold text-[#372516] hover:bg-[#E7BD8B]/70 transition-colors whitespace-nowrap cursor-pointer"
+                      title="Workspace Options (Undo, Zoom, Word Export & Backups)"
                     >
-                      <FolderOpen className="w-3.5 h-3.5 text-[#0F5C6E] shrink-0" />
-                      <span className="hidden sm:inline">My Resumes</span>
-                      {authUser && (
-                        <span className="font-mono-tabular text-[10px] text-[#0F5C6E]">
-                          ({savedCVs.length})
-                        </span>
-                      )}
-                    </button>
-
-                    <div className="h-8 inline-flex items-center rounded-lg border border-[#CBD5E1] bg-white overflow-hidden">
-                      <button
-                        type="button"
-                        onClick={handleUndo}
-                        disabled={historyPast.length === 0}
-                        className="h-full px-2 text-[#4A5568] hover:bg-[#F4F6F8] hover:text-[#1E3A5F] disabled:opacity-35 cursor-pointer"
-                        title="Undo (Ctrl/Cmd+Z)"
-                        aria-label="Undo"
-                      >
-                        <Undo2 className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={handleRedo}
-                        disabled={historyFuture.length === 0}
-                        className="h-full px-2 border-l border-[#CBD5E1] text-[#4A5568] hover:bg-[#F4F6F8] hover:text-[#1E3A5F] disabled:opacity-35 cursor-pointer"
-                        title="Redo (Ctrl/Cmd+Shift+Z)"
-                        aria-label="Redo"
-                      >
-                        <Redo2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="hidden 2xl:inline-flex items-center gap-1 text-[11px] text-[#64748B] font-mono-tabular whitespace-nowrap mr-0.5">
-                      <CheckCircle2 className="w-3 h-3 text-[#2B4C3F] shrink-0" />
-                      {lastSavedTime}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setActiveTab('ai');
-                        setMobilePane('edit-ai');
-                      }}
-                      className="h-8 inline-flex items-center justify-center gap-1 rounded-lg border border-[#0F5C6E]/30 bg-[#E6F7F8]/70 px-2.5 text-xs font-semibold text-[#0F5C6E] hover:bg-[#E6F7F8] transition-colors whitespace-nowrap cursor-pointer"
-                      title="Europass Readiness Score — click for AI Auto-Suggest"
-                    >
-                      <Sparkles className="w-3 h-3 shrink-0" />
-                      <span className="font-mono-tabular">{aiSummary.readinessScore}%</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setActiveTab('backup');
-                        setMobilePane('edit-ai');
-                      }}
-                      className={`h-8 inline-flex items-center justify-center gap-1 rounded-lg border px-2.5 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
-                        activeTab === 'backup'
-                          ? 'border-[#0F5C6E] bg-[#1E3A5F] text-white'
-                          : 'border-[#CBD5E1] bg-white text-[#141B24] hover:bg-[#F4F6F8]'
-                      }`}
-                      title="JSON Backup, Snapshots & Standalone HTML"
-                    >
-                      <Database className="w-3.5 h-3.5 shrink-0" />
-                      <span>JSON</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleLoadSample}
-                      className="h-8 inline-flex items-center justify-center gap-1 rounded-lg border border-[#CBD5E1] bg-white px-2.5 text-xs font-medium text-[#141B24] hover:bg-[#F4F6F8] transition-colors whitespace-nowrap cursor-pointer"
-                    >
-                      <RotateCcw className="w-3.5 h-3.5 text-[#0F5C6E] shrink-0" />
-                      <span>Sample</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setShowClearConfirm(true)}
-                      className="h-8 w-8 inline-flex items-center justify-center rounded-lg border border-[#CBD5E1] bg-white text-[#64748B] hover:border-red-200 hover:bg-red-50 hover:text-red-700 transition-colors cursor-pointer"
-                      title="Clear all CV fields"
-                      aria-label="Clear all fields"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <SlidersHorizontal className="w-3.5 h-3.5 text-[#372516] shrink-0" />
+                      <span>Options</span>
                     </button>
                   </div>
                 </div>
 
                 {/* Sub-switcher inside Design & Order pane for Templates vs Drag-and-Drop Section Order */}
                 {activeTab === 'templates' && (
-                  <div className="bg-white border-b border-[#CBD5E1] px-4 py-2.5 grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setDesignSubTab('gallery')}
-                      className={`h-9 inline-flex items-center justify-center px-3 rounded-xl text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                        designSubTab === 'gallery'
-                          ? 'bg-[#1E3A5F] text-white shadow-xs'
-                          : 'bg-[#F4F6F8] text-[#4A5568] border border-[#CBD5E1] hover:bg-[#E2E6EC] hover:text-[#1E3A5F]'
-                      }`}
-                    >
-                      {TEMPLATE_CATALOG.length} Templates &amp; Colors
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setDesignSubTab('sections')}
-                      className={`h-9 inline-flex items-center justify-center px-3 rounded-xl text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                        designSubTab === 'sections'
-                          ? 'bg-[#1E3A5F] text-white shadow-xs'
-                          : 'bg-[#F4F6F8] text-[#4A5568] border border-[#CBD5E1] hover:bg-[#E2E6EC] hover:text-[#1E3A5F]'
-                      }`}
-                    >
-                      Section Order (Drag &amp; Drop)
-                    </button>
+                  <div className="ef-card border-b border-[var(--border-warm)] px-4 py-2.5">
+                    <div className="ef-subplate-gray rounded-xl p-1 grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setDesignSubTab('gallery')}
+                        className={`btn-tactile h-9 inline-flex items-center justify-center px-3 rounded-lg text-xs font-bold cursor-pointer whitespace-nowrap ${
+                          designSubTab === 'gallery'
+                            ? 'bg-[#FBD271] text-[#372516] border-[#C99B3B]'
+                            : 'bg-[#FAF8F5] text-[#372516] border-[#D8C7B2] hover:bg-white'
+                        }`}
+                      >
+                        {TEMPLATE_CATALOG.length} Templates &amp; Colors
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDesignSubTab('sections')}
+                        className={`btn-tactile h-9 inline-flex items-center justify-center px-3 rounded-lg text-xs font-bold cursor-pointer whitespace-nowrap ${
+                          designSubTab === 'sections'
+                            ? 'bg-[#FBD271] text-[#372516] border-[#C99B3B]'
+                            : 'bg-[#FAF8F5] text-[#372516] border-[#D8C7B2] hover:bg-white'
+                        }`}
+                      >
+                        Section Order (Drag &amp; Drop)
+                      </button>
+                    </div>
                   </div>
                 )}
 
@@ -1250,8 +1435,12 @@ export default function App() {
                       onChange={updateCVState}
                       activeSection={activeFormSection}
                       onSectionChange={setActiveFormSection}
+                      onSelectTemplate={(tplId) => handleSelectTemplate(tplId, false)}
+                      onOpenTemplateModal={() => setIsTemplateModalOpen(true)}
                       onOpenScanner={() => setIsScannerOpen(true)}
                       onOpenSocialAutoPlace={() => setIsSocialModalOpen(true)}
+                      summaryPresets={adminSettings.summaryPresets}
+                      onToast={(msg) => showToast(msg)}
                     />
                   )}
                   {activeTab === 'cover-letter' && (
@@ -1270,6 +1459,7 @@ export default function App() {
                       state={cvState}
                       onChange={updateCVState}
                       onJumpToSection={handleJumpToSection}
+                      onJumpToNextTypeHere={handleJumpToNextTypeHere}
                       onToast={(msg) => showToast(msg)}
                     />
                   )}
@@ -1278,6 +1468,7 @@ export default function App() {
                       state={cvState}
                       onChange={updateCVState}
                       onOpenTemplateModal={() => setIsTemplateModalOpen(true)}
+                      hiddenTemplateIds={adminSettings.hiddenTemplateIds}
                     />
                   )}
                   {activeTab === 'templates' && designSubTab === 'sections' && (
@@ -1290,6 +1481,9 @@ export default function App() {
                       onExportJSON={handleExportJSON}
                       onImportJSON={handleImportJSON}
                       onExportHTML={handleExportHTML}
+                      onExportWord={
+                        adminSettings.enableWordExport ? handleExportWordDoc : undefined
+                      }
                       onSaveSnapshot={handleSaveSnapshot}
                       onRestoreSnapshot={handleRestoreSnapshot}
                       onDeleteSnapshot={handleDeleteSnapshot}
@@ -1300,33 +1494,31 @@ export default function App() {
                 </div>
               </section>
 
-              {/* RIGHT PANE: INTERACTIVE A4 LIVE CANVAS (80% GRAY DRAFTING TABLE) */}
+              {/* RIGHT PANE: INTERACTIVE A4 LIVE CANVAS (WARM IVORY DRAFTING TABLE) */}
               <section
                 aria-label="Live A4 Preview"
                 className={`${
                   mobilePane === 'preview' ? 'flex' : 'hidden'
-                } lg:flex flex-1 flex-col bg-[#DCE0E5] min-w-0 min-h-0`}
+                } lg:flex flex-1 flex-col ef-workspace min-w-0 min-h-0`}
               >
-                {/* Preview Control Toolbar: Uniform h-8 Baseline Alignment */}
-                <div className="bg-white border-b border-[#CBD5E1] px-4 py-2.5 flex items-center justify-between gap-2.5 flex-wrap">
-                  {/* Document Mode + FlowCV Template Picker Modal Trigger */}
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <div className="h-8 inline-flex items-center gap-0.5 bg-[#E2E6EC] p-0.5 rounded-lg">
+                {/* Clean Restrained Preview Bar */}
+                <div className="bg-[#FAF8F5] border-b border-[#D8C7B2]/80 px-4 py-2 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <div className="h-8 inline-flex items-center gap-0.5 bg-[#EDE6DA] border border-[#D8C7B2]/80 p-0.5 rounded-[10px] shrink-0">
                       {(
                         [
                           ['cv', 'CV'],
-                          ['cover-letter', 'Cover Letter'],
-                          ['both', 'Both'],
+                          ['cover-letter', 'Letter'],
                         ] as const
                       ).map(([mode, label]) => (
                         <button
                           key={mode}
                           type="button"
                           onClick={() => setPreviewMode(mode)}
-                          className={`h-7 px-2.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                          className={`h-7 px-3 rounded-[7px] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                             previewMode === mode
-                              ? 'bg-white text-[#1E3A5F] shadow-xs border border-[#25B9C5]/40'
-                              : 'text-[#4A5568] hover:text-[#141B24]'
+                              ? 'bg-[#FBD271] text-[#372516]'
+                              : 'text-[#6B5544] hover:text-[#372516]'
                           }`}
                         >
                           {label}
@@ -1334,140 +1526,42 @@ export default function App() {
                       ))}
                     </div>
 
-                    {/* FlowCV-style Live Template Picker Modal Button */}
                     <button
                       type="button"
                       onClick={() => setIsTemplateModalOpen(true)}
-                      className="h-8 inline-flex items-center gap-2 rounded-lg border border-[#CBD5E1] bg-white px-3 text-xs font-bold text-[#1E3A5F] hover:border-[#0F5C6E] hover:bg-[#F4F6F8] transition-colors whitespace-nowrap cursor-pointer"
-                      title="Open FlowCV-style Template Gallery with live miniature A4 previews"
+                      className="h-8 inline-flex items-center gap-1.5 rounded-[10px] border border-[#E7BD8B] bg-[#F7E8D4] px-3 text-xs font-semibold text-[#372516] hover:bg-[#E7BD8B]/60 transition-colors whitespace-nowrap cursor-pointer min-w-0"
+                      title="Switch Resume Template"
                     >
-                      <LayoutTemplate className="w-3.5 h-3.5 text-[#0F5C6E] shrink-0" />
-                      <span className="tracking-wide uppercase text-[11px]">
-                        {activeTemplateMeta.uppercaseTitle}
-                      </span>
-                      <ChevronDown className="w-3.5 h-3.5 text-[#64748B] shrink-0" />
+                      <LayoutTemplate className="w-3.5 h-3.5 text-[#0F4E77] shrink-0" />
+                      <span className="truncate">{activeTemplateMeta.shortName}</span>
+                      <ChevronDown className="w-3.5 h-3.5 text-[#6B5544] shrink-0" />
                     </button>
                   </div>
 
-                  {/* Smart Layout, Density, Page Guides, Zoom, Print Preview, Page Count & PWA */}
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        updateCVState(
-                          (prev) => ({
-                            ...prev,
-                            settings: {
-                              ...prev.settings,
-                              smartLayout: !prev.settings.smartLayout,
-                            },
-                          }),
-                          true
-                        )
-                      }
-                      className={`h-8 inline-flex items-center justify-center px-2.5 rounded-lg text-xs font-semibold border transition-colors whitespace-nowrap cursor-pointer ${
-                        cvState.settings.smartLayout
-                          ? 'bg-[#E6F7F8] text-[#0F5C6E] border-[#25B9C5]/45'
-                          : 'bg-white text-[#64748B] border-[#CBD5E1] hover:text-[#141B24]'
-                      }`}
-                      title="Automatically hides empty sections and compresses spacing to fit one A4 page cleanly"
-                    >
-                      Smart Fit
-                    </button>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="hidden sm:inline text-xs text-[#6B5544] font-mono-tabular whitespace-nowrap">
+                      {previewMode === 'both'
+                        ? `${estimatedPages + 1} pages`
+                        : `${estimatedPages} ${estimatedPages === 1 ? 'page' : 'pages'}`}
+                    </span>
 
-                    <div className="hidden xl:inline-flex h-8 items-center gap-0.5 bg-[#E2E6EC] p-0.5 rounded-lg">
-                      {(['compact', 'normal', 'spacious'] as FontScale[]).map((sz) => (
-                        <button
-                          key={sz}
-                          type="button"
-                          onClick={() =>
-                            updateCVState(
-                              (prev) => ({
-                                ...prev,
-                                settings: { ...prev.settings, fontSize: sz },
-                              }),
-                              true
-                            )
-                          }
-                          className={`h-7 px-2 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
-                            cvState.settings.fontSize === sz
-                              ? 'bg-white text-[#1E3A5F] shadow-xs'
-                              : 'text-[#64748B] hover:text-[#141B24]'
-                          }`}
-                          title={`Density: ${sz}`}
-                        >
-                          {sz === 'compact' ? 'S' : sz === 'normal' ? 'M' : 'L'}
-                        </button>
-                      ))}
-                    </div>
-
-                    {/* Zoom Controls (Fit + 65% - 115%) */}
-                    <div className="h-8 inline-flex items-center gap-0.5 bg-[#E2E6EC] p-0.5 rounded-lg font-mono-tabular">
-                      {zoomOptions.map((z) => (
-                        <button
-                          key={String(z)}
-                          type="button"
-                          onClick={() => setZoomMode(z)}
-                          className={`h-7 px-2 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
-                            zoomMode === z
-                              ? 'bg-white text-[#141B24] shadow-xs'
-                              : 'text-[#64748B] hover:text-[#141B24]'
-                          }`}
-                        >
-                          {z === 'fit' ? 'Fit' : `${Math.round(z * 100)}%`}
-                        </button>
-                      ))}
-                    </div>
-
-                    {/* A4 Page-Break & Smart Break Guides Toggle */}
-                    <button
-                      type="button"
-                      onClick={() => setShowPageGuides((v) => !v)}
-                      className={`h-8 inline-flex items-center justify-center gap-1 px-2.5 rounded-lg text-xs font-medium border transition-colors whitespace-nowrap cursor-pointer ${
-                        showPageGuides
-                          ? smartBreakCount > 0
-                            ? 'bg-[#FFF5DC] text-[#7A4F00] border-[#F5A000]'
-                            : 'bg-[#E6F7F8] text-[#0F5C6E] border-[#25B9C5]/45'
-                          : 'bg-white text-[#64748B] border-[#CBD5E1] hover:text-[#141B24]'
-                      }`}
-                      title="Toggle A4 page-break boundary guides and Smart Page Break overflow alerts"
-                    >
-                      <Scissors className="w-3.5 h-3.5 shrink-0" />
-                      <span>
-                        {smartBreakCount > 0 ? `${smartBreakCount} Break Alert` : 'Breaks'}
-                      </span>
-                    </button>
-
-                    {/* Full-Screen Clean Print Preview Toggle */}
                     <button
                       type="button"
                       onClick={() => setIsPrintPreviewOpen(true)}
                       aria-pressed={isPrintPreviewOpen}
-                      className="h-8 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#1E3A5F] px-3 text-xs font-semibold text-white hover:bg-[#0F5C6E] transition-colors whitespace-nowrap cursor-pointer"
-                      title="Open full-screen clean Print Preview & Quick Summary"
+                      className="h-8 inline-flex items-center justify-center gap-1.5 rounded-[10px] border border-[#D8C7B2] bg-[#FAF8F5] px-3 text-xs font-semibold text-[#372516] hover:bg-[#EDE6DA] transition-colors whitespace-nowrap cursor-pointer"
+                      title="Full-Screen Print Preview"
                     >
-                      <Maximize2 className="w-3.5 h-3.5 text-[#25B9C5] shrink-0" />
-                      <span>Print Preview</span>
+                      <Maximize2 className="w-3.5 h-3.5 text-[#0F4E77] shrink-0" />
+                      <span>Preview</span>
                     </button>
-
-                    {/* Page Count Metadata */}
-                    <span className="text-xs text-[#64748B] font-mono-tabular whitespace-nowrap px-1">
-                      {previewMode === 'both'
-                        ? `${estimatedPages + 1} A4 pages`
-                        : `${estimatedPages} A4 ${estimatedPages === 1 ? 'page' : 'pages'}`}
-                      {previewMode === 'cv' && cvState.settings.smartLayout && smartTightenLevel > 0
-                        ? ' · Auto-Fit'
-                        : ''}
-                    </span>
-
-                    <PWAInstallButton />
                   </div>
                 </div>
 
-                {/* Scrollable A4 Drafting Canvas (Clean Gray Background Framing Crisp White A4 Paper) */}
+                {/* Scrollable A4 Drafting Canvas (Warm Ivory Framing Crisp White / Matte A4 Paper) */}
                 <div
                   ref={previewViewportRef}
-                  className="flex-1 overflow-auto workspace-scroll p-5 flex justify-center items-start bg-[#DCE0E5]"
+                  className="flex-1 overflow-auto workspace-scroll p-5 flex justify-center items-start ef-workspace"
                 >
                   <div
                     style={{
@@ -1491,7 +1585,11 @@ export default function App() {
                       {(previewMode === 'cv' || previewMode === 'both') && (
                         <div
                           ref={sheetMeasureRef}
-                          className="relative shadow-[0_14px_38px_rgba(30,58,95,0.14)] border border-[#CBD5E1] bg-white transition-opacity duration-150"
+                          className={`relative transition-all duration-150 ${
+                            (cvState.settings.paperFinish ?? 'crisp') === 'matte'
+                              ? 'shadow-[0_12px_34px_rgba(55,37,22,0.12)] border border-[#DED5C7] bg-[#FAF9F5]'
+                              : 'shadow-[0_14px_40px_rgba(55,37,22,0.14)] border border-[#E6DAC9] bg-white'
+                          }`}
                         >
                           <CVPreviewRenderer
                             key={cvState.settings.template}
@@ -1508,9 +1606,9 @@ export default function App() {
                               <div
                                 key={y}
                                 style={{ top: `${y}px` }}
-                                className="pointer-events-none absolute left-0 right-0 z-10 border-t-2 border-dashed border-[#25B9C5]/70 flex justify-end"
+                                className="pointer-events-none absolute left-0 right-0 z-10 border-t-2 border-dashed border-[#0F4E77]/45 flex justify-end"
                               >
-                                <span className="-mt-3 mr-2 rounded bg-[#E6F7F8] border border-[#25B9C5]/40 px-2 py-0.5 font-mono-tabular text-[10px] font-semibold text-[#0F5C6E]">
+                                <span className="-mt-3 mr-2 rounded-md bg-[#F7E8D4] border border-[#E7BD8B] px-2 py-0.5 font-mono-tabular text-[10px] font-semibold text-[#372516]">
                                   A4 Page {index + 1} / {index + 2} Boundary
                                 </span>
                               </div>
@@ -1521,7 +1619,11 @@ export default function App() {
                       {(previewMode === 'cover-letter' || previewMode === 'both') && (
                         <div
                           ref={previewMode === 'cover-letter' ? sheetMeasureRef : undefined}
-                          className="relative shadow-[0_14px_38px_rgba(30,58,95,0.14)] border border-[#CBD5E1] bg-white"
+                          className={`relative ${
+                            (cvState.settings.paperFinish ?? 'crisp') === 'matte'
+                              ? 'shadow-[0_12px_34px_rgba(55,37,22,0.12)] border border-[#DED5C7] bg-[#FAF9F5]'
+                              : 'shadow-[0_14px_40px_rgba(55,37,22,0.14)] border border-[#E6DAC9] bg-white'
+                          }`}
                         >
                           <CoverLetterPreviewRenderer state={cvState} />
                         </div>
@@ -1537,28 +1639,30 @@ export default function App() {
         {/* =================================================================
             MANDATORY FOOTER ON EVERY PAGE / VIEW (HIDDEN ON A4 PRINT)
             ================================================================= */}
-        <footer className="shrink-0 bg-white border-t border-[#CBD5E1] px-4 sm:px-6 lg:px-8 py-3 text-xs text-[#4A5568]">
+        <footer className="shrink-0 bg-[#FAF8F5] border-t border-[#D8C7B2]/80 px-4 sm:px-6 lg:px-8 py-4 text-xs text-[#6B5544]">
           <div
-            className={`mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left ${
+            className={`mx-auto flex flex-col sm:flex-row items-center justify-center gap-x-3.5 gap-y-1 text-center tracking-[0.01em] ${
               isFrontView ? 'max-w-[1280px]' : 'max-w-[1440px]'
             }`}
           >
-            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-4 gap-y-1">
-              <span>
-                <strong className="font-semibold text-[#1E3A5F]">Web Page Creator:</strong>{' '}
-                Shikkat Hossain Shuvo
-              </span>
-              <span className="hidden sm:inline text-[#CBD5E1]" aria-hidden="true">
-                |
-              </span>
-              <span>
-                <strong className="font-semibold text-[#1E3A5F]">Powered By:</strong>{' '}
-                Sanaf Creative
-              </span>
-            </div>
-            <div className="text-[11px] font-semibold text-[#0F5C6E] tracking-wide">
-              Connected with Supabase, GitHub &amp; TrebEdit
-            </div>
+            {adminSettings.brand.footerAttribution ===
+            'Web Page Creator: Shikkat Hossain Shuvo | Powered By: Sanaf Creative' ? (
+              <>
+                <span>
+                  <strong className="font-semibold text-[#372516]">Web Page Creator:</strong>{' '}
+                  Shikkat Hossain Shuvo
+                </span>
+                <span className="hidden sm:inline text-[#D8C7B2]" aria-hidden="true">
+                  |
+                </span>
+                <span>
+                  <strong className="font-semibold text-[#372516]">Powered By:</strong>{' '}
+                  Sanaf Creative
+                </span>
+              </>
+            ) : (
+              <span>{adminSettings.brand.footerAttribution}</span>
+            )}
           </div>
         </footer>
       </div>
@@ -1579,6 +1683,79 @@ export default function App() {
           </div>
         )}
       </div>
+
+      {/* =================================================================
+          PRE-EXPORT PRINT & OVERFLOW CHECK MODAL (PDF + MS WORD .DOC)
+          ================================================================= */}
+      <PreExportCheckModal
+        isOpen={isPreExportOpen}
+        state={cvState}
+        exportScope={previewMode}
+        estimatedPages={estimatedPages}
+        smartBreakCount={smartBreakCount}
+        enableWordExport={adminSettings.enableWordExport}
+        onChangeScope={setPreviewMode}
+        onEnableSmartFit={() => {
+          updateCVState(
+            (prev) => ({
+              ...prev,
+              settings: { ...prev.settings, smartLayout: true },
+            }),
+            true
+          );
+          showToast('Smart Fit enabled — layout optimized for A4 page bounds.');
+        }}
+        onJumpToSection={handleJumpToSection}
+        onJumpToNextTypeHere={handleJumpToNextTypeHere}
+        onExportPDF={handlePrintPDF}
+        onExportWord={handleExportWordDoc}
+        onClose={() => setIsPreExportOpen(false)}
+      />
+
+      {/* =================================================================
+          ISOLATED MAIN ADMIN PANEL MODAL (SEPARATE FROM USER ACCOUNTS)
+          ================================================================= */}
+      <AdminPanelModal
+        isOpen={isAdminModalOpen}
+        adminSession={adminSession}
+        systemSettings={adminSettings}
+        onAdminSessionChange={(session) => {
+          setAdminSession(session);
+          if (session) {
+            showToast(`Main Admin session active (${session.email}).`);
+          } else {
+            showToast('Signed out of Main Admin Panel.');
+          }
+        }}
+        onSystemSettingsSaved={(next) => {
+          setAdminSettings(next);
+          showToast('Master Admin settings saved.');
+        }}
+        onApplyProfileDefaultsToCV={(defaults: AdminProfileDefaults) => {
+          updateCVState((prev) => ({
+            ...prev,
+            personal: {
+              ...prev.personal,
+              fullName: defaults.fullName,
+              jobTitle: defaults.jobTitle,
+              email: defaults.email,
+              phone: defaults.phone,
+              city: defaults.city,
+              country: defaults.country,
+              address: defaults.address,
+              photoDataUrl: defaults.defaultPhotoUrl || prev.personal.photoDataUrl,
+              photoRemoved: false,
+            },
+            experience: prev.experience.map((exp, idx) => {
+              if (idx === 0) return { ...exp, employer: defaults.companyName };
+              if (idx === 1) return { ...exp, employer: defaults.secondaryCompanyName };
+              return exp;
+            }),
+          }));
+          showToast('Applied Master Admin profile defaults to active CV.');
+        }}
+        onClose={() => setIsAdminModalOpen(false)}
+      />
 
       {/* =================================================================
           AUTHENTICATION & GUEST GATE MODAL (EMAIL/PASSWORD + GOOGLE)
@@ -1623,10 +1800,11 @@ export default function App() {
         estimatedPages={estimatedPages}
         onClose={() => setIsPrintPreviewOpen(false)}
         onPrint={handlePrintPDF}
+        onExportWord={adminSettings.enableWordExport ? handleExportWordDoc : undefined}
       />
 
       {/* =================================================================
-          FLOWCV-STYLE TEMPLATE PICKER MODAL (LIVE A4 MINIATURES)
+          TEMPLATE PICKER MODAL (VISUAL A4 MINIATURES)
           ================================================================= */}
       <TemplatePickerModal
         isOpen={isTemplateModalOpen}
@@ -1634,6 +1812,7 @@ export default function App() {
         onClose={() => setIsTemplateModalOpen(false)}
         onSelectTemplate={(tplId) => handleSelectTemplate(tplId, activeTab === 'home')}
         onChangeAccent={handleChangeAccent}
+        hiddenTemplateIds={adminSettings.hiddenTemplateIds}
       />
 
       {/* =================================================================
@@ -1644,6 +1823,18 @@ export default function App() {
         currentState={cvState}
         onClose={() => setIsSocialModalOpen(false)}
         onApply={handleApplySocialAutoPlace}
+      />
+
+      {/* =================================================================
+          UPLOAD FLOW (FILE-TYPE DRAWER -> BROWSE POP-UP -> DRIVE / DEVICE DRAWER)
+          ================================================================= */}
+      <UploadFlowModal
+        isOpen={isUploadModalOpen}
+        currentTemplate={cvState.settings.template}
+        onClose={() => setIsUploadModalOpen(false)}
+        onApplyImportedCV={handleApplyImportedCV}
+        onApplyProfilePhoto={handleApplyUploadedPhoto}
+        onOpenScanner={() => setIsScannerOpen(true)}
       />
 
       {/* =================================================================
@@ -1658,6 +1849,92 @@ export default function App() {
       />
 
       {/* =================================================================
+          SLIDE-OVER WORKSPACE OPTIONS DRAWER
+          ================================================================= */}
+      <OptionsDrawer
+        isOpen={isOptionsDrawerOpen}
+        onClose={() => setIsOptionsDrawerOpen(false)}
+        recoveryPrompt={recoveryPrompt}
+        onRestoreAutoRecovery={handleRestoreAutoRecovery}
+        onDismissAutoRecovery={() => {
+          clearAutoRecoveryDraft();
+          handleDismissAutoRecovery();
+        }}
+        lastSavedTime={lastSavedTime}
+        canUndo={historyPast.length > 0}
+        canRedo={historyFuture.length > 0}
+        onUndo={handleUndo}
+        onRedo={handleRedo}
+        onSaveCV={() => handleSaveCVToAccount()}
+        onOpenMyResumes={handleOpenMyResumes}
+        savedCount={savedCVs.length}
+        isSignedIn={Boolean(authUser)}
+        onLoadCreatorSample={handleLoadSample}
+        onStartBlank={handleClearSampleToStarter}
+        onRequestClearAll={() => setShowClearConfirm(true)}
+        readinessScore={aiSummary.readinessScore}
+        onOpenAISuggest={() => {
+          setActiveTab('ai');
+          setMobilePane('edit-ai');
+        }}
+        onOpenBackup={() => {
+          setActiveTab('backup');
+          setMobilePane('edit-ai');
+        }}
+        onOpenTemplates={() => setIsTemplateModalOpen(true)}
+        previewMode={previewMode}
+        onChangePreviewMode={setPreviewMode}
+        smartLayout={cvState.settings.smartLayout}
+        onToggleSmartLayout={() =>
+          updateCVState(
+            (prev) => ({
+              ...prev,
+              settings: {
+                ...prev.settings,
+                smartLayout: !prev.settings.smartLayout,
+              },
+            }),
+            true
+          )
+        }
+        fontSize={cvState.settings.fontSize}
+        onChangeFontSize={(sz) =>
+          updateCVState(
+            (prev) => ({
+              ...prev,
+              settings: { ...prev.settings, fontSize: sz },
+            }),
+            true
+          )
+        }
+        zoomMode={zoomMode}
+        onChangeZoomMode={setZoomMode}
+        showPageGuides={showPageGuides}
+        smartBreakCount={smartBreakCount}
+        onTogglePageGuides={() => setShowPageGuides((v) => !v)}
+        paperFinish={cvState.settings.paperFinish ?? 'crisp'}
+        onTogglePaperFinish={() =>
+          updateCVState(
+            (prev) => ({
+              ...prev,
+              settings: {
+                ...prev.settings,
+                paperFinish:
+                  (prev.settings.paperFinish ?? 'crisp') === 'crisp'
+                    ? 'matte'
+                    : 'crisp',
+              },
+            }),
+            true
+          )
+        }
+        enableWordExport={adminSettings.enableWordExport}
+        onExportWord={handleExportWordDoc}
+        onOpenPreExport={() => setIsPreExportOpen(true)}
+        onOpenPrintPreview={() => setIsPrintPreviewOpen(true)}
+      />
+
+      {/* =================================================================
           CLEAR ALL CONFIRMATION MODAL
           ================================================================= */}
       {showClearConfirm && (
@@ -1665,43 +1942,50 @@ export default function App() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="clear-cv-title"
-          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-[#1E3A5F]/45 p-4"
+          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-[#1C1917]/50 backdrop-blur-[2px] p-4"
         >
-          <div className="w-full max-w-sm rounded-xl border border-[#CBD5E1] bg-white p-6 shadow-xl">
+          <div className="w-full max-w-sm rounded-xl border border-[var(--border-warm)] ef-card p-6 shadow-xl">
             <div className="flex items-start justify-between gap-3">
               <h3
                 id="clear-cv-title"
-                className="font-display text-base font-bold text-[#141B24]"
+                className="font-display text-base font-bold ef-ink"
               >
                 Clear all CV &amp; Cover Letter fields?
               </h3>
               <button
                 type="button"
                 onClick={() => setShowClearConfirm(false)}
-                className="rounded-md p-1 text-[#64748B] hover:bg-[#E2E6EC] cursor-pointer"
+                className="rounded-md p-1 ef-ink-muted hover:bg-[var(--bg-subtle)] cursor-pointer"
                 aria-label="Cancel"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <p className="mt-2 text-sm text-[#4A5568] leading-relaxed">
+            <p className="mt-2 text-sm ef-ink-muted leading-relaxed">
               This will reset your current draft. You can immediately press Undo or restore a
               saved resume, snapshot, or JSON backup at any time.
             </p>
-            <div className="mt-5 flex items-center justify-end gap-2">
+            <div className="mt-5 flex flex-wrap items-center justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setShowClearConfirm(false)}
-                className="rounded-lg border border-[#CBD5E1] bg-white px-4 py-2 text-xs font-semibold text-[#141B24] hover:bg-[#E2E6EC] cursor-pointer"
+                className="btn-tactile rounded-lg border-[var(--border-warm)] ef-subtle px-3.5 py-2 text-xs font-bold ef-ink hover:bg-[var(--bg-inset)] cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
-                onClick={handleConfirmClearAll}
-                className="rounded-lg bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-700 cursor-pointer"
+                onClick={handleClearSampleToStarter}
+                className="btn-tactile rounded-lg border-[#C6D1A0] bg-[#E8EBCB] px-3.5 py-2 text-xs font-bold text-[#1C1917] hover:bg-[#dce1b7] cursor-pointer"
               >
-                Clear All
+                Start with [type here]
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmClearAll}
+                className="btn-tactile rounded-lg border-red-800 bg-red-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-red-700 cursor-pointer"
+              >
+                Blank All
               </button>
             </div>
           </div>
@@ -1712,18 +1996,16 @@ export default function App() {
       {toast && (
         <div
           role="status"
-          className={`no-print fixed bottom-12 right-4 z-50 rounded-lg border px-4 py-2.5 text-xs font-semibold shadow-md transition-opacity ${
+          className={`no-print fixed bottom-12 right-4 z-50 rounded-xl border px-4 py-2.5 text-xs font-bold shadow-md transition-opacity ${
             toast.tone === 'error'
               ? 'border-red-200 bg-red-50 text-red-700'
-              : 'border-[#D4DAA8] bg-[#E8EBCB] text-[#2B4C3F]'
+              : 'border-[#6F8B5D] bg-[#E7F0E2] text-[#372516]'
           }`}
         >
           {toast.message}
         </div>
       )}
 
-      {/* OFFLINE CONNECTIVITY INDICATOR */}
-      <OfflineIndicator />
     </>
   );
 }

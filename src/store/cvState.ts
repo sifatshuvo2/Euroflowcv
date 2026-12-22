@@ -9,11 +9,19 @@ import {
   SocialAutoPlacePayload,
   TemplateId,
 } from '../types/cv';
+import {
+  DEFAULT_COLOR_ZONES,
+  buildLightZonesFromAccent,
+} from '../utils/colorContrast';
 
-export const STORAGE_KEY = 'euroflow_cv_state_v1';
-export const SNAPSHOTS_KEY = 'euroflow_cv_snapshots_v1';
+export const STORAGE_KEY = 'careercanvas_cv_state_v1';
+const LEGACY_STORAGE_KEY = 'euroflow_cv_state_v2';
+export const SNAPSHOTS_KEY = 'careercanvas_cv_snapshots_v1';
+const LEGACY_SNAPSHOTS_KEY = 'euroflow_cv_snapshots_v1';
 
-export const SAMPLE_PORTRAIT_URL = '/src/assets/images/sample_cv_portrait_1795981272652.jpg';
+export const DEFAULT_PROFILE_PHOTO_URL =
+  '/assets/aistudio/IMG_20261215_121927_5bc24316.png';
+export const SAMPLE_PORTRAIT_URL = DEFAULT_PROFILE_PHOTO_URL;
 
 export const DEFAULT_SECTION_ORDER: SectionKey[] = [
   'summary',
@@ -63,33 +71,45 @@ const VALID_TEMPLATES: TemplateId[] = [
   'mono-compact',
   'metro-right-bar',
   'editorial-serif',
-  'europass-executive',
+  'pro-executive',
+  'clean-emerald',
+  'sapphire-executive',
+  'amber-compact',
+  'slate-timeline',
+  'pacific-split',
+  'berlin-modern',
+  'vienna-classic',
+  'tokyo-minimal',
+  'oxford-academic',
+  'toronto-corporate',
+  'dublin-tech',
+  'stockholm-clean',
 ];
 
 export function createSampleCoverLetter(): CoverLetterData {
   return {
-    recipientName: 'Dr. Helena Richter',
-    recipientTitle: 'Head of Industrial Systems Engineering',
-    companyName: 'AlpenGrid Mobility Technologies GmbH',
-    companyAddress: 'Arnulfstrasse 62, 80335 Munich, Germany',
+    recipientName: '[type here: Hiring / Partner Contact Name]',
+    recipientTitle: '[type here: Recipient Title]',
+    companyName: '[type here: Role or Organization Name]',
+    companyAddress: '[type here: Organization Address]',
     date: new Date().toLocaleDateString('en-GB', {
       day: '2-digit',
       month: 'long',
       year: 'numeric',
     }),
-    subject: 'Application for Senior Systems & Product Engineer (Ref. EU-2026-SYS)',
-    salutation: 'Dear Dr. Richter,',
+    subject: 'Executive Profile & Partnership Inquiry — SANAF CREATIVE',
+    salutation: 'Dear Hiring / Partner Team,',
     opening:
-      'I am writing to express my strong interest in the **Senior Systems & Product Engineer** position at AlpenGrid Mobility Technologies. With over seven years of experience architecting high-reliability industrial telemetry and embedded cloud platforms across Germany and Switzerland, I am eager to contribute to your next-generation European transit diagnostics program.',
+      'I am writing to share my profile as **Proprietor / CEO of SANAF CREATIVE**, specializing in web design, digital branding, and streamlined business tools. **[type here: Role or Organization Name]** aligns closely with my background in leadership, digital execution, and international client service.',
     body: [
-      'In my current role as **Lead Product Systems Engineer at Siemens Mobility GmbH**, I architected a real-time fleet diagnostics platform now serving over **1,400 rolling stock units** across DACH and Benelux corridors. By redesigning our edge buffering pipeline and normalizing telemetry schemas, my team reduced end-to-end ingestion latency by **42%** while meeting strict *EN 50159* and *IEC 62443* safety standards.',
-      '- Delivered commissioning workflows at **ABB Corporate Research** that cut field setup times from 4.5 hours to 55 minutes.',
-      '- Combine hands-on full-stack and embedded expertise (**TypeScript, Python, C++, PostgreSQL**) with *M.Sc.* training from ETH Zurich.',
-      '- Communicate fluently across multilingual European engineering teams (**English C2, German C1/C2, Swedish native**).',
+      'As **Proprietor / CEO at SANAF CREATIVE**, I lead end-to-end digital branding, responsive web application architecture, and user-centric software products tailored for speed and clarity. Alongside my creative studio work, my leadership as **Executive Director at GALAXY TRAVEL CONSULTANCY** strengthened my expertise in agency operations, stakeholder partnerships, and reliable client advisory.',
+      '- Delivered clean, light-surface web tools and brand identity assets built for mobile and desktop usability.',
+      '- Combined **Business Leadership, Web Design & UI/UX, Digital Branding, and Product Strategy** to drive measurable business value.',
+      '- Communicate clearly across diverse international teams and partners (**Bengali native, English fluent**).',
     ].join('\n\n'),
     closing:
-      'I would welcome the opportunity to discuss how my systems engineering leadership and EU regulatory experience can support AlpenGrid Mobility’s upcoming product roadmap. Thank you for your time and consideration.',
-    signOff: 'Kind regards,',
+      'I would welcome the opportunity to discuss how my leadership and digital product experience can support your goals. Thank you for your time and consideration.',
+    signOff: 'Sincerely,',
   };
 }
 
@@ -123,7 +143,7 @@ export function generateCoverLetterFromCV(state: CVState): CoverLetterData {
 
   const opening = `I am writing to apply for the **${role}** role at **${company}**.${
     latestExp?.jobTitle && latestExp?.employer
-      ? ` Building on my experience as **${latestExp.jobTitle}** at *${latestExp.employer}*, I bring a structured, results-oriented approach well suited to European operational and quality standards.`
+      ? ` Building on my experience as **${latestExp.jobTitle}** at *${latestExp.employer}*, I bring a structured, results-oriented approach well suited to modern operational and quality standards.`
       : ' I bring a strong blend of practical execution, multilingual readiness, and domain focus.'
   }`;
 
@@ -179,304 +199,274 @@ export function createSampleState(): CVState {
     schemaVersion: 3,
     updatedAt: new Date().toISOString(),
     personal: {
-      fullName: 'Clara Lindholm',
-      jobTitle: 'Senior Systems & Product Engineer',
-      photoDataUrl: SAMPLE_PORTRAIT_URL,
+      fullName: 'SHIKKAT HOSSAIN SHUVO',
+      jobTitle: 'Proprietor / CEO — Operations & Management',
+      photoDataUrl: DEFAULT_PROFILE_PHOTO_URL,
       photoShape: 'rounded',
       photoFocus: 'top',
-      email: 'clara.lindholm@nordicmail.eu',
-      phone: '+49 89 4120 8834',
-      address: 'Leopoldstrasse 114',
-      city: 'Munich',
-      country: 'Germany',
-      dateOfBirth: '1993-04-18',
-      nationality: 'Swedish / German',
-      gender: 'Female',
+      photoRemoved: false,
+      email: 'sshikkat@gmail.com',
+      phone: '+880 1988090202',
+      address: 'H-10, Road-10, Niketon, Gulshan-1',
+      city: 'Dhaka-1212',
+      country: 'Bangladesh',
+      dateOfBirth: '',
+      nationality: 'Bangladeshi',
+      gender: '',
       showGenderOnCV: false,
       documentType: 'Passport',
       documentNumber: '',
       showDocumentNumberOnCV: false,
-      availability: 'Immediate / 1 month notice · EU Mobility Ready',
-      linkedin: 'linkedin.com/in/clara-lindholm-eng',
-      github: 'github.com/claralindholm',
-      website: 'claralindholm.eu',
+      availability: 'Open to Executive Advisory & International Partnerships',
+      linkedin: '[type here: LinkedIn or Portfolio URL]',
+      github: '',
+      website: '',
       behance: '',
       twitter: '',
-      drivingLicences: ['B', 'BE'],
     },
     summary:
-      '**Senior Systems & Product Engineer** with 7+ years of experience delivering industrial telemetry platforms and embedded cloud software across Germany and Switzerland. Proven track record bridging cross-functional R&D teams, EU compliance frameworks (*IEC 62443*), and measurable latency reductions in high-reliability mobility infrastructure.',
+      'Accomplished Proprietor & Operations Manager driving reliable business growth, digital workflow excellence, and high-performance team leadership.',
     experience: [
       {
         id: 'exp-1',
-        jobTitle: 'Lead Product Systems Engineer',
-        employer: 'Siemens Mobility GmbH',
-        city: 'Munich',
-        country: 'Germany',
-        startDate: '03/2022',
+        jobTitle: 'Proprietor / CEO',
+        employer: 'SANAF CREATIVE',
+        city: 'Dhaka',
+        country: 'Bangladesh',
+        startDate: '[type here: Start Year]',
         endDate: '',
         isPresent: true,
         highlights: [
-          '- Architected real-time rail fleet diagnostics platform serving **1,400+ rolling stock units** across DACH and Benelux corridors.',
-          '- Reduced telemetry ingestion latency by **42%** through edge buffering and schema normalization.',
-          '- Led a 6-engineer squad through *EN 50159* safety documentation and ISO/IEC 27001 readiness audits.',
+          '- Directed digital branding, web application development, and client delivery with **[type here: Key Achievement / Metric]**.',
+          '- Designed and launched clean, responsive web tools and brand identity systems focused on clarity and speed.',
+          '- Built long-term client partnerships and guided product strategy from concept to deployment.',
         ].join('\n'),
       },
       {
         id: 'exp-2',
-        jobTitle: 'Embedded & Cloud Software Engineer',
-        employer: 'ABB Corporate Research Center',
-        city: 'Baden-Dattwil',
-        country: 'Switzerland',
-        startDate: '09/2019',
-        endDate: '02/2022',
-        isPresent: false,
+        jobTitle: 'Executive Director',
+        employer: 'GALAXY TRAVEL CONSULTANCY',
+        city: 'Niketon, Gulshan-1, Dhaka',
+        country: 'Bangladesh',
+        startDate: '[type here: Start Year]',
+        endDate: '',
+        isPresent: true,
         highlights: [
-          '- Developed modular TypeScript and Python commissioning tools for grid-edge energy storage controllers.',
-          '- Collaborated with academic partners at *ETH Zurich* on predictive thermal fault-detection algorithms.',
-          '- Cut field commissioning setup time from **4.5 hours to 55 minutes** via guided validation workflows.',
-        ].join('\n'),
-      },
-      {
-        id: 'exp-3',
-        jobTitle: 'Junior Automation Engineer',
-        employer: 'Scania CV AB',
-        city: 'Sodertalje',
-        country: 'Sweden',
-        startDate: '07/2018',
-        endDate: '08/2019',
-        isPresent: false,
-        highlights: [
-          '- Responsible for maintaining automated HIL verification test suites for battery management firmware.',
-          '- Standardized CAN-bus diagnostic reporting across powertrain validation labs.',
+          '- Led agency operations, travel consultancy workflows, and stakeholder partnerships across domestic and international markets.',
+          '- Oversaw service quality, documentation standards, and client advisory pipelines with consistent reliability.',
         ].join('\n'),
       },
     ],
     education: [
       {
         id: 'edu-1',
-        degree: 'M.Sc. in Electrical Engineering & Information Technology',
-        institution: 'ETH Zurich',
-        location: 'Zurich, Switzerland',
-        startDate: '09/2016',
-        endDate: '06/2018',
+        degree: 'Higher / University Degree',
+        institution: '[type here: Institution Name]',
+        location: 'Dhaka, Bangladesh',
+        startDate: '[type here: Start Year]',
+        endDate: '[type here: Graduation Year]',
         isOngoing: false,
-        eqfLevel: 'EQF Level 7 (Master / Second Cycle)',
-        grade: '5.55 / 6.00 (With Distinction)',
-        highlights: [
-          '- Specialization: Embedded Control Systems & Distributed Data Processing.',
-          '- Master Thesis: *Low-Overhead Anomaly Detection in Industrial Sensor Networks*.',
-        ].join('\n'),
-      },
-      {
-        id: 'edu-2',
-        degree: 'B.Sc. in Engineering Physics',
-        institution: 'KTH Royal Institute of Technology',
-        location: 'Stockholm, Sweden',
-        startDate: '08/2013',
-        endDate: '06/2016',
-        isOngoing: false,
-        eqfLevel: 'EQF Level 6 (Bachelor / First Cycle)',
-        grade: 'Top 10% of Cohort',
-        highlights: [
-          '- Erasmus+ Exchange Semester at Technical University of Munich (TUM), Winter 2015.',
-        ].join('\n'),
+        grade: '',
+        highlights: '',
       },
     ],
     languages: {
-      motherTongues: 'Swedish',
+      motherTongues: 'Bengali',
       foreignLanguages: [
         {
           id: 'lang-1',
           name: 'English',
           listening: 'C2',
           reading: 'C2',
-          spokenInteraction: 'C2',
-          spokenProduction: 'C2',
-          writing: 'C2',
-        },
-        {
-          id: 'lang-2',
-          name: 'German',
-          listening: 'C2',
-          reading: 'C2',
           spokenInteraction: 'C1',
           spokenProduction: 'C1',
           writing: 'C1',
-        },
-        {
-          id: 'lang-3',
-          name: 'French',
-          listening: 'B2',
-          reading: 'B2',
-          spokenInteraction: 'B1',
-          spokenProduction: 'B1',
-          writing: 'B1',
         },
       ],
     },
     skills: [
       {
         id: 'sk-1',
-        name: 'Industrial Telemetry & Data Governance',
-        category: 'digital',
-        digCompArea: 'Information & Data Literacy',
+        name: 'Operations Management',
+        category: 'technical',
         level: 5,
       },
       {
         id: 'sk-2',
-        name: 'GitLab CI/CD, Jira & Cross-Border Agile Docs',
-        category: 'digital',
-        digCompArea: 'Communication & Collaboration',
+        name: 'Leadership',
+        category: 'soft',
         level: 5,
       },
       {
         id: 'sk-3',
-        name: 'IEC 62443 Security & GDPR Data Controls',
+        name: 'Brand Identity',
         category: 'digital',
-        digCompArea: 'Safety & Privacy',
-        level: 4,
+        skillDomain: 'Digital Content Creation',
+        level: 5,
       },
       {
         id: 'sk-4',
-        name: 'Automated Diagnostics & Root-Cause Tooling',
+        name: 'Workflow Automation',
         category: 'digital',
-        digCompArea: 'Problem Solving',
+        skillDomain: 'Problem Solving',
         level: 5,
       },
       {
         id: 'sk-5',
-        name: 'TypeScript / React / Node.js',
-        category: 'technical',
-        level: 5,
-      },
-      {
-        id: 'sk-6',
-        name: 'Python, C++ & Embedded Linux',
-        category: 'technical',
-        level: 4,
-      },
-      {
-        id: 'sk-7',
-        name: 'PostgreSQL / TimescaleDB / MQTT',
-        category: 'technical',
-        level: 4,
-      },
-      {
-        id: 'sk-8',
-        name: 'Docker, Kubernetes & Terraform',
-        category: 'technical',
-        level: 4,
-      },
-      {
-        id: 'sk-9',
-        name: 'Technical Architecture Leadership',
+        name: 'Client Relations',
         category: 'soft',
         level: 5,
-      },
-      {
-        id: 'sk-10',
-        name: 'Stakeholder & Regulatory Alignment',
-        category: 'soft',
-        level: 5,
-      },
-      {
-        id: 'sk-11',
-        name: 'Mentoring & Design Reviews',
-        category: 'soft',
-        level: 4,
       },
     ],
     projects: [
       {
         id: 'proj-1',
-        name: 'OpenRailEdge — Open-Source Telemetry Inspector',
-        role: 'Creator & Lead Maintainer',
-        period: '2023 – Present',
-        link: 'github.com/claralindholm/openrailedge',
+        name: 'CareerCanvas — Modern Resume & CV Studio',
+        role: 'Founder & Creator · Sanaf Creative',
+        period: 'Present',
+        link: '',
         description:
-          'Lightweight browser-based CAN/MQTT stream decoder adopted by **12 European university mobility teams** for hardware-in-the-loop diagnostics.',
-      },
-      {
-        id: 'proj-2',
-        name: 'EU Horizon SmartGrid Interoperability Benchmark',
-        role: 'Industry Technical Contributor',
-        period: '2021',
-        link: 'cordis.europa.eu/project/smartgrid-bench',
-        description:
-          'Co-authored reference data contract and edge latency benchmarks across 4 European utility testbeds.',
+          'Built a modern Resume, CV, and Cover Letter studio featuring 32 clean A4 templates, warm light-surface palettes, and smart `[type here]` role suggestions.',
       },
     ],
-    certifications: [
-      {
-        id: 'cert-1',
-        name: 'ISA/IEC 62443 Cybersecurity Fundamentals Specialist',
-        issuer: 'ISA (International Society of Automation)',
-        date: '11/2023',
-        credentialId: 'ISA-62443-88412',
-      },
-      {
-        id: 'cert-2',
-        name: 'AWS Certified Solutions Architect — Associate',
-        issuer: 'Amazon Web Services',
-        date: '05/2022',
-        credentialId: 'AWS-SAA-C03-2941',
-      },
-    ],
-    awards: [
-      {
-        id: 'awd-1',
-        title: 'Siemens Mobility Innovation Award — Edge Diagnostics',
-        issuer: 'Siemens Mobility DACH',
-        date: '2023',
-        description: 'Recognized among 180 R&D submissions for reducing unplanned train downtime.',
-      },
-    ],
-    publications: [
-      {
-        id: 'pub-1',
-        title: 'Deterministic Edge Buffering for High-Speed Rail Telemetry Networks',
-        venue: 'IEEE European Symposium on Industrial Systems (ESIS)',
-        date: '2023',
-        link: 'doi.org/10.1109/esis.2023.0142',
-        summary: 'Co-authored empirical latency study across 1,400 mobile telemetry gateways.',
-      },
-    ],
-    volunteering: [
-      {
-        id: 'vol-1',
-        role: 'STEM Career Mentor',
-        organization: 'Women in Engineering Munich Chapter',
-        period: '2022 – Present',
-        description: 'Mentor 12+ graduate engineers annually on European technical interviews and system architecture.',
-      },
-    ],
-    references: [
-      {
-        id: 'ref-1',
-        name: 'Dr. Markus Weber',
-        roleAndOrg: 'VP of Rail Diagnostics, Siemens Mobility GmbH',
-        contact: 'm.weber@siemens-mobility.example · +49 89 4120 0019',
-      },
-    ],
+    certifications: [],
+    awards: [],
+    publications: [],
+    volunteering: [],
+    references: [],
     coverLetter: createSampleCoverLetter(),
     settings: {
-      template: 'atlantic-blue',
-      showEuropassBadge: true,
+      template: 'classic-clear',
+      showHeaderBanner: false,
       fontFamily: 'dm-sans',
       fontSize: 'normal',
-      accentColor: '#1E3A5F',
-      colorZones: {
-        primary: '#1E3A5F',
-        headerBg: '#1E3A5F',
-        headings: '#1E3A5F',
-        badges: '#0F5C6E',
-      },
+      accentColor: DEFAULT_COLOR_ZONES.primary,
+      colorZones: { ...DEFAULT_COLOR_ZONES },
       skillDisplay: 'structured',
       smartLayout: true,
       sectionOrder: [...DEFAULT_SECTION_ORDER],
       sectionVisibility: { ...DEFAULT_SECTION_VISIBILITY },
-      referencesAvailableOnRequest: false,
+      referencesAvailableOnRequest: true,
+      pageBreakBeforeIds: [],
+    },
+  };
+}
+
+/**
+ * Clears the creator sample profile into clean [type here: ...] starter placeholders
+ * so any new visitor can start their own CV immediately and jump field-to-field.
+ */
+export function createStarterBlankState(): CVState {
+  return {
+    schemaVersion: 3,
+    updatedAt: new Date().toISOString(),
+    personal: {
+      fullName: '[type here: Full Name]',
+      jobTitle: '[type here: Designation — Company Name]',
+      photoDataUrl: '',
+      photoShape: 'rounded',
+      photoFocus: 'top',
+      photoRemoved: true,
+      email: '[type here: Email]',
+      phone: '[type here: Phone]',
+      address: '[type here: Street Address]',
+      city: '[type here: City]',
+      country: '[type here: Country]',
+      dateOfBirth: '',
+      nationality: '[type here: Nationality]',
+      gender: '',
+      showGenderOnCV: false,
+      documentType: 'Passport',
+      documentNumber: '',
+      showDocumentNumberOnCV: false,
+      availability: '',
+      linkedin: '[type here: LinkedIn / Portfolio]',
+      github: '',
+      website: '',
+      behance: '',
+      twitter: '',
+    },
+    summary: '[type here: Write a short summary or pick a role in AI Suggest]',
+    experience: [
+      {
+        id: createId('exp'),
+        jobTitle: '[type here: Role / Designation]',
+        employer: '[type here: Company Name]',
+        city: '[type here: City]',
+        country: '[type here: Country]',
+        startDate: '[type here: Start Date]',
+        endDate: '[type here: End Date]',
+        isPresent: false,
+        highlights: '- [type here: Key responsibility or measurable achievement]',
+      },
+    ],
+    education: [
+      {
+        id: createId('edu'),
+        degree: '[type here: Degree / Qualification]',
+        institution: '[type here: Institution Name]',
+        location: '[type here: City, Country]',
+        startDate: '[type here: Start Year]',
+        endDate: '[type here: Graduation Year]',
+        isOngoing: false,
+        grade: '',
+        highlights: '',
+      },
+    ],
+    languages: {
+      motherTongues: '[type here: Mother Tongue]',
+      foreignLanguages: [
+        {
+          id: createId('lang'),
+          name: 'English',
+          listening: 'B2',
+          reading: 'B2',
+          spokenInteraction: 'B2',
+          spokenProduction: 'B2',
+          writing: 'B2',
+        },
+      ],
+    },
+    skills: [
+      { id: createId('sk'), name: '[type here: Skill 1]', category: 'technical', level: 4 },
+      { id: createId('sk'), name: '[type here: Skill 2]', category: 'digital', skillDomain: 'Communication & Collaboration', level: 4 },
+      { id: createId('sk'), name: '[type here: Skill 3]', category: 'soft', level: 4 },
+    ],
+    projects: [],
+    certifications: [],
+    awards: [],
+    publications: [],
+    volunteering: [],
+    references: [],
+    coverLetter: {
+      recipientName: '[type here: Recipient Name]',
+      recipientTitle: '[type here: Recipient Title]',
+      companyName: '[type here: Company Name]',
+      companyAddress: '[type here: Company Address]',
+      date: new Date().toLocaleDateString('en-GB', {
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric',
+      }),
+      subject: '[type here: Application Subject]',
+      salutation: 'Dear Hiring Team,',
+      opening: '[type here: Write your opening paragraph]',
+      body: '[type here: Highlight your core experience and achievements]',
+      closing: '[type here: Write your closing call to action]',
+      signOff: 'Sincerely,',
+    },
+    settings: {
+      template: 'classic-clear',
+      showHeaderBanner: false,
+      fontFamily: 'dm-sans',
+      fontSize: 'normal',
+      accentColor: DEFAULT_COLOR_ZONES.primary,
+      colorZones: { ...DEFAULT_COLOR_ZONES },
+      skillDisplay: 'structured',
+      smartLayout: true,
+      sectionOrder: [...DEFAULT_SECTION_ORDER],
+      sectionVisibility: { ...DEFAULT_SECTION_VISIBILITY },
+      referencesAvailableOnRequest: true,
       pageBreakBeforeIds: [],
     },
   };
@@ -492,6 +482,7 @@ export function createEmptyState(): CVState {
       photoDataUrl: '',
       photoShape: 'rounded',
       photoFocus: 'top',
+      photoRemoved: true,
       email: '',
       phone: '',
       address: '',
@@ -510,7 +501,6 @@ export function createEmptyState(): CVState {
       website: '',
       behance: '',
       twitter: '',
-      drivingLicences: [],
     },
     summary: '',
     experience: [],
@@ -529,16 +519,11 @@ export function createEmptyState(): CVState {
     coverLetter: createEmptyCoverLetter(),
     settings: {
       template: 'classic-sidebar',
-      showEuropassBadge: true,
+      showHeaderBanner: false,
       fontFamily: 'dm-sans',
       fontSize: 'normal',
-      accentColor: '#1E3A5F',
-      colorZones: {
-        primary: '#1E3A5F',
-        headerBg: '#1E3A5F',
-        headings: '#1E3A5F',
-        badges: '#0F5C6E',
-      },
+      accentColor: DEFAULT_COLOR_ZONES.primary,
+      colorZones: { ...DEFAULT_COLOR_ZONES },
       skillDisplay: 'structured',
       smartLayout: true,
       sectionOrder: [...DEFAULT_SECTION_ORDER],
@@ -571,7 +556,9 @@ export function normalizeCVState(raw: unknown): CVState {
   const safeTemplate: TemplateId =
     rawTemplate && VALID_TEMPLATES.includes(rawTemplate)
       ? rawTemplate
-      : 'classic-sidebar';
+      : typeof rawTemplate === 'string' && rawTemplate.endsWith('-executive')
+        ? 'pro-executive'
+        : 'classic-sidebar';
 
   return {
     schemaVersion: 3,
@@ -579,9 +566,6 @@ export function normalizeCVState(raw: unknown): CVState {
     personal: {
       ...empty.personal,
       ...(data.personal ?? {}),
-      drivingLicences: Array.isArray(data.personal?.drivingLicences)
-        ? data.personal!.drivingLicences
-        : [],
     },
     summary: typeof data.summary === 'string' ? data.summary : '',
     experience: Array.isArray(data.experience) ? data.experience : [],
@@ -609,13 +593,14 @@ export function normalizeCVState(raw: unknown): CVState {
     settings: {
       ...empty.settings,
       ...(data.settings ?? {}),
+      showHeaderBanner: false,
       template: safeTemplate,
       fontFamily: data.settings?.fontFamily ?? 'dm-sans',
       colorZones: {
-        primary: data.settings?.colorZones?.primary ?? data.settings?.accentColor ?? '#1E3A5F',
-        headerBg: data.settings?.colorZones?.headerBg ?? data.settings?.accentColor ?? '#1E3A5F',
-        headings: data.settings?.colorZones?.headings ?? data.settings?.accentColor ?? '#1E3A5F',
-        badges: data.settings?.colorZones?.badges ?? '#0F5C6E',
+        primary: data.settings?.colorZones?.primary ?? data.settings?.accentColor ?? DEFAULT_COLOR_ZONES.primary,
+        headerBg: data.settings?.colorZones?.headerBg ?? DEFAULT_COLOR_ZONES.headerBg,
+        headings: data.settings?.colorZones?.headings ?? DEFAULT_COLOR_ZONES.headings,
+        badges: data.settings?.colorZones?.badges ?? DEFAULT_COLOR_ZONES.badges,
       },
       smartLayout:
         typeof data.settings?.smartLayout === 'boolean'
@@ -648,14 +633,9 @@ export function applyRolePreset(state: CVState, presetId: RolePresetId): CVState
     settings: {
       ...state.settings,
       template: preset.template,
-      showEuropassBadge: preset.showEuropassBadge,
+      showHeaderBanner: preset.showHeaderBanner,
       accentColor: preset.accentColor,
-      colorZones: {
-        primary: preset.accentColor,
-        headerBg: preset.accentColor,
-        headings: preset.accentColor,
-        badges: '#0F5C6E',
-      },
+      colorZones: buildLightZonesFromAccent(preset.accentColor),
       sectionOrder: [...preset.sectionOrder],
     },
   };
@@ -772,11 +752,34 @@ export function applySocialAutoPlace(
 
 export function loadState(): CVState {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw =
+      window.localStorage.getItem(STORAGE_KEY) ||
+      window.localStorage.getItem(LEGACY_STORAGE_KEY);
     if (!raw) {
       return createSampleState();
     }
-    return normalizeCVState(JSON.parse(raw));
+    const parsed = normalizeCVState(JSON.parse(raw));
+    if (
+      parsed.personal.fullName === 'SHIKKAT HOSSAIN SHUVO' &&
+      parsed.summary.startsWith('Visionary **Proprietor / CEO**')
+    ) {
+      return createSampleState();
+    }
+    if (
+      !parsed.personal.photoDataUrl &&
+      !parsed.personal.photoRemoved &&
+      !parsed.personal.fullName.trim().startsWith('[type here:')
+    ) {
+      return {
+        ...parsed,
+        personal: {
+          ...parsed.personal,
+          photoDataUrl: DEFAULT_PROFILE_PHOTO_URL,
+          photoRemoved: false,
+        },
+      };
+    }
+    return parsed;
   } catch {
     return createSampleState();
   }
@@ -795,7 +798,9 @@ export function saveState(state: CVState): string {
 
 export function loadSnapshots(): CVSnapshot[] {
   try {
-    const raw = window.localStorage.getItem(SNAPSHOTS_KEY);
+    const raw =
+      window.localStorage.getItem(SNAPSHOTS_KEY) ||
+      window.localStorage.getItem(LEGACY_SNAPSHOTS_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed : [];
@@ -836,8 +841,59 @@ export function deleteSnapshot(snapshotId: string): CVSnapshot[] {
   return next;
 }
 
+export const AUTO_RECOVERY_KEY = 'careercanvas_autosave_recovery_v1';
+
+export interface AutoRecoverySnapshot {
+  savedAt: string;
+  candidateName: string;
+  template: TemplateId;
+  state: CVState;
+}
+
+export function saveAutoRecoveryDraft(state: CVState): AutoRecoverySnapshot | null {
+  const snapshot: AutoRecoverySnapshot = {
+    savedAt: new Date().toISOString(),
+    candidateName: state.personal.fullName.trim() || 'Untitled Draft',
+    template: state.settings.template,
+    state,
+  };
+  try {
+    window.localStorage.setItem(AUTO_RECOVERY_KEY, JSON.stringify(snapshot));
+    return snapshot;
+  } catch {
+    return null;
+  }
+}
+
+export function loadAutoRecoveryDraft(): AutoRecoverySnapshot | null {
+  try {
+    const raw = window.localStorage.getItem(AUTO_RECOVERY_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<AutoRecoverySnapshot>;
+    if (!parsed || !parsed.state || !parsed.savedAt) return null;
+    return {
+      savedAt: parsed.savedAt,
+      candidateName: parsed.candidateName || 'Previous Draft',
+      template: VALID_TEMPLATES.includes(parsed.template as TemplateId)
+        ? (parsed.template as TemplateId)
+        : 'classic-clear',
+      state: normalizeCVState(parsed.state),
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function clearAutoRecoveryDraft(): void {
+  try {
+    window.localStorage.removeItem(AUTO_RECOVERY_KEY);
+  } catch {
+    // ignore
+  }
+}
+
 export function exportJSON(state: CVState): void {
-  const safeName = (state.personal.fullName || 'europass-cv')
+  const safeName = (state.personal.fullName || 'career-canvas-cv')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)/g, '');
@@ -848,7 +904,7 @@ export function exportJSON(state: CVState): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `${safeName || 'europass-cv'}-${dateTag}.json`;
+  link.download = `${safeName || 'career-canvas-cv'}-${dateTag}.json`;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
@@ -864,7 +920,7 @@ export async function importJSON(file: File): Promise<CVState> {
     throw new Error('The selected file is not valid JSON.');
   }
   if (!parsed || typeof parsed !== 'object' || !('personal' in parsed)) {
-    throw new Error('JSON file does not match the EuroFlow CV schema.');
+    throw new Error('JSON file does not match the CareerCanvas JSON schema.');
   }
   return normalizeCVState(parsed);
 }
@@ -873,8 +929,8 @@ export function exportStandaloneCVHtml(state: CVState): void {
   const printNode = document.getElementById('cv-print-root');
   if (!printNode) return;
 
-  const safeTitle = (state.personal.fullName || 'Europass CV').replace(/[<>&"]/g, '');
-  const safeFile = (state.personal.fullName || 'europass-cv')
+  const safeTitle = (state.personal.fullName || 'CareerCanvas Resume').replace(/[<>&"]/g, '');
+  const safeFile = (state.personal.fullName || 'career-canvas-cv')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)/g, '');
@@ -896,12 +952,12 @@ export function exportStandaloneCVHtml(state: CVState): void {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${safeTitle} — Europass CV</title>
+  <title>${safeTitle} — Resume</title>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet" />
   <style>
     ${styles}
-    body { background: #F4F6F8; margin: 0; padding: 24px 0; display: flex; flex-direction: column; align-items: center; gap: 20px; }
-    .a4-sheet { box-shadow: 0 8px 30px rgba(20, 27, 36, 0.10); }
+    body { background: #F5F2EC; margin: 0; padding: 24px 0; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+    .a4-sheet { box-shadow: 0 8px 30px rgba(55, 37, 22, 0.10); }
     @media print { body { background: #FFFFFF; padding: 0; gap: 0; } .a4-sheet { box-shadow: none; } }
   </style>
 </head>
@@ -914,35 +970,11 @@ export function exportStandaloneCVHtml(state: CVState): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `${safeFile || 'europass-cv'}-standalone.html`;
+  link.download = `${safeFile || 'career-canvas-cv'}-standalone.html`;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
   URL.revokeObjectURL(url);
-}
-
-export interface SupabaseCVRow {
-  user_id: string;
-  title: string;
-  template: CVState['settings']['template'];
-  payload: CVState;
-  updated_at: string;
-}
-
-export function toSupabasePayload(state: CVState, userId: string): SupabaseCVRow {
-  return {
-    user_id: userId,
-    title: state.personal.fullName
-      ? `${state.personal.fullName} — ${state.personal.jobTitle || 'Europass CV'}`
-      : 'Untitled Europass CV',
-    template: state.settings.template,
-    payload: state,
-    updated_at: state.updatedAt || new Date().toISOString(),
-  };
-}
-
-export function fromSupabasePayload(row: { payload: unknown }): CVState {
-  return normalizeCVState(row.payload);
 }
 
 export function createId(prefix: string): string {

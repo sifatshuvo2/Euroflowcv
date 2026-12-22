@@ -7,11 +7,11 @@ import {
   Briefcase,
   Check,
   CheckCircle2,
-  Database,
   Download,
   Eye,
   EyeOff,
   FileCode2,
+  FileDown,
   GripVertical,
   LayoutTemplate,
   Palette,
@@ -28,44 +28,54 @@ import {
   ColorZonesConfig,
   FONT_FAMILY_OPTIONS,
   FontScale,
-  ROLE_PRESETS,
-  RolePresetId,
+  PaperFinish,
+  RoleTone,
   SECTION_LABELS,
   SectionKey,
   SkillDisplayMode,
   TEMPLATE_CATALOG,
   TEMPLATE_CATEGORIES,
   TemplateCategory,
+  TemplateId,
 } from '../../types/cv';
-import { applyRolePreset } from '../../store/cvState';
+import { applyRolePreset, createId } from '../../store/cvState';
+import { buildCVWithJobCategory } from '../../utils/roleSuggestions';
 import {
   CURATED_PALETTES,
   DEFAULT_COLOR_ZONES,
+  LIGHT_ACCENT_SWATCHES,
   assessHeadingOnWhite,
+  buildLightZonesFromAccent,
   calcContrastRatio,
   ensureLegibleOnWhite,
   getReadableTextOnBg,
   normalizeHexInput,
 } from '../../utils/colorContrast';
 import { LiveTemplateThumbnail } from '../preview/LiveTemplateThumbnail';
+import {
+  JobCategorySelection,
+  JobCategorySelector,
+} from '../modals/JobCategoryDrawer';
 
 interface DesignPanelProps {
   state: CVState;
   onChange: (updater: (prev: CVState) => CVState) => void;
   onOpenTemplateModal?: () => void;
+  hiddenTemplateIds?: TemplateId[];
 }
 
 export const DesignPanel: React.FC<DesignPanelProps> = ({
   state,
   onChange,
   onOpenTemplateModal,
+  hiddenTemplateIds = [],
 }) => {
   const { settings } = state;
   const [categoryFilter, setCategoryFilter] = useState<TemplateCategory>('all');
   const [activeColorZone, setActiveColorZone] =
     useState<keyof ColorZonesConfig>('primary');
   const [hexDraft, setHexDraft] = useState<string>('');
-  const [activePresetId, setActivePresetId] = useState<RolePresetId | null>(null);
+  const [selectedCategoryLabel, setSelectedCategoryLabel] = useState<string>('');
 
   const colorZones: ColorZonesConfig = settings.colorZones ?? {
     primary: settings.accentColor,
@@ -112,87 +122,66 @@ export const DesignPanel: React.FC<DesignPanelProps> = ({
     applyCuratedPalette(DEFAULT_COLOR_ZONES);
   };
 
-  const handleApplyRolePreset = (presetId: RolePresetId) => {
-    setActivePresetId(presetId);
-    onChange((prev) => applyRolePreset(prev, presetId));
+  const handleSelectJobCategory = (selection: JobCategorySelection) => {
+    setSelectedCategoryLabel(selection.label);
+    onChange((prev) => {
+      const updated = applyRolePreset(prev, selection.rolePresetId);
+      return buildCVWithJobCategory(updated, selection, createId);
+    });
   };
 
   const headingContrast = assessHeadingOnWhite(colorZones.headings);
-  const badgeContrast = assessHeadingOnWhite(colorZones.badges);
   const headerTextColor = getReadableTextOnBg(colorZones.headerBg);
   const headerContrastRatio = calcContrastRatio(colorZones.headerBg, headerTextColor);
 
+  const hiddenSet = new Set(hiddenTemplateIds);
+  const activeCatalog = TEMPLATE_CATALOG.filter((t) => !hiddenSet.has(t.id));
+  const safeCatalog = activeCatalog.length > 0 ? activeCatalog : TEMPLATE_CATALOG;
   const visibleTemplates =
     categoryFilter === 'all'
-      ? TEMPLATE_CATALOG
-      : TEMPLATE_CATALOG.filter((t) => t.categories.includes(categoryFilter));
+      ? safeCatalog
+      : safeCatalog.filter((t) => t.categories.includes(categoryFilter));
 
   return (
     <div className="h-full overflow-y-auto workspace-scroll p-5 space-y-5">
-      {/* Role / Job-Target Presets */}
-      <div className="rounded-xl border border-[#DCE2E8] bg-white p-4 space-y-2.5">
+      {/* Single Clean Job Category Selector -> Drawer */}
+      <div className="rounded-xl border border-[#C8BFB2] ef-card p-4 space-y-2.5 shadow-[0_2px_6px_rgba(28,25,23,0.06)]">
         <div className="flex items-center justify-between gap-2">
-          <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[#1E3A5F]">
-            <Briefcase className="w-3.5 h-3.5 text-[#0F5C6E]" />
-            Role &amp; Job-Target Presets
+          <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide ef-ink">
+            <Briefcase className="w-3.5 h-3.5 ef-ink-amber" />
+            Job Category Layout
           </div>
-          <span className="text-[11px] text-[#64748B]">1-click layout + order</span>
+          <span className="text-[11px] ef-ink-muted">1-click layout + order</span>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          {ROLE_PRESETS.map((preset) => {
-            const isSelected =
-              activePresetId === preset.id ||
-              (settings.template === preset.template &&
-                colorZones.primary.toLowerCase() === preset.accentColor.toLowerCase());
-            return (
-              <button
-                key={preset.id}
-                type="button"
-                onClick={() => handleApplyRolePreset(preset.id)}
-                className={`text-left rounded-lg border px-3 py-2 transition-colors cursor-pointer ${
-                  isSelected
-                    ? 'border-[#25B9C5] bg-[#E6F7F8]/70'
-                    : 'border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#0F5C6E]/50 hover:bg-white'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-[#1E3A5F]">{preset.label}</span>
-                  <span
-                    className="w-3 h-3 rounded-full shrink-0 border border-black/10"
-                    style={{ backgroundColor: preset.accentColor }}
-                  />
-                </div>
-                <p className="text-[11px] text-[#64748B] mt-0.5 leading-snug">
-                  {preset.description}
-                </p>
-              </button>
-            );
-          })}
-        </div>
+        <JobCategorySelector
+          compact
+          selectedLabel={selectedCategoryLabel || state.personal.jobTitle}
+          onSelect={handleSelectJobCategory}
+        />
       </div>
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="font-display text-base font-bold text-[#1E3A5F]">
-            FlowCV &amp; Europass Templates ({TEMPLATE_CATALOG.length})
+          <h2 className="font-display text-base font-bold ef-ink">
+            Modern Resume Templates ({safeCatalog.length})
           </h2>
-          <p className="text-xs text-[#64748B] mt-0.5">
-            Live scaled A4 miniatures using your current data — switch anytime with zero data loss.
+          <p className="text-xs ef-ink-muted mt-0.5">
+            Clean A4 layouts tailored with your active colors — switch anytime with zero data loss.
           </p>
         </div>
         {onOpenTemplateModal && (
           <button
             type="button"
             onClick={onOpenTemplateModal}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#1E3A5F] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#0F5C6E] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="btn-tactile inline-flex items-center gap-1.5 rounded-xl border-[#0A3552] bg-[#0F4E77] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#0B3D5E] whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <LayoutTemplate className="w-3.5 h-3.5 text-[#25B9C5]" />
+            <LayoutTemplate className="w-3.5 h-3.5 text-[#FBD271]" />
             Full Gallery
           </button>
         )}
       </div>
 
-      {/* Category Filter Pill Bar */}
-      <div className="flex flex-wrap items-center gap-1.5">
+      {/* Category Filter Bar inside Rounded Sub-Plate */}
+      <div className="ef-subplate-gray flex flex-wrap items-center gap-1.5">
         {TEMPLATE_CATEGORIES.map((cat) => {
           const active = categoryFilter === cat.id;
           return (
@@ -200,10 +189,10 @@ export const DesignPanel: React.FC<DesignPanelProps> = ({
               key={cat.id}
               type="button"
               onClick={() => setCategoryFilter(cat.id)}
-              className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors whitespace-nowrap cursor-pointer ${
+              className={`px-3 py-1.5 rounded-[10px] text-xs font-semibold border transition-colors whitespace-nowrap cursor-pointer ${
                 active
-                  ? 'bg-[#1E3A5F] text-white border-[#1E3A5F]'
-                  : 'bg-white text-[#4A5568] border-[#DCE2E8] hover:border-[#0F5C6E]/60 hover:text-[#1E3A5F]'
+                  ? 'bg-[#FBD271] text-[#372516] border-[#C99B3B]/80'
+                  : 'bg-[#FAF8F5] text-[#6B5544] border-[#E0D5C5] hover:text-[#372516] hover:border-[#C8B9A6]'
               }`}
             >
               {cat.label}
@@ -212,7 +201,7 @@ export const DesignPanel: React.FC<DesignPanelProps> = ({
         })}
       </div>
 
-      {/* 2-Column Live Miniature A4 Template Grid (Zero Fake Wireframes) */}
+      {/* 2-Column Live Miniature A4 Template Grid */}
       <div className="grid grid-cols-2 gap-3">
         {visibleTemplates.map((tpl) => {
           const active = settings.template === tpl.id;
@@ -227,26 +216,26 @@ export const DesignPanel: React.FC<DesignPanelProps> = ({
                 }))
               }
               aria-pressed={active}
-              className={`group text-left rounded-xl border p-2.5 transition-all duration-150 cursor-pointer flex flex-col ${
+              className={`group text-left rounded-[14px] border p-2.5 transition-all cursor-pointer flex flex-col ${
                 active
-                  ? 'border-[#25B9C5] bg-white ring-2 ring-[#25B9C5]/35 shadow-sm'
-                  : 'border-[#DCE2E8] bg-white hover:border-[#0F5C6E]/60 hover:shadow-sm'
+                  ? 'ef-subplate-lemon border-[#C99B3B] ring-2 ring-[#0F4E77]/35 shadow-sm'
+                  : 'border-[#E0D5C5] ef-card hover:border-[#0F4E77]/60'
               }`}
             >
               <div className="relative w-full">
                 <LiveTemplateThumbnail templateId={tpl.id} state={state} />
                 {active && (
-                  <span className="absolute top-1.5 right-1.5 inline-flex items-center gap-1 rounded-md bg-[#1E3A5F] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white shadow-xs">
-                    <Check className="w-2.5 h-2.5 text-[#25B9C5]" />
+                  <span className="absolute top-1.5 right-1.5 inline-flex items-center gap-1 rounded-md border border-[#C99B3B] bg-[#FBD271] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#372516] shadow-xs">
+                    <Check className="w-2.5 h-2.5 text-[#372516]" />
                     Active
                   </span>
                 )}
               </div>
               <div className="mt-2.5 px-0.5">
-                <div className="font-display text-[11px] font-bold uppercase tracking-wider text-[#1E3A5F] leading-snug group-hover:text-[#0F5C6E]">
+                <div className={`font-display text-[11px] font-bold uppercase tracking-wider leading-snug ${active ? 'text-[#372516]' : 'ef-ink'}`}>
                   {tpl.uppercaseTitle}
                 </div>
-                <div className="text-[10px] text-[#64748B] font-medium mt-0.5 truncate">
+                <div className={`text-[10px] font-medium mt-0.5 truncate ${active ? 'text-[#5C4A3A]' : 'ef-ink-muted'}`}>
                   {tpl.categoryLabel}
                 </div>
               </div>
@@ -256,12 +245,12 @@ export const DesignPanel: React.FC<DesignPanelProps> = ({
       </div>
 
       {/* Smart Layout Auto-Fit Toggle */}
-      <div className="rounded-xl border border-[#25B9C5]/35 bg-[#E6F7F8]/60 p-4 flex items-center justify-between gap-4">
+      <div className="ef-subplate-mint rounded-xl p-4 flex items-center justify-between gap-4">
         <div>
-          <div className="text-sm font-semibold text-[#141B24]">
+          <div className="text-sm font-semibold text-[#372516]">
             Smart Layout (Auto-Fit A4 &amp; Hide Empty Sections)
           </div>
-          <p className="text-xs text-[#0E7C86] mt-0.5">
+          <p className="text-xs text-[#372516]/85 mt-0.5">
             Automatically omits blank sections and tightens spacing if content slightly overflows one A4 page.
           </p>
         </div>
@@ -279,7 +268,7 @@ export const DesignPanel: React.FC<DesignPanelProps> = ({
             }))
           }
           className={`relative inline-flex h-6 w-11 shrink-0 rounded-full transition-colors cursor-pointer ${
-            settings.smartLayout ? 'bg-[#25B9C5]' : 'bg-[#CBD5E1]'
+            settings.smartLayout ? 'bg-[#0F4E77]' : 'bg-[#C8BFB2]'
           }`}
         >
           <span
@@ -290,44 +279,9 @@ export const DesignPanel: React.FC<DesignPanelProps> = ({
         </button>
       </div>
 
-      {/* Europass Standard Header Toggle */}
-      <div className="rounded-xl border border-[#D4DAA8] bg-[#E8EBCB]/70 p-4 flex items-center justify-between gap-4">
-        <div>
-          <div className="text-sm font-semibold text-[#141B24]">
-            Europass Standard Header Badge
-          </div>
-          <p className="text-xs text-[#3E461F] mt-0.5">
-            Displays the 12-star EU emblem and &quot;europass · Curriculum Vitae&quot; banner at the top of page 1.
-          </p>
-        </div>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={settings.showEuropassBadge}
-          onClick={() =>
-            onChange((prev) => ({
-              ...prev,
-              settings: {
-                ...prev.settings,
-                showEuropassBadge: !prev.settings.showEuropassBadge,
-              },
-            }))
-          }
-          className={`relative inline-flex h-6 w-11 shrink-0 rounded-full transition-colors cursor-pointer ${
-            settings.showEuropassBadge ? 'bg-[#25B9C5]' : 'bg-[#CBD5E1]'
-          }`}
-        >
-          <span
-            className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform mt-0.5 ${
-              settings.showEuropassBadge ? 'translate-x-5.5' : 'translate-x-0.5'
-            }`}
-          />
-        </button>
-      </div>
-
       {/* Font Family Selector */}
-      <div className="rounded-xl border border-[#E2E8F0] bg-white p-4 space-y-2.5">
-        <div className="text-xs font-bold uppercase tracking-wide text-[#141B24]">
+      <div className="rounded-xl border border-[#C8BFB2] ef-card p-4 space-y-2.5">
+        <div className="text-xs font-bold uppercase tracking-wide ef-ink">
           CV Font Pairing
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -344,10 +298,10 @@ export const DesignPanel: React.FC<DesignPanelProps> = ({
                   }))
                 }
                 style={{ fontFamily: font.cssValue }}
-                className={`text-left px-3 py-2 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                className={`btn-tactile text-left px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer ${
                   active
-                    ? 'bg-[#E6F7F8] text-[#0E7C86] border-[#25B9C5]'
-                    : 'bg-[#F4F6F8] text-[#141B24] border-transparent hover:border-[#CBD5E1]'
+                    ? 'bg-[#FEF9C3] text-[#0F172A] border-[#EAB308]'
+                    : 'ef-subtle ef-ink border-[#D6CEC2] hover:border-[#D97706]'
                 }`}
               >
                 {font.label}
@@ -358,26 +312,57 @@ export const DesignPanel: React.FC<DesignPanelProps> = ({
       </div>
 
       {/* Advanced Custom Color Engine: Multi-Zone + Spectrum/HEX + WCAG Contrast Helper */}
-      <div className="rounded-xl border border-[#E2E8F0] bg-white p-4 space-y-4">
+      <div className="rounded-xl border border-[#C8BFB2] ef-card p-4 space-y-4">
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[#1E3A5F]">
-            <Palette className="w-3.5 h-3.5 text-[#0F5C6E]" />
+          <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide ef-ink">
+            <Palette className="w-3.5 h-3.5 ef-ink-amber" />
             Advanced Custom Color Engine
           </div>
           <button
             type="button"
             onClick={handleResetColors}
-            className="inline-flex items-center gap-1 rounded-md border border-[#DCE2E8] bg-[#F4F6F8] px-2.5 py-1 text-[11px] font-semibold text-[#4A5568] hover:text-[#1E3A5F] hover:bg-white transition-colors cursor-pointer"
+            className="btn-tactile inline-flex items-center gap-1 rounded-md border-[#C8BFB2] ef-subtle px-2.5 py-1 text-[11px] font-semibold ef-ink-slate hover:border-[#92400E] cursor-pointer"
           >
             <RotateCcw className="w-3 h-3" />
             Reset to Default
           </button>
         </div>
 
-        {/* 6 Curated Multi-Zone Palettes */}
+        {/* Fresh Light Accent Quick Swatches (Dark Slate Checkmarks, Zero Dark Swatches) */}
         <div className="space-y-1.5">
-          <div className="text-[11px] font-semibold text-[#64748B]">
-            Curated Multi-Zone Palettes
+          <div className="text-[11px] font-semibold text-[#475569]">
+            Light Accent Swatches (Fresh &amp; Readable)
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {LIGHT_ACCENT_SWATCHES.map((swatch) => {
+              const active =
+                colorZones.primary.toLowerCase() === swatch.hex.toLowerCase();
+              const ink = getReadableTextOnBg(swatch.hex);
+              return (
+                <button
+                  key={swatch.hex}
+                  type="button"
+                  onClick={() => applyCuratedPalette(buildLightZonesFromAccent(swatch.hex))}
+                  title={`${swatch.name} (${swatch.hex})`}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold transition-all cursor-pointer ${
+                    active
+                      ? 'border-[#0F172A] ring-2 ring-[#25B9C5]/40'
+                      : 'border-[#CBD5E1] hover:border-[#64748B]'
+                  }`}
+                  style={{ backgroundColor: swatch.hex, color: ink }}
+                >
+                  {active && <Check className="w-3 h-3 stroke-[2.5]" style={{ color: ink }} />}
+                  <span>{swatch.name}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* 6 Curated Light Multi-Zone Palettes */}
+        <div className="space-y-1.5 pt-2 border-t border-[#F1F5F9]">
+          <div className="text-[11px] font-semibold text-[#475569]">
+            Curated Light Multi-Zone Palettes
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {CURATED_PALETTES.map((palette) => {
@@ -393,27 +378,27 @@ export const DesignPanel: React.FC<DesignPanelProps> = ({
                   className={`text-left rounded-lg border px-2.5 py-2 transition-colors cursor-pointer ${
                     active
                       ? 'border-[#25B9C5] bg-[#E6F7F8]/80'
-                      : 'border-[#DCE2E8] bg-white hover:border-[#0F5C6E]/60'
+                      : 'border-[#DCE2E8] bg-white hover:border-[#25B9C5]/70'
                   }`}
                 >
                   <div className="flex items-center gap-1 mb-1">
                     <span
-                      className="w-3.5 h-3.5 rounded-full border border-black/10"
+                      className="w-3.5 h-3.5 rounded-full border border-[#0F172A]/20"
+                      style={{ backgroundColor: palette.zones.primary }}
+                      title="Primary Accent"
+                    />
+                    <span
+                      className="w-3.5 h-3.5 rounded-full border border-[#0F172A]/20"
                       style={{ backgroundColor: palette.zones.headerBg }}
-                      title="Header / Sidebar"
+                      title="Header / Sidebar Tint"
                     />
                     <span
-                      className="w-3.5 h-3.5 rounded-full border border-black/10"
-                      style={{ backgroundColor: palette.zones.headings }}
-                      title="Headings"
-                    />
-                    <span
-                      className="w-3.5 h-3.5 rounded-full border border-black/10"
+                      className="w-3.5 h-3.5 rounded-full border border-[#0F172A]/20"
                       style={{ backgroundColor: palette.zones.badges }}
-                      title="Badges & Links"
+                      title="Skill & Badge Tint"
                     />
                   </div>
-                  <div className="text-[11px] font-bold text-[#1E3A5F] truncate">
+                  <div className="text-[11px] font-bold text-[#0F172A] truncate">
                     {palette.name}
                   </div>
                 </button>
@@ -424,16 +409,16 @@ export const DesignPanel: React.FC<DesignPanelProps> = ({
 
         {/* Multi-Zone Color Targeting Controls */}
         <div className="space-y-2.5 pt-2 border-t border-[#F1F5F9]">
-          <div className="text-[11px] font-semibold text-[#64748B]">
-            Multi-Zone Color Targeting (Spectrum &amp; HEX)
+          <div className="text-[11px] font-semibold text-[#475569]">
+            Multi-Zone Color Targeting (Color Wheel &amp; HEX)
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
             {(
               [
                 ['primary', 'Primary Accent'],
                 ['headerBg', 'Header / Sidebar'],
-                ['headings', 'Headings'],
-                ['badges', 'Badges & Links'],
+                ['headings', 'Section Headings'],
+                ['badges', 'Skill / Badge Tint'],
               ] as Array<[keyof ColorZonesConfig, string]>
             ).map(([zoneKey, label]) => {
               const selected = activeColorZone === zoneKey;
@@ -445,14 +430,14 @@ export const DesignPanel: React.FC<DesignPanelProps> = ({
                     setActiveColorZone(zoneKey);
                     setHexDraft(colorZones[zoneKey]);
                   }}
-                  className={`flex items-center gap-1.5 rounded-lg border px-2 py-1.5 text-[11px] font-semibold transition-colors cursor-pointer ${
+                  className={`flex items-center gap-1.5 rounded-lg border px-2 py-1.5 text-[11px] font-bold transition-colors cursor-pointer ${
                     selected
-                      ? 'border-[#1E3A5F] bg-[#1E3A5F] text-white'
-                      : 'border-[#DCE2E8] bg-[#F8FAFC] text-[#4A5568] hover:border-[#0F5C6E]/50'
+                      ? 'border-[#25B9C5] bg-[#D8F3F5] text-[#0F172A]'
+                      : 'border-[#DCE2E8] bg-[#F8FAFC] text-[#334155] hover:border-[#25B9C5]/60'
                   }`}
                 >
                   <span
-                    className="w-3 h-3 rounded-full shrink-0 border border-white/70"
+                    className="w-3 h-3 rounded-full shrink-0 border border-[#0F172A]/25"
                     style={{ backgroundColor: colorZones[zoneKey] }}
                   />
                   <span className="truncate">{label}</span>
@@ -533,40 +518,36 @@ export const DesignPanel: React.FC<DesignPanelProps> = ({
         {/* Live WCAG 2.1 Contrast & Readability Helper */}
         <div
           className={`rounded-lg border p-3 space-y-2 ${
-            headingContrast.level === 'Low' || badgeContrast.level === 'Low'
+            headingContrast.level === 'Low'
               ? 'border-[#F5A000] bg-[#FFF8E6]'
-              : 'border-[#D4DAA8] bg-[#E8EBCB]/70'
+              : 'border-[#D4DAA8] bg-[#E8EBCB]/80'
           }`}
         >
           <div className="flex items-center justify-between gap-2 flex-wrap">
-            <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1E3A5F]">
-              {headingContrast.level === 'Low' || badgeContrast.level === 'Low' ? (
-                <AlertTriangle className="w-3.5 h-3.5 text-[#D98B00]" />
+            <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F172A]">
+              {headingContrast.level === 'Low' ? (
+                <AlertTriangle className="w-3.5 h-3.5 text-[#B45309]" />
               ) : (
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#2B4C3F]" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#145343]" />
               )}
-              <span>Contrast &amp; Print Readability Check</span>
+              <span>Contrast &amp; Readability Check</span>
             </div>
-            <div className="flex items-center gap-2 font-mono-tabular text-[11px] font-semibold text-[#1E3A5F]">
+            <div className="flex items-center gap-2 font-mono-tabular text-[11px] font-semibold text-[#0F172A]">
               <span>Headings {headingContrast.ratio}:1 ({headingContrast.level})</span>
               <span className="text-[#94A3B8]">·</span>
               <span>Header {headerContrastRatio}:1</span>
             </div>
           </div>
 
-          {(headingContrast.level === 'Low' || badgeContrast.level === 'Low') ? (
+          {headingContrast.level === 'Low' ? (
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <p className="text-[11px] text-[#7A4F00] leading-snug flex-1">
-                {headingContrast.level === 'Low'
-                  ? `Headings (${colorZones.headings}) are too light on white A4 paper.`
-                  : `Badges & links (${colorZones.badges}) have low contrast on white paper.`}{' '}
-                Darken slightly for crisp print &amp; recruiter legibility.
+                Section Headings ({colorZones.headings}) are light on white A4 paper. Click Auto-Fix to ensure sharp charcoal-tinted print legibility while keeping your light header &amp; badge tints intact.
               </p>
               <button
                 type="button"
                 onClick={() => {
                   const fixedHeadings = ensureLegibleOnWhite(colorZones.headings);
-                  const fixedBadges = ensureLegibleOnWhite(colorZones.badges);
                   onChange((prev) => ({
                     ...prev,
                     settings: {
@@ -574,22 +555,21 @@ export const DesignPanel: React.FC<DesignPanelProps> = ({
                       colorZones: {
                         ...colorZones,
                         headings: fixedHeadings,
-                        badges: fixedBadges,
                       },
                     },
                   }));
                   setHexDraft('');
                 }}
-                className="inline-flex items-center gap-1 rounded-md bg-[#F5A000] px-2.5 py-1 text-[11px] font-bold text-[#141B24] hover:bg-[#DC8F00] transition-colors whitespace-nowrap cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-md bg-[#F5A000] px-2.5 py-1 text-[11px] font-bold text-[#0F172A] hover:bg-[#DC8F00] transition-colors whitespace-nowrap cursor-pointer"
               >
                 <Wand2 className="w-3 h-3" />
-                Auto-Fix Contrast
+                Auto-Fix Heading Ink
               </button>
             </div>
           ) : (
-            <p className="text-[11px] text-[#2B4C3F] leading-snug">
-              WCAG AA/AAA readable on white A4 paper. Header text automatically adapts to{' '}
-              {headerTextColor === '#FFFFFF' ? 'crisp white' : 'deep charcoal'} for optimal legibility.
+            <p className="text-[11px] text-[#1E293B] leading-snug">
+              WCAG AA/AAA readable on white A4 paper. Light header &amp; badge fills automatically use{' '}
+              <strong>{headerTextColor === '#0F172A' ? 'dark slate (#0F172A)' : 'crisp white'}</strong> text for effortless clarity.
             </p>
           )}
         </div>
@@ -597,8 +577,8 @@ export const DesignPanel: React.FC<DesignPanelProps> = ({
 
       {/* Density & Skill Presentation */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-4 space-y-2.5">
-          <div className="text-xs font-bold uppercase tracking-wide text-[#141B24]">
+        <div className="rounded-xl border border-[#C8BFB2] ef-card p-4 space-y-2.5">
+          <div className="text-xs font-bold uppercase tracking-wide ef-ink">
             Spacing Density
           </div>
           <div className="grid grid-cols-3 gap-1.5">
@@ -618,10 +598,10 @@ export const DesignPanel: React.FC<DesignPanelProps> = ({
                     settings: { ...prev.settings, fontSize: scale },
                   }))
                 }
-                className={`py-2 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                className={`btn-tactile py-2 rounded-lg text-xs font-semibold cursor-pointer ${
                   settings.fontSize === scale
-                    ? 'bg-[#E6F7F8] text-[#0E7C86] border-[#25B9C5]'
-                    : 'bg-[#F4F6F8] text-[#4A5568] border-transparent hover:text-[#141B24]'
+                    ? 'bg-[#FEF9C3] text-[#0F172A] border-[#EAB308]'
+                    : 'ef-subtle ef-ink-slate border-[#D6CEC2] hover:border-[#D97706]'
                 }`}
               >
                 {label}
@@ -630,8 +610,8 @@ export const DesignPanel: React.FC<DesignPanelProps> = ({
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-4 space-y-2.5">
-          <div className="text-xs font-bold uppercase tracking-wide text-[#141B24]">
+        <div className="rounded-xl border border-[#C8BFB2] ef-card p-4 space-y-2.5">
+          <div className="text-xs font-bold uppercase tracking-wide ef-ink">
             Skills Style
           </div>
           <div className="grid grid-cols-3 gap-1.5">
@@ -645,15 +625,93 @@ export const DesignPanel: React.FC<DesignPanelProps> = ({
                     settings: { ...prev.settings, skillDisplay: mode },
                   }))
                 }
-                className={`py-2 rounded-lg text-xs font-semibold capitalize border transition-colors cursor-pointer ${
+                className={`btn-tactile py-2 rounded-lg text-xs font-semibold capitalize cursor-pointer ${
                   settings.skillDisplay === mode
-                    ? 'bg-[#E6F7F8] text-[#0E7C86] border-[#25B9C5]'
-                    : 'bg-[#F4F6F8] text-[#4A5568] border-transparent hover:text-[#141B24]'
+                    ? 'bg-[#FEF9C3] text-[#0F172A] border-[#EAB308]'
+                    : 'ef-subtle ef-ink-slate border-[#D6CEC2] hover:border-[#D97706]'
                 }`}
               >
                 {mode}
               </button>
             ))}
+          </div>
+        </div>
+
+        {/* Paper Finish & Role Tone Switcher */}
+        <div className="rounded-xl border border-[#C8BFB2] ef-card p-4 space-y-3.5 sm:col-span-2">
+          <div className="space-y-2">
+            <div className="text-xs font-bold uppercase tracking-wide ef-ink">
+              Paper Finish (Preview Surface)
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              {(
+                [
+                  ['crisp', 'Crisp Studio Paper'],
+                  ['matte', 'Matte Archival Paper'],
+                ] as Array<[PaperFinish, string]>
+              ).map(([finish, label]) => {
+                const active = (settings.paperFinish ?? 'crisp') === finish;
+                return (
+                  <button
+                    key={finish}
+                    type="button"
+                    onClick={() =>
+                      onChange((prev) => ({
+                        ...prev,
+                        settings: { ...prev.settings, paperFinish: finish },
+                      }))
+                    }
+                    className={`btn-tactile py-2 px-3 rounded-lg text-xs font-semibold cursor-pointer ${
+                      active
+                        ? 'bg-[#FEF9C3] text-[#0F172A] border-[#EAB308]'
+                        : 'ef-subtle ef-ink-slate border-[#D6CEC2] hover:border-[#D97706]'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="space-y-2 pt-2 border-t border-[#D6CEC2]">
+            <div className="text-xs font-bold uppercase tracking-wide ef-ink">
+              Role Tone &amp; Heading Style
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+              {(
+                [
+                  ['international-standard', 'Modern Standard'],
+                  ['international-corporate', 'Executive Corporate'],
+                  ['academic-research', 'Academic / Research'],
+                ] as Array<[RoleTone, string]>
+              ).map(([tone, label]) => {
+                const active = (settings.roleTone ?? 'international-standard') === tone;
+                return (
+                  <button
+                    key={tone}
+                    type="button"
+                    onClick={() =>
+                      onChange((prev) => ({
+                        ...prev,
+                        settings: {
+                          ...prev.settings,
+                          roleTone: tone,
+                          showHeaderBanner: false,
+                        },
+                      }))
+                    }
+                    className={`btn-tactile py-2 px-2.5 rounded-lg text-xs font-bold cursor-pointer ${
+                      active
+                        ? 'bg-[#FBD271] text-[#372516] border-[#372516]/45'
+                        : 'ef-subtle ef-ink-slate border-[#D6CEC2] hover:border-[#0F4E77]'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>
@@ -783,24 +841,24 @@ export const SectionsPanel: React.FC<SectionsPanelProps> = ({ state, onChange })
     <div className="h-full overflow-y-auto workspace-scroll p-5 space-y-5">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="font-display text-base font-bold text-[#1E3A5F]">
+          <h2 className="font-display text-base font-bold ef-ink">
             Section Order &amp; Visibility
           </h2>
-          <p className="text-xs text-[#64748B] mt-0.5">
+          <p className="text-xs ef-ink-muted mt-0.5">
             Drag and drop any section row or use the up/down arrows — your live A4 template preview updates immediately.
           </p>
         </div>
         <button
           type="button"
           onClick={resetOrder}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-[#DCE2E8] bg-white px-3 py-1.5 text-xs font-medium text-[#4A5568] hover:bg-[#F4F6F8] hover:text-[#1E3A5F] cursor-pointer whitespace-nowrap shrink-0"
+          className="btn-tactile inline-flex items-center gap-1.5 rounded-lg border-[#C8BFB2] ef-card px-3 py-1.5 text-xs font-semibold ef-ink-slate hover:border-[#92400E] cursor-pointer whitespace-nowrap shrink-0"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           Reset
         </button>
       </div>
 
-      <div className="rounded-xl border border-[#E2E8F0] bg-white divide-y divide-[#F1F5F9] overflow-hidden">
+      <div className="rounded-xl border border-[#C8BFB2] ef-card divide-y divide-[#D6CEC2] overflow-hidden shadow-[0_2px_6px_rgba(28,25,23,0.06)]">
         {sectionOrder.map((key, idx) => {
           const visible = sectionVisibility[key];
           const isDragging = draggedKey === key;
@@ -818,26 +876,26 @@ export const SectionsPanel: React.FC<SectionsPanelProps> = ({ state, onChange })
               onDragEnd={handleDragEnd}
               className={`px-3.5 py-3 flex items-center justify-between gap-3 transition-all select-none ${
                 isDragging
-                  ? 'opacity-45 bg-[#F4F6F8]'
+                  ? 'opacity-45 ef-subtle'
                   : isDropTarget
-                  ? 'bg-[#E6F7F8]/70 ring-2 ring-inset ring-[#0F5C6E]'
-                  : 'bg-white hover:bg-[#F8FAFC]'
+                  ? 'bg-[#FEF3C7]/70 ring-2 ring-inset ring-[#92400E]'
+                  : 'ef-card'
               }`}
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 <span
-                  className="p-1 rounded text-[#94A3B8] hover:text-[#1E3A5F] cursor-grab active:cursor-grabbing shrink-0"
+                  className="p-1 rounded ef-ink-muted hover:ef-ink cursor-grab active:cursor-grabbing shrink-0"
                   title="Drag to reorder section"
                   aria-hidden="true"
                 >
                   <GripVertical className="w-4 h-4" />
                 </span>
-                <span className="font-mono-tabular text-xs font-semibold text-[#0F5C6E] w-5 shrink-0">
+                <span className="font-mono-tabular text-xs font-semibold ef-ink-amber w-5 shrink-0">
                   0{idx + 1}
                 </span>
                 <span
                   className={`text-sm font-medium truncate ${
-                    visible ? 'text-[#141B24]' : 'text-[#94A3B8] line-through'
+                    visible ? 'ef-ink' : 'ef-ink-muted line-through'
                   }`}
                 >
                   {SECTION_LABELS[key]}
@@ -849,7 +907,7 @@ export const SectionsPanel: React.FC<SectionsPanelProps> = ({ state, onChange })
                   type="button"
                   onClick={() => moveSection(idx, -1)}
                   disabled={idx === 0}
-                  className="p-1.5 rounded hover:bg-[#E6F7F8] text-[#4A5568] hover:text-[#0F5C6E] disabled:opacity-30 cursor-pointer"
+                  className="p-1.5 rounded ef-ink-muted hover:ef-ink disabled:opacity-30 cursor-pointer"
                   title="Move section up"
                   aria-label={`Move ${SECTION_LABELS[key]} up`}
                 >
@@ -859,7 +917,7 @@ export const SectionsPanel: React.FC<SectionsPanelProps> = ({ state, onChange })
                   type="button"
                   onClick={() => moveSection(idx, 1)}
                   disabled={idx === sectionOrder.length - 1}
-                  className="p-1.5 rounded hover:bg-[#E6F7F8] text-[#4A5568] hover:text-[#0F5C6E] disabled:opacity-30 cursor-pointer"
+                  className="p-1.5 rounded ef-ink-muted hover:ef-ink disabled:opacity-30 cursor-pointer"
                   title="Move section down"
                   aria-label={`Move ${SECTION_LABELS[key]} down`}
                 >
@@ -868,10 +926,10 @@ export const SectionsPanel: React.FC<SectionsPanelProps> = ({ state, onChange })
                 <button
                   type="button"
                   onClick={() => toggleVisibility(key)}
-                  className={`ml-1 inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`btn-tactile ml-1 inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-semibold cursor-pointer ${
                     visible
-                      ? 'bg-[#E6F7F8] text-[#0F5C6E] border border-[#25B9C5]/45'
-                      : 'bg-[#F4F6F8] text-[#64748B] border border-[#DCE2E8]'
+                      ? 'bg-[#FEF3C7] text-[#1C1917] border-[#92400E]/60'
+                      : 'ef-subtle ef-ink-muted border-[#C8BFB2]'
                   }`}
                 >
                   {visible ? (
@@ -892,7 +950,7 @@ export const SectionsPanel: React.FC<SectionsPanelProps> = ({ state, onChange })
         })}
       </div>
 
-      <div className="rounded-xl border border-[#D4DAA8] bg-[#E8EBCB]/70 px-4 py-3 text-xs text-[#2B4C3F] leading-relaxed">
+      <div className="rounded-xl border border-[#D4DAA8] bg-[#E8EBCB]/85 px-4 py-3 text-xs text-[#2B4C3F] leading-relaxed">
         <strong>Live Sync:</strong> Single-column, timeline, academic, and skill-matrix layouts follow your exact section order top-to-bottom. Sidebar and two-column layouts preserve your relative priority within their main and sidebar columns.
       </div>
     </div>
@@ -900,7 +958,7 @@ export const SectionsPanel: React.FC<SectionsPanelProps> = ({ state, onChange })
 };
 
 /* =========================================================================
-   DATA, JSON BACKUP, SNAPSHOTS & SUPABASE SYNC PANEL
+   DATA, JSON BACKUP & LOCAL SNAPSHOTS PANEL
    ========================================================================= */
 interface BackupPanelProps {
   snapshots: CVSnapshot[];
@@ -908,6 +966,7 @@ interface BackupPanelProps {
   onExportJSON: () => void;
   onImportJSON: (file: File) => void;
   onExportHTML: () => void;
+  onExportWord?: () => void;
   onSaveSnapshot: (label: string) => void;
   onRestoreSnapshot: (snapshot: CVSnapshot) => void;
   onDeleteSnapshot: (id: string) => void;
@@ -921,6 +980,7 @@ export const BackupPanel: React.FC<BackupPanelProps> = ({
   onExportJSON,
   onImportJSON,
   onExportHTML,
+  onExportWord,
   onSaveSnapshot,
   onRestoreSnapshot,
   onDeleteSnapshot,
@@ -939,36 +999,36 @@ export const BackupPanel: React.FC<BackupPanelProps> = ({
   return (
     <div className="h-full overflow-y-auto workspace-scroll p-5 space-y-5">
       <div>
-        <h2 className="font-display text-base font-bold text-[#141B24]">
-          Backup, Snapshots &amp; Sync Readiness
+        <h2 className="font-display text-base font-bold ef-ink">
+          Backup &amp; Snapshots
         </h2>
-        <p className="text-xs text-[#64748B] mt-0.5">
-          All edits auto-save in your browser ({lastSavedAt ? `last saved ${lastSavedAt}` : 'active'}). Export JSON anytime for portable backup.
+        <p className="text-xs ef-ink-muted mt-0.5">
+          All edits auto-save in your browser ({lastSavedAt ? `last saved ${lastSavedAt}` : 'active'}). Export JSON, MS Word (.doc), or standalone HTML anytime.
         </p>
       </div>
 
-      {/* JSON & Standalone HTML Actions */}
-      <div className="rounded-xl border border-[#E2E8F0] bg-white p-4 space-y-3">
-        <div className="text-xs font-bold uppercase tracking-wide text-[#141B24]">
+      {/* JSON, MS Word & Standalone HTML Actions */}
+      <div className="rounded-xl border border-[#C8BFB2] ef-card p-4 space-y-3 shadow-[0_2px_6px_rgba(28,25,23,0.06)]">
+        <div className="text-xs font-bold uppercase tracking-wide ef-ink">
           Portable Backup &amp; Export
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <button
             type="button"
             onClick={onExportJSON}
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#F5A000] px-4 py-2.5 text-xs font-semibold text-[#141B24] hover:bg-[#DC8F00] transition-colors cursor-pointer"
+            className="btn-tactile h-9 inline-flex items-center justify-center gap-2 rounded-xl border-[#372516]/40 bg-[#FBD271] px-4 text-xs font-bold text-[#372516] hover:bg-[#F5C452] cursor-pointer"
           >
-            <Download className="w-4 h-4" />
-            Export JSON Backup
+            <Download className="w-4 h-4 shrink-0" />
+            <span>Export JSON Backup</span>
           </button>
 
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#25B9C5] bg-[#E6F7F8] px-4 py-2.5 text-xs font-semibold text-[#0E7C86] hover:bg-[#25B9C5]/20 transition-colors cursor-pointer"
+            className="btn-tactile h-9 inline-flex items-center justify-center gap-2 rounded-xl border-[#372516]/35 bg-[#E7BD8B] px-4 text-xs font-bold text-[#372516] hover:bg-[#DFB079] cursor-pointer"
           >
-            <Upload className="w-4 h-4" />
-            Import JSON Backup
+            <Upload className="w-4 h-4 shrink-0" />
+            <span>Import JSON Backup</span>
           </button>
           <input
             ref={fileInputRef}
@@ -983,54 +1043,71 @@ export const BackupPanel: React.FC<BackupPanelProps> = ({
           />
         </div>
 
-        <button
-          type="button"
-          onClick={onExportHTML}
-          className="w-full inline-flex items-center justify-center gap-2 rounded-lg border border-[#DCE2E8] bg-[#F4F6F8] px-4 py-2 text-xs font-semibold text-[#141B24] hover:bg-[#E2E8F0]/60 transition-colors cursor-pointer"
-        >
-          <FileCode2 className="w-4 h-4 text-[#0E7C86]" />
-          Download Standalone Printable HTML
-        </button>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          {onExportWord && (
+            <button
+              type="button"
+              onClick={onExportWord}
+              className="btn-tactile h-9 inline-flex items-center justify-center gap-2 rounded-xl border-[#0A3552] bg-[#0F4E77] px-4 text-xs font-bold text-white hover:bg-[#0B3D5E] cursor-pointer"
+            >
+              <FileDown className="w-4 h-4 text-[#FBD271] shrink-0" />
+              <span>Download MS Word (.doc)</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onExportHTML}
+            className={`btn-tactile h-9 inline-flex items-center justify-center gap-2 rounded-xl border-[#372516]/35 bg-[#89A377] px-4 text-xs font-bold text-[#372516] hover:bg-[#7A9468] cursor-pointer ${
+              onExportWord ? '' : 'sm:col-span-2'
+            }`}
+          >
+            <FileCode2 className="w-4 h-4 text-[#372516] shrink-0" />
+            <span>Standalone Printable HTML</span>
+          </button>
+        </div>
       </div>
 
       {/* Local Snapshots */}
-      <div className="rounded-xl border border-[#E2E8F0] bg-white p-4 space-y-3">
-        <div className="text-xs font-bold uppercase tracking-wide text-[#141B24]">
+      <div className="rounded-xl border border-[#C8BFB2] ef-card p-4 space-y-3 shadow-[0_2px_6px_rgba(28,25,23,0.06)]">
+        <div className="text-xs font-bold uppercase tracking-wide ef-ink">
           Manual Save Snapshots
         </div>
-        <form onSubmit={handleSaveSnap} className="flex gap-2">
+        <form
+          onSubmit={handleSaveSnap}
+          className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2"
+        >
           <input
             type="text"
             value={snapshotLabel}
             onChange={(e) => setSnapshotLabel(e.target.value)}
-            placeholder="Snapshot label (e.g. Munich Robotics Role)"
-            className="flex-1 rounded-lg border border-[#DCE2E8] bg-white px-3 py-2 text-xs text-[#141B24] placeholder:text-[#94A3B8] focus:border-[#25B9C5] focus:outline-none"
+            placeholder="Snapshot label (e.g. Munich Role)"
+            className="min-w-0 w-full flex-1 h-9 rounded-xl border border-[#C8BFB2] ef-input px-3 text-xs placeholder:text-[#78716C] focus:border-[#92400E] focus:outline-none"
           />
           <button
             type="submit"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#DCE2E8] bg-[#F4F6F8] px-3.5 py-2 text-xs font-semibold text-[#141B24] hover:bg-[#E8EBCB] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="btn-tactile h-9 inline-flex items-center justify-center gap-1.5 rounded-xl border-[#A7B86C] bg-[#E8EBCB] px-3.5 text-xs font-bold text-[#1C1917] hover:bg-[#dfe4bc] whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <BookmarkPlus className="w-3.5 h-3.5" />
-            Save Snapshot
+            <BookmarkPlus className="w-3.5 h-3.5 shrink-0" />
+            <span>Save Snapshot</span>
           </button>
         </form>
 
         {snapshots.length === 0 ? (
-          <p className="text-xs text-[#64748B]">
+          <p className="text-xs ef-ink-muted">
             No snapshots saved yet. Create snapshots to keep tailored versions for different roles.
           </p>
         ) : (
-          <div className="divide-y divide-[#F1F5F9]">
+          <div className="divide-y divide-[#D6CEC2]">
             {snapshots.map((snap) => (
               <div
                 key={snap.id}
                 className="py-2.5 flex items-center justify-between gap-2"
               >
                 <div className="min-w-0">
-                  <div className="text-xs font-semibold text-[#141B24] truncate">
+                  <div className="text-xs font-semibold ef-ink truncate">
                     {snap.label}
                   </div>
-                  <div className="text-[11px] text-[#64748B] font-mono-tabular">
+                  <div className="text-[11px] ef-ink-muted font-mono-tabular">
                     {new Date(snap.savedAt).toLocaleString()}
                   </div>
                 </div>
@@ -1038,14 +1115,14 @@ export const BackupPanel: React.FC<BackupPanelProps> = ({
                   <button
                     type="button"
                     onClick={() => onRestoreSnapshot(snap)}
-                    className="rounded-md border border-[#25B9C5]/50 bg-[#E6F7F8] px-2.5 py-1 text-xs font-semibold text-[#0E7C86] hover:bg-[#25B9C5]/20 cursor-pointer"
+                    className="btn-tactile h-8 rounded-lg border-[#93C5FD] bg-[#DCEFFB] px-2.5 text-xs font-bold text-[#1C1917] hover:bg-[#c7e4f8] cursor-pointer"
                   >
                     Restore
                   </button>
                   <button
                     type="button"
                     onClick={() => onDeleteSnapshot(snap.id)}
-                    className="p-1.5 rounded text-[#64748B] hover:text-red-600 hover:bg-red-50 cursor-pointer"
+                    className="p-1.5 rounded ef-ink-muted hover:text-red-600 hover:bg-red-50 cursor-pointer"
                     title="Delete snapshot"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -1058,43 +1135,28 @@ export const BackupPanel: React.FC<BackupPanelProps> = ({
       </div>
 
       {/* Quick Data Utilities */}
-      <div className="rounded-xl border border-[#E2E8F0] bg-white p-4 space-y-2.5">
-        <div className="text-xs font-bold uppercase tracking-wide text-[#141B24]">
+      <div className="rounded-xl border border-[#C8BFB2] ef-card p-4 space-y-2.5 shadow-[0_2px_6px_rgba(28,25,23,0.06)]">
+        <div className="text-xs font-bold uppercase tracking-wide ef-ink">
           Quick Reset &amp; Demo Data
         </div>
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
             onClick={onLoadSample}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#DCE2E8] bg-[#F4F6F8] px-3.5 py-2 text-xs font-semibold text-[#141B24] hover:bg-[#E8EBCB] transition-colors cursor-pointer"
+            className="btn-tactile h-9 inline-flex items-center justify-center gap-1.5 rounded-xl border-[#C8BFB2] ef-subtle px-3.5 text-xs font-bold ef-ink hover:border-[#92400E] cursor-pointer"
           >
-            <Sparkles className="w-3.5 h-3.5 text-[#0E7C86]" />
-            Load Sample CV
+            <Sparkles className="w-3.5 h-3.5 ef-ink-amber" />
+            <span>Load Sample CV</span>
           </button>
           <button
             type="button"
             onClick={onRequestClearAll}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-semibold text-red-700 hover:bg-red-100 transition-colors cursor-pointer"
+            className="btn-tactile h-9 inline-flex items-center justify-center gap-1.5 rounded-xl border-red-300 bg-red-50 px-3.5 text-xs font-bold text-red-700 hover:bg-red-100 cursor-pointer"
           >
             <Trash2 className="w-3.5 h-3.5" />
-            Clear All Fields
+            <span>Clear All Fields</span>
           </button>
         </div>
-      </div>
-
-      {/* Supabase Architecture Readiness Note */}
-      <div className="rounded-xl border border-[#D4DAA8] bg-[#E8EBCB]/70 p-4 space-y-2">
-        <div className="flex items-center gap-2 text-xs font-bold text-[#3E461F]">
-          <Database className="w-4 h-4" />
-          Supabase Cloud Sync Ready
-        </div>
-        <p className="text-xs text-[#3E461F] leading-relaxed">
-          All CV and Cover Letter data lives in a centralized <code className="font-mono-tabular font-semibold">CVState</code> store
-          with <code className="font-mono-tabular">loadState()</code>,{' '}
-          <code className="font-mono-tabular">saveState()</code>,{' '}
-          <code className="font-mono-tabular">applyOCRData()</code>, and{' '}
-          <code className="font-mono-tabular">toSupabasePayload()</code> ready for PostgreSQL JSONB sync.
-        </p>
       </div>
     </div>
   );

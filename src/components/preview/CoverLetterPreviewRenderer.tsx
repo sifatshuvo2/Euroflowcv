@@ -1,7 +1,6 @@
 import React from 'react';
 import { CVState, FONT_FAMILY_OPTIONS } from '../../types/cv';
 import { renderFormattedBlock } from '../../utils/markdown';
-import { EuropassHeaderBadge } from './EuropassHeaderBadge';
 
 interface CoverLetterPreviewRendererProps {
   state: CVState;
@@ -61,13 +60,6 @@ export const CoverLetterPreviewRenderer: React.FC<CoverLetterPreviewRendererProp
             borderBottom: `2px solid ${accent}`,
           }}
         >
-          {settings.showEuropassBadge && (
-            <EuropassHeaderBadge
-              accentColor={accent}
-              inverted={settings.template === 'modern-header' && headerInk === '#FFFFFF'}
-              compact
-            />
-          )}
           <h1 className="font-display text-2xl font-bold tracking-tight">
             {personal.fullName || 'Your Full Name'}
           </h1>
@@ -104,9 +96,6 @@ export const CoverLetterPreviewRenderer: React.FC<CoverLetterPreviewRendererProp
           style={{ padding: '14mm 16mm 6mm' }}
           className="border-b border-[#CBD5E1]"
         >
-          {settings.showEuropassBadge && (
-            <EuropassHeaderBadge accentColor={accent} compact />
-          )}
           <div className="flex items-baseline justify-between gap-4 flex-wrap">
             <div>
               <h1 className="font-display text-2xl font-bold tracking-tight text-[#141B24]">

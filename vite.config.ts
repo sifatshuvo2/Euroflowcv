@@ -15,9 +15,9 @@ export default defineConfig(() => {
         includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],
         manifest: {
           id: '/',
-          name: 'EuroFlow CV — Europass CV Builder',
-          short_name: 'EuroFlow',
-          description: 'Live Europass CV builder with 4 switchable A4 templates, CEFR language passport, DigComp skills, and PDF export.',
+          name: 'CAREER CANVAS — International Pro CV & Resume Studio',
+          short_name: 'CAREER CANVAS',
+          description: 'International CV & Resume Studio with 32 categorized A4 templates, file upload import, CEFR language passport, and exact A4 PDF export.',
           theme_color: '#FFFFFF',
           background_color: '#F4F6F8',
           display: 'standalone',

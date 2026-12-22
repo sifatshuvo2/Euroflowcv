@@ -18,14 +18,26 @@ export type TemplateId =
   | 'mono-compact'
   | 'metro-right-bar'
   | 'editorial-serif'
-  | 'europass-executive';
+  | 'pro-executive'
+  | 'clean-emerald'
+  | 'sapphire-executive'
+  | 'amber-compact'
+  | 'slate-timeline'
+  | 'pacific-split'
+  | 'berlin-modern'
+  | 'vienna-classic'
+  | 'tokyo-minimal'
+  | 'oxford-academic'
+  | 'toronto-corporate'
+  | 'dublin-tech'
+  | 'stockholm-clean';
 
 export type TemplateCategory =
   | 'all'
-  | 'popular'
   | 'simple'
-  | 'modern'
-  | 'europass'
+  | 'pro'
+  | 'latest'
+  | 'popular'
   | 'photo'
   | 'compact';
 
@@ -39,7 +51,7 @@ export type PhotoShape = 'rounded' | 'square' | 'circle';
 
 export type PhotoFocus = 'top' | 'center' | 'bottom';
 
-export type CEFRLevel = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
+export type LanguageProficiencyLevel = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
 
 export type SectionKey =
   | 'summary'
@@ -54,21 +66,6 @@ export type SectionKey =
   | 'volunteering'
   | 'references';
 
-export type DrivingLicenceCategory =
-  | 'AM'
-  | 'A1'
-  | 'A2'
-  | 'A'
-  | 'B1'
-  | 'B'
-  | 'BE'
-  | 'C1'
-  | 'C'
-  | 'CE'
-  | 'D1'
-  | 'D'
-  | 'DE';
-
 export interface PersonalDetails {
   fullName: string;
   jobTitle: string;
@@ -77,6 +74,7 @@ export interface PersonalDetails {
   photoFocus: PhotoFocus;
   photoZoom?: number; // 1.0 to 1.8
   hidePhoto?: boolean;
+  photoRemoved?: boolean;
   email: string;
   phone: string;
   address: string;
@@ -95,7 +93,6 @@ export interface PersonalDetails {
   website: string;
   behance: string;
   twitter: string;
-  drivingLicences: DrivingLicenceCategory[];
 }
 
 export interface WorkExperienceItem {
@@ -118,7 +115,6 @@ export interface EducationItem {
   startDate: string;
   endDate: string;
   isOngoing: boolean;
-  eqfLevel: string;
   grade: string;
   highlights: string;
 }
@@ -126,11 +122,11 @@ export interface EducationItem {
 export interface ForeignLanguageItem {
   id: string;
   name: string;
-  listening: CEFRLevel;
-  reading: CEFRLevel;
-  spokenInteraction: CEFRLevel;
-  spokenProduction: CEFRLevel;
-  writing: CEFRLevel;
+  listening: LanguageProficiencyLevel;
+  reading: LanguageProficiencyLevel;
+  spokenInteraction: LanguageProficiencyLevel;
+  spokenProduction: LanguageProficiencyLevel;
+  writing: LanguageProficiencyLevel;
 }
 
 export interface LanguagesSection {
@@ -142,7 +138,7 @@ export interface SkillItem {
   id: string;
   name: string;
   category: 'digital' | 'technical' | 'soft';
-  digCompArea?: string;
+  skillDomain?: string;
   level: number; // 1 to 5
 }
 
@@ -247,6 +243,12 @@ export interface SocialAutoPlacePayload {
   skills?: Array<Omit<SkillItem, 'id'>>;
 }
 
+export type PaperFinish = 'crisp' | 'matte';
+
+export type RoleTone = 'international-standard' | 'international-corporate' | 'academic-research';
+
+export type ExportScope = 'cv' | 'cover-letter' | 'both';
+
 export interface ColorZonesConfig {
   primary: string;
   headerBg: string;
@@ -256,8 +258,10 @@ export interface ColorZonesConfig {
 
 export interface CVSettings {
   template: TemplateId;
-  showEuropassBadge: boolean;
+  showHeaderBanner: boolean;
   fontFamily: CVFontFamily;
+  paperFinish?: PaperFinish;
+  roleTone?: RoleTone;
   fontSize: FontScale;
   accentColor: string;
   colorZones?: ColorZonesConfig;
@@ -295,34 +299,9 @@ export interface CVSnapshot {
   state: CVState;
 }
 
-export const DRIVING_LICENCE_OPTIONS: DrivingLicenceCategory[] = [
-  'AM',
-  'A1',
-  'A2',
-  'A',
-  'B1',
-  'B',
-  'BE',
-  'C1',
-  'C',
-  'CE',
-  'D1',
-  'D',
-  'DE',
-];
+export const LANGUAGE_LEVELS: LanguageProficiencyLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
-export const CEFR_LEVELS: CEFRLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
-
-export const EQF_LEVEL_OPTIONS: string[] = [
-  '',
-  'EQF Level 4 (Upper Secondary)',
-  'EQF Level 5 (Short-Cycle Tertiary)',
-  'EQF Level 6 (Bachelor / First Cycle)',
-  'EQF Level 7 (Master / Second Cycle)',
-  'EQF Level 8 (Doctorate / Third Cycle)',
-];
-
-export const DIGCOMP_AREAS: string[] = [
+export const DIGITAL_SKILL_AREAS: string[] = [
   'Information & Data Literacy',
   'Communication & Collaboration',
   'Digital Content Creation',
@@ -337,7 +316,7 @@ export const FONT_FAMILY_OPTIONS: Array<{
 }> = [
   {
     id: 'dm-sans',
-    label: 'DM Sans (Modern Euro)',
+    label: 'DM Sans (Modern Studio)',
     cssValue: '"DM Sans", system-ui, -apple-system, sans-serif',
   },
   {
@@ -358,13 +337,13 @@ export const FONT_FAMILY_OPTIONS: Array<{
 ];
 
 export const ACCENT_PRESETS: Array<{ name: string; hex: string }> = [
-  { name: 'Deep Slate Blue', hex: '#1E3A5F' },
-  { name: 'Deep Teal', hex: '#0F5C6E' },
-  { name: 'Deep Steel', hex: '#243B53' },
-  { name: 'Deep Forest', hex: '#2B4C3F' },
-  { name: 'Europass Blue', hex: '#0E4194' },
-  { name: 'Cyan', hex: '#25B9C5' },
-  { name: 'Amber', hex: '#F5A000' },
+  { name: 'Sea Blue', hex: '#0F4E77' },
+  { name: 'Matcha', hex: '#89A377' },
+  { name: 'Lemonade', hex: '#FBD271' },
+  { name: 'Honey Drizzle', hex: '#E7BD8B' },
+  { name: 'Soft Sky', hex: '#BEE3F8' },
+  { name: 'Soft Mint', hex: '#B8EAD9' },
+  { name: 'Warm Sand', hex: '#F2E2C4' },
 ];
 
 export interface TemplateCatalogItem {
@@ -392,17 +371,17 @@ export const TEMPLATE_CATALOG: TemplateCatalogItem[] = [
     shortName: 'Atlantic Blue',
     name: 'Atlantic Blue',
     uppercaseTitle: 'ATLANTIC BLUE',
-    categories: ['popular', 'modern', 'photo'],
-    categoryLabel: 'Popular · Modern · Photo',
-    subtitle: 'Medium-deep blue left sidebar with framed portrait, CEFR languages & crisp white body.',
+    categories: ['popular', 'latest', 'photo'],
+    categoryLabel: 'Popular · Latest · Photo',
+    subtitle: 'Sea-blue left sidebar with framed portrait, structured languages & crisp white body.',
   },
   {
     id: 'mercury-flow',
     shortName: 'Mercury Flow',
     name: 'Mercury Flow',
     uppercaseTitle: 'MERCURY FLOW',
-    categories: ['popular', 'modern', 'photo'],
-    categoryLabel: 'Popular · Modern · Photo',
+    categories: ['popular', 'latest', 'photo'],
+    categoryLabel: 'Popular · Latest · Photo',
     subtitle: 'Modern editorial header with circular portrait, structured accent lines & 2-column body.',
   },
   {
@@ -410,27 +389,27 @@ export const TEMPLATE_CATALOG: TemplateCatalogItem[] = [
     shortName: 'True Blue',
     name: 'True Blue',
     uppercaseTitle: 'TRUE BLUE',
-    categories: ['popular', 'simple', 'modern'],
-    categoryLabel: 'Popular · Simple',
-    subtitle: 'Structured ATS-friendly executive layout with medium-deep top bar & clean hierarchy.',
+    categories: ['popular', 'simple', 'pro'],
+    categoryLabel: 'Popular · Simple · Pro',
+    subtitle: 'Structured ATS-friendly executive layout with clean top accent bar & crisp hierarchy.',
   },
   {
     id: 'classic-sidebar',
-    shortName: 'Europass Classic',
-    name: 'Europass Classic',
-    uppercaseTitle: 'EUROPASS CLASSIC',
-    categories: ['popular', 'europass', 'photo'],
-    categoryLabel: 'Europass · Photo',
-    subtitle: 'Official-style Europass left sidebar with DOB, driving licence, CEFR grid & DigComp.',
+    shortName: 'Classic Sidebar',
+    name: 'Classic Sidebar',
+    uppercaseTitle: 'CLASSIC SIDEBAR',
+    categories: ['popular', 'pro', 'photo'],
+    categoryLabel: 'Pro · Photo',
+    subtitle: 'Balanced left sidebar with profile details, languages & skills paired with clean narrative column.',
   },
   {
     id: 'modern-header',
-    shortName: 'Europass Modern',
-    name: 'Europass Modern',
-    uppercaseTitle: 'EUROPASS MODERN',
-    categories: ['europass', 'modern', 'photo'],
-    categoryLabel: 'Europass · Modern',
-    subtitle: 'Full-width medium-deep header banner, contact bar, and balanced 2-column Europass layout.',
+    shortName: 'Modern Header',
+    name: 'Modern Header',
+    uppercaseTitle: 'MODERN HEADER',
+    categories: ['pro', 'latest', 'photo'],
+    categoryLabel: 'Pro · Latest',
+    subtitle: 'Full-width header band, contact strip, and balanced two-column modern resume layout.',
   },
   {
     id: 'minimal-corporate',
@@ -446,8 +425,8 @@ export const TEMPLATE_CATALOG: TemplateCatalogItem[] = [
     shortName: 'Classic Portrait',
     name: 'Classic Portrait',
     uppercaseTitle: 'CLASSIC PORTRAIT',
-    categories: ['photo', 'modern'],
-    categoryLabel: 'Photo · Modern',
+    categories: ['photo', 'latest'],
+    categoryLabel: 'Photo · Latest',
     subtitle: 'Portrait-focused two-tone header paired with structured vertical career timeline nodes.',
   },
   {
@@ -455,44 +434,44 @@ export const TEMPLATE_CATALOG: TemplateCatalogItem[] = [
     shortName: 'Tech Matrix',
     name: 'Tech Matrix',
     uppercaseTitle: 'TECH MATRIX',
-    categories: ['modern', 'compact'],
-    categoryLabel: 'Modern · Compact',
-    subtitle: 'Developer & engineering layout featuring a 3-column Technical & DigComp Skill Matrix.',
+    categories: ['latest', 'compact'],
+    categoryLabel: 'Latest · Compact',
+    subtitle: 'Developer & engineering layout featuring a structured 3-column Technical & Digital Skill Matrix.',
   },
   {
     id: 'academic-technical',
     shortName: 'Academic Compact',
     name: 'Academic Compact',
     uppercaseTitle: 'ACADEMIC COMPACT',
-    categories: ['compact', 'europass'],
-    categoryLabel: 'Compact · Europass',
-    subtitle: 'High-density layout prioritizing EQF degrees, research projects, and technical credentials.',
+    categories: ['compact', 'pro'],
+    categoryLabel: 'Compact · Pro',
+    subtitle: 'High-density layout prioritizing degrees, research projects, and technical credentials.',
   },
   {
     id: 'academic-research',
-    shortName: 'Harvard Research',
-    name: 'Harvard Research',
-    uppercaseTitle: 'HARVARD RESEARCH',
-    categories: ['simple', 'europass'],
-    categoryLabel: 'Simple · Europass',
-    subtitle: 'Centered editorial academic CV highlighting EQF education, awards & 5-column CEFR grid.',
+    shortName: 'Academic Centered',
+    name: 'Academic Centered',
+    uppercaseTitle: 'ACADEMIC CENTERED',
+    categories: ['simple', 'pro'],
+    categoryLabel: 'Simple · Pro',
+    subtitle: 'Centered editorial academic CV highlighting education, research awards & languages.',
   },
   {
     id: 'skilled-hospitality',
-    shortName: 'Mobility & Trades',
-    name: 'Mobility & Trades',
-    uppercaseTitle: 'MOBILITY & TRADES',
-    categories: ['europass', 'photo', 'compact'],
-    categoryLabel: 'Europass · Photo',
-    subtitle: 'Top spotlight strip for EU driving licences, spoken languages, and immediate availability.',
+    shortName: 'Operations & Trades',
+    name: 'Operations & Trades',
+    uppercaseTitle: 'OPERATIONS & TRADES',
+    categories: ['pro', 'photo', 'compact'],
+    categoryLabel: 'Pro · Photo',
+    subtitle: 'Top spotlight strip for certifications, spoken languages, and immediate availability.',
   },
   {
     id: 'swiss-grid',
     shortName: 'Swiss Grid',
     name: 'Swiss Grid',
     uppercaseTitle: 'SWISS GRID',
-    categories: ['popular', 'modern', 'simple'],
-    categoryLabel: 'Popular · Modern',
+    categories: ['popular', 'latest', 'simple'],
+    categoryLabel: 'Popular · Latest · Simple',
     subtitle: 'Architectural Swiss typographic layout with bold hairline rules and left date rail.',
   },
   {
@@ -509,17 +488,17 @@ export const TEMPLATE_CATALOG: TemplateCatalogItem[] = [
     shortName: 'Executive Slate',
     name: 'Executive Slate',
     uppercaseTitle: 'EXECUTIVE SLATE',
-    categories: ['popular', 'modern'],
-    categoryLabel: 'Popular · Modern',
-    subtitle: 'Dominant career narrative column paired with a subtle right-hand skills & CEFR rail.',
+    categories: ['popular', 'latest'],
+    categoryLabel: 'Popular · Latest',
+    subtitle: 'Dominant career narrative column paired with a subtle right-hand skills & languages rail.',
   },
   {
     id: 'creative-horizon',
     shortName: 'Creative Horizon',
     name: 'Creative Horizon',
     uppercaseTitle: 'CREATIVE HORIZON',
-    categories: ['modern', 'photo'],
-    categoryLabel: 'Modern · Photo',
+    categories: ['latest', 'photo'],
+    categoryLabel: 'Latest · Photo',
     subtitle: 'Editorial split header with soft tinted backdrop, framed square portrait & asymmetric body.',
   },
   {
@@ -536,9 +515,9 @@ export const TEMPLATE_CATALOG: TemplateCatalogItem[] = [
     shortName: 'Metro Right Bar',
     name: 'Metro Right Bar',
     uppercaseTitle: 'METRO RIGHT BAR',
-    categories: ['modern', 'photo', 'europass'],
-    categoryLabel: 'Modern · Photo · Europass',
-    subtitle: 'Crisp white left narrative balanced by a solid medium-deep colored right profile column.',
+    categories: ['latest', 'photo', 'pro'],
+    categoryLabel: 'Latest · Photo · Pro',
+    subtitle: 'Crisp white left narrative balanced by a clean tinted right profile column.',
   },
   {
     id: 'editorial-serif',
@@ -550,22 +529,129 @@ export const TEMPLATE_CATALOG: TemplateCatalogItem[] = [
     subtitle: 'Timeless publication-grade serif resume with centered double-rule masthead and ATS clarity.',
   },
   {
-    id: 'europass-executive',
-    shortName: 'Europass Executive',
-    name: 'Europass Executive',
-    uppercaseTitle: 'EUROPASS EXECUTIVE',
-    categories: ['europass', 'photo', 'compact'],
-    categoryLabel: 'Europass · Compact',
-    subtitle: 'Executive European format pairing an EU identity strip with structured CEFR & DigComp blocks.',
+    id: 'pro-executive',
+    shortName: 'Pro Executive',
+    name: 'Pro Executive',
+    uppercaseTitle: 'PRO EXECUTIVE',
+    categories: ['pro', 'photo', 'compact'],
+    categoryLabel: 'Pro · Compact',
+    subtitle: 'Modern executive layout pairing a structured identity strip with clear skill and language blocks.',
+  },
+  {
+    id: 'clean-emerald',
+    shortName: 'Clean Emerald',
+    name: 'Clean Emerald',
+    uppercaseTitle: 'CLEAN EMERALD',
+    categories: ['simple', 'popular'],
+    categoryLabel: 'Simple · Clean',
+    subtitle: 'Crisp single-column layout with subtle top emerald accent and high ATS readability.',
+  },
+  {
+    id: 'sapphire-executive',
+    shortName: 'Sapphire Executive',
+    name: 'Sapphire Executive',
+    uppercaseTitle: 'SAPPHIRE EXECUTIVE',
+    categories: ['pro', 'photo', 'popular'],
+    categoryLabel: 'Pro · Executive',
+    subtitle: 'Deep sapphire left sidebar with framed portrait, contact details, and balanced body.',
+  },
+  {
+    id: 'amber-compact',
+    shortName: 'Amber Compact',
+    name: 'Amber Compact',
+    uppercaseTitle: 'AMBER COMPACT',
+    categories: ['latest', 'compact'],
+    categoryLabel: 'Latest · High-Density',
+    subtitle: 'Warm amber high-density engineering layout maximizing content within one crisp A4 page.',
+  },
+  {
+    id: 'slate-timeline',
+    shortName: 'Slate Timeline',
+    name: 'Slate Timeline',
+    uppercaseTitle: 'SLATE TIMELINE',
+    categories: ['simple'],
+    categoryLabel: 'Simple · Timeline',
+    subtitle: 'Single-column structure featuring clean vertical career milestone nodes and date markers.',
+  },
+  {
+    id: 'pacific-split',
+    shortName: 'Pacific Split',
+    name: 'Pacific Split',
+    uppercaseTitle: 'PACIFIC SPLIT',
+    categories: ['pro', 'photo'],
+    categoryLabel: 'Pro · Asymmetric',
+    subtitle: 'Modern asymmetric split header with soft accent tone and structured multi-column sections.',
+  },
+  {
+    id: 'berlin-modern',
+    shortName: 'Berlin Modern',
+    name: 'Berlin Modern',
+    uppercaseTitle: 'BERLIN MODERN',
+    categories: ['latest', 'photo'],
+    categoryLabel: 'Latest · Contemporary',
+    subtitle: 'Contemporary modernist design with architectural rule lines and clean profile rail.',
+  },
+  {
+    id: 'vienna-classic',
+    shortName: 'Vienna Classic',
+    name: 'Vienna Classic',
+    uppercaseTitle: 'VIENNA CLASSIC',
+    categories: ['simple'],
+    categoryLabel: 'Simple · Centered',
+    subtitle: 'Timeless central masthead with refined double rules and balanced serif typography.',
+  },
+  {
+    id: 'tokyo-minimal',
+    shortName: 'Tokyo Minimal',
+    name: 'Tokyo Minimal',
+    uppercaseTitle: 'TOKYO MINIMAL',
+    categories: ['latest', 'compact'],
+    categoryLabel: 'Latest · Minimalist',
+    subtitle: 'Ultra-clean minimalist whitespace, delicate divider borders, and compact skill chips.',
+  },
+  {
+    id: 'oxford-academic',
+    shortName: 'Oxford Academic',
+    name: 'Oxford Academic',
+    uppercaseTitle: 'OXFORD ACADEMIC',
+    categories: ['pro'],
+    categoryLabel: 'Pro · Scholarly',
+    subtitle: 'Scholarly presentation highlighting education, publications, research grants, and peer reviews.',
+  },
+  {
+    id: 'toronto-corporate',
+    shortName: 'Toronto Corporate',
+    name: 'Toronto Corporate',
+    uppercaseTitle: 'TORONTO CORPORATE',
+    categories: ['latest', 'photo'],
+    categoryLabel: 'Latest · Corporate',
+    subtitle: 'Executive two-column with solid right highlight column and clean contact strip.',
+  },
+  {
+    id: 'dublin-tech',
+    shortName: 'Dublin Tech',
+    name: 'Dublin Tech',
+    uppercaseTitle: 'DUBLIN TECH',
+    categories: ['pro', 'compact'],
+    categoryLabel: 'Pro · Engineering',
+    subtitle: 'Developer-optimized sidebar layout with stack callouts, GitHub links, and clean project blocks.',
+  },
+  {
+    id: 'stockholm-clean',
+    shortName: 'Stockholm Clean',
+    name: 'Stockholm Clean',
+    uppercaseTitle: 'STOCKHOLM CLEAN',
+    categories: ['simple', 'compact'],
+    categoryLabel: 'Simple · Nordic',
+    subtitle: 'Scandinavian architectural single column with airy line height and subtle divider lines.',
   },
 ];
 
 export const TEMPLATE_CATEGORIES: Array<{ id: TemplateCategory; label: string }> = [
   { id: 'all', label: 'All Templates' },
-  { id: 'popular', label: 'Popular' },
   { id: 'simple', label: 'Simple' },
-  { id: 'modern', label: 'Modern' },
-  { id: 'europass', label: 'Europass' },
+  { id: 'pro', label: 'Pro' },
+  { id: 'latest', label: 'Latest' },
   { id: 'photo', label: 'Photo' },
   { id: 'compact', label: 'Compact' },
 ];
@@ -574,8 +660,8 @@ export const SECTION_LABELS: Record<SectionKey, string> = {
   summary: 'Professional Summary',
   experience: 'Work Experience',
   education: 'Education & Training',
-  languages: 'Languages (CEFR)',
-  skills: 'Digital & Core Skills',
+  languages: 'Languages',
+  skills: 'Core & Technical Skills',
   projects: 'Projects & Research',
   certifications: 'Certifications',
   awards: 'Honors & Awards',
@@ -596,7 +682,7 @@ export interface RolePreset {
   label: string;
   description: string;
   template: TemplateId;
-  showEuropassBadge: boolean;
+  showHeaderBanner: boolean;
   accentColor: string;
   sectionOrder: SectionKey[];
   hintJobTitle: string;
@@ -605,11 +691,11 @@ export interface RolePreset {
 export const ROLE_PRESETS: RolePreset[] = [
   {
     id: 'europe-visa',
-    label: 'Europe Work / Visa',
-    description: 'Official Europass layout with CEFR languages, nationality, DOB, and work history upfront.',
+    label: 'Global Career & Relocation',
+    description: 'Clean sidebar layout with languages, personal details, and work history upfront.',
     template: 'classic-sidebar',
-    showEuropassBadge: true,
-    accentColor: '#0E4194',
+    showHeaderBanner: false,
+    accentColor: '#0F4E77',
     sectionOrder: [
       'summary',
       'experience',
@@ -623,15 +709,15 @@ export const ROLE_PRESETS: RolePreset[] = [
       'volunteering',
       'references',
     ],
-    hintJobTitle: 'Operations & EU Compliance Specialist',
+    hintJobTitle: 'Operations & Compliance Specialist',
   },
   {
     id: 'study-abroad',
-    label: 'Study Abroad / Europass',
-    description: 'Prioritizes EQF degrees, research projects, publications, awards, and CEFR language grid.',
+    label: 'Academic & Research',
+    description: 'Prioritizes degrees, research projects, publications, awards, and languages.',
     template: 'academic-research',
-    showEuropassBadge: true,
-    accentColor: '#2B4C3F',
+    showHeaderBanner: false,
+    accentColor: '#89A377',
     sectionOrder: [
       'summary',
       'education',
@@ -652,8 +738,8 @@ export const ROLE_PRESETS: RolePreset[] = [
     label: 'Corporate / Management',
     description: 'Executive ATS-clean hierarchy highlighting leadership impact and measurable KPIs.',
     template: 'atlantic-blue',
-    showEuropassBadge: false,
-    accentColor: '#1E3A5F',
+    showHeaderBanner: false,
+    accentColor: '#0F4E77',
     sectionOrder: [
       'summary',
       'experience',
@@ -672,10 +758,10 @@ export const ROLE_PRESETS: RolePreset[] = [
   {
     id: 'it-tech',
     label: 'IT & Tech',
-    description: 'Developer-focused Skill Matrix showcasing technical stack, DigComp skills, and GitHub projects.',
+    description: 'Developer-focused Skill Matrix showcasing technical stack, digital skills, and GitHub projects.',
     template: 'it-skill-matrix',
-    showEuropassBadge: false,
-    accentColor: '#0F5C6E',
+    showHeaderBanner: false,
+    accentColor: '#89A377',
     sectionOrder: [
       'summary',
       'skills',
@@ -693,11 +779,11 @@ export const ROLE_PRESETS: RolePreset[] = [
   },
   {
     id: 'skilled-trades',
-    label: 'Skilled Trades & Hospitality',
-    description: 'Highlights EU driving licence categories, practical certifications, languages, and availability.',
+    label: 'Operations & Hospitality',
+    description: 'Highlights practical certifications, hands-on experience, languages, and availability.',
     template: 'skilled-hospitality',
-    showEuropassBadge: true,
-    accentColor: '#1E3A5F',
+    showHeaderBanner: false,
+    accentColor: '#E7BD8B',
     sectionOrder: [
       'summary',
       'experience',
