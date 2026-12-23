@@ -159,20 +159,20 @@ const DANGEROUS_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 export const DEFAULT_BRAND_CONFIG: BrandConfig = {
   appNamePrefix: 'CareerCanvas',
   firstLetter: 'C',
-  firstLetterColor: '#0F4E77',
+  firstLetterColor: '#2B207E',
   middleText: 'areer',
   secondLetter: 'C',
-  secondLetterColor: '#89A377',
+  secondLetterColor: '#D74043',
   endText: 'anvas',
   footerAttribution: 'Web Page Creator: Shikkat Hossain Shuvo | Powered By: Sanaf Creative',
 };
 
 export const DEFAULT_PALETTE_TOKENS: PaletteTokens = {
-  seaBlue: '#0F4E77',
-  lemonade: '#FBD271',
-  matcha: '#89A377',
-  honeyDrizzle: '#E7BD8B',
-  coffeeGrounds: '#372516',
+  seaBlue: '#D74043',
+  lemonade: '#6D428F',
+  matcha: '#6D428F',
+  honeyDrizzle: '#FCFBF5',
+  coffeeGrounds: '#2B207E',
 };
 
 export const DEFAULT_SUMMARY_PRESETS: SummarySuggestion[] = [

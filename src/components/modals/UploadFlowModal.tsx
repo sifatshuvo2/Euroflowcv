@@ -231,23 +231,31 @@ export const UploadFlowModal: React.FC<UploadFlowModalProps> = ({
           onClick={resetAllAndClose}
         >
           <div
-            className="w-full max-w-md h-full bg-white border-l border-[#CBD5E1] shadow-[0_24px_60px_rgba(15,23,42,0.22)] flex flex-col"
+            style={
+              {
+                '--plate-c1': '#4B3B78',
+                '--plate-c2': '#D74043',
+                '--plate-c3': '#2B207E',
+              } as React.CSSProperties
+            }
+            className="drawer-rim-plate w-full max-w-md h-full"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Drawer Header */}
-            <div className="px-5 py-4 border-b border-[#E2E8F0] flex items-center justify-between gap-3 bg-[#F8FAFC]">
+            <div className="drawer-rim-plate-inner">
+            {/* Cohesive Slate-Plum Drawer Header */}
+            <div className="px-5 py-4 border-b border-white/15 flex items-center justify-between gap-3 bg-gradient-to-r from-[#2B207E] via-[#4B3B78] to-[#6D428F]">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-9 h-9 rounded-xl bg-[#F5A000]/20 border border-[#F5A000]/50 flex items-center justify-center shrink-0">
-                  <Upload className="w-4 h-4 text-[#0F172A]" />
+                <div className="w-9 h-9 rounded-[10px] bg-white/18 border border-white/30 flex items-center justify-center shrink-0">
+                  <Upload className="w-4 h-4 text-white" />
                 </div>
                 <div className="min-w-0">
                   <h2
                     id="upload-drawer-title"
-                    className="font-display text-base font-bold text-[#1E3A5F] truncate"
+                    className="font-display text-base font-bold text-white truncate"
                   >
                     Upload File
                   </h2>
-                  <p className="text-xs text-[#64748B] truncate">
+                  <p className="text-xs text-white/85 truncate">
                     Select a file type to import into CareerCanvas
                   </p>
                 </div>
@@ -255,7 +263,7 @@ export const UploadFlowModal: React.FC<UploadFlowModalProps> = ({
               <button
                 type="button"
                 onClick={resetAllAndClose}
-                className="w-8 h-8 rounded-lg border border-[#CBD5E1] bg-white text-[#4A5568] hover:text-[#0F172A] hover:bg-[#F1F5F9] flex items-center justify-center cursor-pointer shrink-0"
+                className="w-8 h-8 rounded-[9px] bg-white/15 border border-white/25 text-white hover:bg-white/25 flex items-center justify-center cursor-pointer shrink-0 transition-colors"
                 aria-label="Close upload drawer"
               >
                 <X className="w-4 h-4" />
@@ -316,6 +324,7 @@ export const UploadFlowModal: React.FC<UploadFlowModalProps> = ({
               <p className="text-[11px] text-[#64748B] text-center">
                 100% browser-side processing — your files stay private on your device.
               </p>
+            </div>
             </div>
           </div>
         </div>
@@ -494,7 +503,7 @@ export const UploadFlowModal: React.FC<UploadFlowModalProps> = ({
                           aria-hidden="true"
                           className="pointer-events-none chevron-pill absolute right-1.5 h-6 w-6 rounded-md inline-flex items-center justify-center"
                         >
-                          <ChevronDown className="w-3.5 h-3.5 text-[#1C1712]" />
+                          <ChevronDown className="w-3.5 h-3.5 text-[#2B207E]" />
                         </span>
                       </div>
                     </div>

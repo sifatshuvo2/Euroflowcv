@@ -295,21 +295,32 @@ export const DocumentScannerModal: React.FC<DocumentScannerModalProps> = ({
       aria-labelledby="ocr-scanner-title"
       className="no-print fixed inset-0 z-50 flex items-center justify-center bg-[#1E3A5F]/45 backdrop-blur-[1px] p-3 sm:p-5"
     >
-      <div className="w-full max-w-3xl max-h-[92vh] flex flex-col rounded-xl border border-[#CBD5E1] bg-white shadow-2xl overflow-hidden">
-        {/* Modal Header */}
-        <div className="px-5 py-4 border-b border-[#CBD5E1] flex items-center justify-between gap-4 bg-white">
+      <div
+        style={
+          {
+            '--plate-c1': '#1D5F7A',
+            '--plate-c2': '#2B207E',
+            '--plate-c3': '#D74043',
+            '--plate-radius': '20px',
+          } as React.CSSProperties
+        }
+        className="modal-rim-plate w-full max-w-3xl max-h-[92vh]"
+      >
+        <div className="modal-rim-plate-inner">
+        {/* Cohesive Modal Header */}
+        <div className="px-5 py-4 border-b border-white/15 flex items-center justify-between gap-4 bg-gradient-to-r from-[#1D5F7A] via-[#283B7C] to-[#2B207E] text-white">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-lg bg-[#E6F7F8] border border-[#25B9C5]/40 flex items-center justify-center text-[#0F5C6E]">
+            <div className="w-9 h-9 rounded-[10px] bg-white/18 border border-white/30 flex items-center justify-center text-white shrink-0">
               <FileScan className="w-5 h-5" />
             </div>
             <div>
               <h2
                 id="ocr-scanner-title"
-                className="font-display text-base font-bold text-[#1E3A5F]"
+                className="font-display text-base font-bold text-white"
               >
                 Scan NID / Passport &amp; Import CV
               </h2>
-              <p className="text-xs text-[#64748B]">
+              <p className="text-xs text-white/85">
                 Choose NID card OCR, Passport MRZ reader, or upload a saved PDF / DOC CV to render into your template.
               </p>
             </div>
@@ -317,10 +328,10 @@ export const DocumentScannerModal: React.FC<DocumentScannerModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-[#64748B] hover:bg-[#E2E6EC] hover:text-[#141B24] cursor-pointer"
+            className="w-8 h-8 rounded-[9px] bg-white/15 border border-white/25 text-white hover:bg-white/25 flex items-center justify-center cursor-pointer transition-colors shrink-0"
             aria-label="Close scanner"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
@@ -574,7 +585,7 @@ export const DocumentScannerModal: React.FC<DocumentScannerModalProps> = ({
                                 onChange={(e) =>
                                   setDocumentType(e.target.value as 'Passport' | 'NID')
                                 }
-                                className="appearance-none text-[11px] font-medium text-[#1C1712] bg-[#FAF9F4] border border-[var(--border-warm)] rounded pl-1.5 pr-6 py-0.5 cursor-pointer"
+                                className="appearance-none text-[11px] font-medium text-[#2B207E] bg-[#FCFBF5] border border-[var(--border-warm)] rounded pl-1.5 pr-6 py-0.5 cursor-pointer"
                               >
                                 <option value="NID">NID</option>
                                 <option value="Passport">Passport</option>
@@ -583,7 +594,7 @@ export const DocumentScannerModal: React.FC<DocumentScannerModalProps> = ({
                                 aria-hidden="true"
                                 className="pointer-events-none chevron-pill absolute right-0.5 h-4 w-4 rounded-[4px] inline-flex items-center justify-center"
                               >
-                                <ChevronDown className="w-2.5 h-2.5 text-[#1C1712]" />
+                                <ChevronDown className="w-2.5 h-2.5 text-[#2B207E]" />
                               </span>
                             </div>
                           )}
@@ -867,7 +878,7 @@ export const DocumentScannerModal: React.FC<DocumentScannerModalProps> = ({
                           aria-hidden="true"
                           className="pointer-events-none chevron-pill absolute right-1.5 h-6 w-6 rounded-md inline-flex items-center justify-center"
                         >
-                          <ChevronDown className="w-3.5 h-3.5 text-[#1C1712]" />
+                          <ChevronDown className="w-3.5 h-3.5 text-[#2B207E]" />
                         </span>
                       </div>
                     </div>
@@ -963,6 +974,7 @@ export const DocumentScannerModal: React.FC<DocumentScannerModalProps> = ({
               </div>
             </>
           )}
+        </div>
         </div>
       </div>
     </div>

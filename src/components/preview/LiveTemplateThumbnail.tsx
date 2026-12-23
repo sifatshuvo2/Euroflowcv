@@ -220,7 +220,7 @@ export const LiveTemplateThumbnail: React.FC<LiveTemplateThumbnailProps> = React
         className={`relative w-full aspect-[210/297] overflow-hidden bg-white select-none pointer-events-none ${
           flush
             ? ''
-            : 'rounded-[3px] border border-[#1C1712]/18 shadow-[0_2px_8px_rgba(28,23,18,0.1)]'
+            : 'rounded-[2px] border border-[#2B207E]/18 shadow-[0_2px_8px_rgba(43,32,126,0.1)]'
         }`}
       >
         <div

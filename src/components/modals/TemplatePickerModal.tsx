@@ -89,26 +89,35 @@ export const TemplatePickerModal: React.FC<TemplatePickerModalProps> = ({
       aria-modal="true"
       aria-labelledby="template-picker-modal-title"
       onClick={onClose}
-      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-[#2B3221]/45 backdrop-blur-[4px] p-3 sm:p-6 overflow-y-auto"
+      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-[#2B207E]/45 backdrop-blur-[4px] p-3 sm:p-6 overflow-y-auto"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="modal-slide-right w-full max-w-5xl rounded-[20px] border border-[var(--border-warm)] ef-workspace shadow-[0_24px_60px_rgba(28,23,18,0.2)] overflow-hidden my-auto max-h-[92vh] flex flex-col"
+        style={
+          {
+            '--plate-c1': '#D74043',
+            '--plate-c2': '#2B207E',
+            '--plate-c3': '#6D428F',
+            '--plate-radius': '20px',
+          } as React.CSSProperties
+        }
+        className="modal-rim-plate w-full max-w-5xl my-auto max-h-[92vh]"
       >
-        {/* Light-Olive Frosted Header */}
-        <div className="bg-gradient-to-b from-[#DFE8CE] to-[#EDF2E3] border-b border-[var(--border-warm)] px-5 sm:px-6 py-4 flex items-center justify-between gap-4">
+        <div className="modal-rim-plate-inner">
+        {/* Cohesive Coral-Indigo Header */}
+        <div className="bg-gradient-to-r from-[#2B207E] via-[#6D428F] to-[#D74043] border-b border-white/15 px-5 sm:px-6 py-4 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-xl btn-mb-sea flex items-center justify-center shrink-0">
-              <LayoutTemplate className="w-4 h-4 text-[#FBD271]" />
+            <div className="w-9 h-9 rounded-[10px] bg-white/18 border border-white/30 flex items-center justify-center shrink-0">
+              <LayoutTemplate className="w-4 h-4 text-white" />
             </div>
             <div className="min-w-0">
               <h2
                 id="template-picker-modal-title"
-                className="font-display text-base sm:text-lg font-bold text-[#1C1712] tracking-tight truncate"
+                className="font-display text-base sm:text-lg font-bold text-white tracking-tight truncate"
               >
                 Choose a FlowCV-Style Template
               </h2>
-              <p className="text-xs text-[#3A352D] truncate">
+              <p className="text-xs text-white/85 truncate">
                 True-to-scale miniature previews populated with your live CV data — click any layout to apply instantly.
               </p>
             </div>
@@ -117,7 +126,7 @@ export const TemplatePickerModal: React.FC<TemplatePickerModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="btn-mb-slate rounded-xl p-2 cursor-pointer shrink-0"
+            className="w-8 h-8 rounded-[9px] bg-white/15 border border-white/25 text-white hover:bg-white/25 flex items-center justify-center cursor-pointer shrink-0 transition-colors"
             aria-label="Close Template Gallery"
           >
             <X className="w-5 h-5" />
@@ -125,7 +134,7 @@ export const TemplatePickerModal: React.FC<TemplatePickerModalProps> = ({
         </div>
 
         {/* Category Filter Bar + Instant Accent Swatch Strip */}
-        <div className="bg-[#EBF0E0] border-b border-[var(--border-warm)] px-5 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="bg-[#FCFBF5] border-b border-[var(--border-warm)] px-5 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="overflow-x-auto no-scrollbar -mx-1 px-1">
             <div className="ef-subplate-gray rounded-[14px] p-1 flex items-center gap-1 min-w-max sm:min-w-0 sm:flex-wrap">
               {TEMPLATE_CATEGORIES.map((cat) => {
@@ -138,13 +147,13 @@ export const TemplatePickerModal: React.FC<TemplatePickerModalProps> = ({
                     className={`h-8 inline-flex items-center justify-center gap-1.5 px-3 rounded-[10px] text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                       active
                         ? 'btn-mb-lemon'
-                        : 'text-[#3A352D] hover:text-[#1C1712] hover:bg-white/55 border border-transparent'
+                        : 'text-[#544B7D] hover:text-[#2B207E] hover:bg-white/55 border border-transparent'
                     }`}
                   >
                     <span>{cat.label}</span>
                     <span
                       className={`font-mono-tabular text-[11px] ${
-                        active ? 'text-[#1C1712]' : 'text-[#3A352D]'
+                        active ? 'text-[#2B207E]' : 'text-[#544B7D]'
                       }`}
                     >
                       {categoryCounts[cat.id]}
@@ -158,7 +167,7 @@ export const TemplatePickerModal: React.FC<TemplatePickerModalProps> = ({
           {/* Live Accent Swatches + Custom Color button directly below */}
           <div className="flex flex-col sm:items-end gap-1.5 shrink-0">
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-[11px] font-bold text-[#3A352D] mr-1 whitespace-nowrap">Accent:</span>
+              <span className="text-[11px] font-bold text-[#544B7D] mr-1 whitespace-nowrap">Accent:</span>
               {ACCENT_PRESETS.map((preset) => {
                 const active =
                   state.settings.accentColor.toLowerCase() === preset.hex.toLowerCase();
@@ -172,7 +181,7 @@ export const TemplatePickerModal: React.FC<TemplatePickerModalProps> = ({
                     aria-label={`Set accent color to ${preset.name}`}
                     className={`w-6 h-6 rounded-full border-2 transition-transform cursor-pointer flex items-center justify-center shrink-0 ${
                       active
-                        ? 'border-[#1C1712] scale-110 shadow-[0_0_0_2px_rgba(124,152,102,0.45)]'
+                        ? 'border-[#2B207E] scale-110 shadow-[0_0_0_2px_rgba(109,66,143,0.45)]'
                         : 'border-white/90 shadow-xs hover:scale-105'
                     }`}
                     style={{ backgroundColor: preset.hex }}
@@ -188,12 +197,12 @@ export const TemplatePickerModal: React.FC<TemplatePickerModalProps> = ({
               className="btn-mb-slate h-7 inline-flex items-center gap-1.5 rounded-lg px-2.5 text-[11px] font-bold cursor-pointer self-start sm:self-end"
             >
               <span
-                className="w-3.5 h-3.5 rounded-[3px] border border-[#1C1712]/25 shrink-0"
+                className="w-3.5 h-3.5 rounded-[3px] border border-[#2B207E]/25 shrink-0"
                 style={{ backgroundColor: state.settings.accentColor }}
               />
-              <Pipette className="w-3 h-3 text-[#1C1712] shrink-0" />
+              <Pipette className="w-3 h-3 text-[#2B207E] shrink-0" />
               <span>Custom Color</span>
-              <span className="font-mono-tabular text-[10px] text-[#3A352D] uppercase">
+              <span className="font-mono-tabular text-[10px] text-[#544B7D] uppercase">
                 {state.settings.accentColor}
               </span>
             </button>
@@ -213,10 +222,10 @@ export const TemplatePickerModal: React.FC<TemplatePickerModalProps> = ({
                       onClick={() => handlePick(tpl.id)}
                       aria-pressed={active}
                       aria-label={tpl.shortName}
-                      className={`w-full overflow-hidden rounded-[3px] border p-0 bg-white cursor-pointer ${
+                      className={`w-full overflow-hidden rounded-[2px] border p-0 bg-white cursor-pointer ${
                         active
-                          ? 'border-[#5F794B] ring-2 ring-[#7C9866]/50'
-                          : 'border-[#1C1712]/18 hover:border-[#1D5F7A]/65'
+                          ? 'border-[#6D428F] ring-2 ring-[#6D428F]/45'
+                          : 'border-[#2B207E]/18 hover:border-[#6D428F]/65'
                       }`}
                     >
                       <LiveTemplateThumbnail templateId={tpl.id} state={state} flush />
@@ -224,7 +233,7 @@ export const TemplatePickerModal: React.FC<TemplatePickerModalProps> = ({
                   </div>
                   <span
                     className={`mt-2 block w-full text-center text-xs font-bold whitespace-nowrap overflow-hidden text-ellipsis ${
-                      active ? 'text-[#2D4D24]' : 'text-[#1C1712]'
+                      active ? 'text-[#6D428F]' : 'text-[#2B207E]'
                     }`}
                   >
                     {tpl.shortName}
@@ -236,10 +245,10 @@ export const TemplatePickerModal: React.FC<TemplatePickerModalProps> = ({
         </div>
 
         {/* Clean Footer */}
-        <div className="bg-gradient-to-b from-[#EDF2E3] to-[#E2EBD1] border-t border-[var(--border-warm)] px-5 sm:px-6 py-3 flex items-center justify-between gap-3">
-          <span className="text-xs text-[#3A352D]">
-            Showing <strong className="text-[#1C1712] font-mono-tabular">{visibleTemplates.length}</strong> of{' '}
-            <strong className="text-[#1C1712] font-mono-tabular">{activeCatalog.length}</strong> live editable A4 templates
+        <div className="bg-gradient-to-b from-[#FCFBF5] to-[#F2ECF8] border-t border-[var(--border-warm)] px-5 sm:px-6 py-3 flex items-center justify-between gap-3">
+          <span className="text-xs text-[#544B7D]">
+            Showing <strong className="text-[#2B207E] font-mono-tabular">{visibleTemplates.length}</strong> of{' '}
+            <strong className="text-[#2B207E] font-mono-tabular">{activeCatalog.length}</strong> live editable A4 templates
           </span>
           <button
             type="button"
@@ -248,6 +257,7 @@ export const TemplatePickerModal: React.FC<TemplatePickerModalProps> = ({
           >
             Done
           </button>
+        </div>
         </div>
       </div>
 

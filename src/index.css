@@ -9,40 +9,74 @@
 
 :root {
   color-scheme: light;
-  /* Eye-Comfort Light Olive to Warm Off-White Palette */
-  --bg-olive-top: #D9E4C5;
-  --bg-olive-mid: #E7ECD9;
-  --bg-warm-bottom: #F9F8F3;
-  --bg-card-top: #D4E2BF;
-  --bg-card-bottom: #FAF9F4;
-  --bg-workspace: #ECEFE2;
-  --bg-card: #FAF9F4;
-  --bg-subtle: #EFF2E6;
-  --bg-inset: #E8EDD9;
+
+  /* Strict Huemint Editorial Architectural Tokens */
+  --hm-canvas: #FFFFF6;
+  --hm-surface: #FCFBF5;
+  --hm-surface-subtle: #F7F5EE;
+  --hm-surface-inset: #F3EFF8;
+  --hm-desk: #F4F2EA;
+  --hm-border: rgba(109, 66, 143, 0.22);
+  --hm-border-strong: rgba(109, 66, 143, 0.36);
+  --hm-border-soft: rgba(109, 66, 143, 0.14);
+  --hm-ink: #2B207E;
+  --hm-ink-muted: #544B7D;
+  --hm-plum: #6D428F;
+  --hm-plum-deep: #563274;
+  --hm-plum-soft: #F2ECF8;
+  --hm-coral: #D74043;
+  --hm-coral-deep: #BC3033;
+
+  /* Concentric Radius Scale (r_inner = r_outer - padding) */
+  --radius-outer: 16px;
+  --radius-mid: 12px;
+  --radius-inner: 9px;
+  --radius-chip: 6px;
+  --radius-paper: 2px;
+
+  /* Backwards-compatible semantic variable aliases */
+  --bg-olive-top: var(--hm-canvas);
+  --bg-olive-mid: var(--hm-canvas);
+  --bg-warm-bottom: var(--hm-canvas);
+  --bg-card-top: var(--hm-surface);
+  --bg-card-bottom: var(--hm-surface);
+  --bg-workspace: var(--hm-canvas);
+  --bg-card: var(--hm-surface);
+  --bg-subtle: var(--hm-surface-subtle);
+  --bg-inset: var(--hm-surface-inset);
   --bg-input: #FFFFFF;
-  --bg-desk: #E2E8D4;
+  --bg-desk: var(--hm-desk);
 
-  /* Fine Hairline Borders & High-Contrast Espresso Ink (Zero Eye Strain) */
-  --border-warm: rgba(98, 118, 72, 0.28);
-  --border-soft: rgba(98, 118, 72, 0.16);
-  --border-hairline: rgba(28, 23, 18, 0.1);
-  --ink-primary: #1C1712;
-  --ink-slate: #3A352D;
-  --ink-amber: #1D5F7A;
-  --ink-muted: #3A352D;
+  --border-warm: var(--hm-border);
+  --border-soft: var(--hm-border-soft);
+  --border-hairline: rgba(43, 32, 126, 0.1);
+  --ink-primary: var(--hm-ink);
+  --ink-slate: var(--hm-ink-muted);
+  --ink-amber: var(--hm-plum);
+  --ink-muted: var(--hm-ink-muted);
 
-  /* Brand & Accent Tokens */
-  --brand-sea: #1D5F7A;
-  --brand-sea-glow: #2B7A9B;
-  --brand-lemon: #E6ECCB;
-  --brand-matcha: #C7D5AE;
-  --brand-moss: #5A7447;
-  --brand-honey: #ECD7BC;
-  --brand-coffee: #1C1712;
+  --brand-sea: var(--hm-coral);
+  --brand-sea-glow: #E25255;
+  --brand-lemon: var(--hm-plum);
+  --brand-matcha: var(--hm-plum);
+  --brand-moss: var(--hm-plum-deep);
+  --brand-honey: var(--hm-surface-subtle);
+  --brand-coffee: var(--hm-ink);
 
-  /* Subtle Ambient Paper Elevation */
-  --shadow-paper: 0 2px 10px rgba(28, 23, 18, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.78);
-  --shadow-paper-lift: 0 10px 24px rgba(28, 23, 18, 0.11), inset 0 1px 0 rgba(255, 255, 255, 0.88);
+  /* Layered Architectural Paper Elevation */
+  --shadow-paper:
+    0 1px 2px rgba(43, 32, 126, 0.04),
+    0 4px 12px rgba(43, 32, 126, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --shadow-paper-lift:
+    0 2px 4px rgba(43, 32, 126, 0.05),
+    0 12px 26px rgba(43, 32, 126, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+
+  /* Motion Tokens */
+  --ease-architectural: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-press: 120ms;
+  --duration-switch: 240ms;
 }
 
 @layer base {
@@ -52,9 +86,8 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    background: linear-gradient(180deg, var(--bg-olive-top) 0%, var(--bg-olive-mid) 44%, var(--bg-warm-bottom) 100%);
-    background-attachment: fixed;
-    color: var(--ink-primary);
+    background-color: var(--hm-canvas);
+    color: var(--hm-ink);
   }
 
   body {
@@ -75,125 +108,206 @@
     font-variant-numeric: tabular-nums;
   }
 
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
   button:focus-visible,
   a:focus-visible,
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible {
-    outline: 2px solid var(--brand-sea);
+    outline: 2px solid var(--hm-plum);
     outline-offset: 2px;
   }
 }
 
 /* =========================================================================
-   EDITORIAL LIGHT OLIVE -> WARM OFF-WHITE SURFACE SYSTEM
-   Subtle, readable gradients — zero heavy dark bottoms behind text
+   CAREERCANVAS ARCHITECTURAL SURFACE SYSTEM (HUEMINT #FFFFF6 / #FCFBF5)
    ========================================================================= */
 
-/* Main Eye-Comfort Light Olive -> Warm Off-White Canvas */
 .ef-workspace {
-  background: linear-gradient(180deg, #D9E4C5 0%, #E7ECD9 42%, #F9F8F3 100%);
-  color: var(--ink-primary);
+  background-color: var(--hm-canvas);
+  color: var(--hm-ink);
 }
 
-/* Soft Warm-Olive Atelier Desk Backing for Floating Physical A4 Sheet */
+/* Subtle architectural drafting desk backing for the floating A4 sheet */
 .atelier-desk {
-  background-color: #E3E9D6;
+  background-color: var(--hm-desk);
   background-image:
-    radial-gradient(rgba(28, 23, 18, 0.065) 1px, transparent 1px),
-    linear-gradient(180deg, #DCE6CA 0%, #F1F2EA 100%);
-  background-size: 20px 20px, 100% 100%;
+    radial-gradient(rgba(43, 32, 126, 0.055) 1px, transparent 1px);
+  background-size: 20px 20px;
 }
 
-/* Base Cards / Containers — Soft Top-to-Bottom Light Olive to Warm Off-White */
+/* Surface / Card Plates — #FCFBF5 with 1px royal-plum hairline + layered paper shadow */
 .ef-card,
 .bento-plate {
-  background: linear-gradient(180deg, #E2EBD1 0%, #F2F5EA 42%, #FAF9F4 100%);
-  border-color: rgba(110, 128, 79, 0.28);
-  color: var(--ink-primary);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    0 3px 12px rgba(28, 23, 18, 0.06);
+  background-color: var(--hm-surface);
+  border-color: var(--hm-border);
+  color: var(--hm-ink);
+  box-shadow: var(--shadow-paper);
 }
 
 .ef-subtle {
-  background: linear-gradient(180deg, #E8EFE0 0%, #F7F6F0 100%);
-  border-color: rgba(110, 128, 79, 0.24);
-  color: var(--ink-primary);
+  background-color: var(--hm-surface-subtle);
+  border-color: var(--hm-border-soft);
+  color: var(--hm-ink);
 }
 
 .ef-inset {
-  background: #F4F6EE;
-  border-color: rgba(110, 128, 79, 0.26);
-  color: var(--ink-primary);
-  box-shadow: inset 0 1px 2px rgba(28, 23, 18, 0.05);
+  background-color: var(--hm-surface-inset);
+  border-color: var(--hm-border);
+  color: var(--hm-ink);
+  box-shadow: inset 0 1px 2px rgba(43, 32, 126, 0.06);
 }
 
-/* Recessed Sub-plate Rail behind Grouped Controls (radius set via Tailwind for concentric nesting) */
+/* Concentric recessed sub-plate rails behind segmented tabs & controls */
 .ef-subplate-gray {
-  background: linear-gradient(180deg, #DCE5CB 0%, #EAEFE0 100%);
-  border: 1px solid rgba(102, 120, 74, 0.26);
+  background-color: var(--hm-surface-inset);
+  border: 1px solid var(--hm-border);
   box-shadow:
-    inset 0 1px 2px rgba(28, 23, 18, 0.06),
-    0 1px 0 rgba(255, 255, 255, 0.7);
+    inset 0 1px 2px rgba(43, 32, 126, 0.06),
+    0 1px 0 rgba(255, 255, 255, 0.85);
 }
 
 .ef-subplate-honey {
-  background: linear-gradient(180deg, #F5EAD8 0%, #FBF7F0 100%);
-  border: 1px solid rgba(186, 145, 96, 0.34);
+  background-color: var(--hm-surface-subtle);
+  border: 1px solid var(--hm-border);
 }
 
 .ef-subplate-lemon {
-  background: linear-gradient(180deg, #E6ECCB 0%, #F7F9EC 100%);
-  border: 1px solid rgba(154, 168, 102, 0.44);
+  background-color: var(--hm-plum-soft);
+  border: 1px solid var(--hm-border-strong);
 }
 
 .ef-subplate-mint {
-  background: linear-gradient(180deg, #E4ECD4 0%, #F6F8F1 100%);
-  border: 1px solid rgba(110, 136, 86, 0.32);
+  background-color: var(--hm-plum-soft);
+  border: 1px solid var(--hm-border);
 }
 
-/* Uniform muted chip for Core Skills & Languages tags (#F7F6F0 + #1C1712) */
+/* Subtle slow-moving rim-light sweep around the CareerCanvas brand mark */
+@keyframes brandRimSweep {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.brand-rim-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 2px;
+  border-radius: 11px;
+  background: linear-gradient(
+    120deg,
+    #2B207E 0%,
+    #6D428F 28%,
+    #D74043 52%,
+    #FFFFF6 66%,
+    #6D428F 82%,
+    #2B207E 100%
+  );
+  background-size: 320% 320%;
+  animation: brandRimSweep 5.5s linear infinite;
+  box-shadow:
+    0 2px 8px rgba(109, 66, 143, 0.18),
+    0 0 0 1px rgba(43, 32, 126, 0.08);
+  transition: transform var(--duration-press) var(--ease-architectural), box-shadow 160ms ease;
+}
+
+.brand-rim-wrap:hover {
+  box-shadow:
+    0 4px 14px rgba(109, 66, 143, 0.24),
+    0 0 0 1px rgba(215, 64, 67, 0.2);
+}
+
+.brand-rim-wrap:active {
+  transform: translateY(1px) scale(0.985);
+}
+
+.brand-rim-inner {
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 11px;
+  border-radius: 9px; /* Concentric: 11px - 2px */
+  background-color: var(--hm-canvas);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96);
+}
+
+@keyframes typewriterCaretBlink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+.typewriter-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin-left: 1.5px;
+  border-radius: 1px;
+  background-color: var(--hm-coral);
+  vertical-align: -0.14em;
+  animation: typewriterCaretBlink 0.9s steps(1, end) infinite;
+}
+
+/* Uniform muted chip for Core Skills & Languages tags */
 .chip-muted {
-  background: #F7F6F0;
-  border: 1px solid #96AB86;
-  color: #1C1712;
-  box-shadow: 0 1px 2px rgba(28, 23, 18, 0.04);
-  transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
+  background-color: var(--hm-surface);
+  border: 1px solid var(--hm-border);
+  color: var(--hm-ink);
+  box-shadow: 0 1px 2px rgba(43, 32, 126, 0.04);
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    transform var(--duration-press) var(--ease-architectural);
 }
 
 .chip-muted:hover {
-  background: #FFFFFF;
-  border-color: #6F8B59;
+  background-color: var(--hm-plum-soft);
+  border-color: var(--hm-plum);
   transform: translateY(-0.5px);
 }
 
-/* Standardized inset warm-tan rounded chevron pill (#E8CFAF to #D9B78E, #1C1712 chevron) */
+/* Standardized inset dropdown chevron pill — uniform #2B207E deep indigo ink */
 .chevron-pill {
-  background: linear-gradient(180deg, #E8CFAF 0%, #D9B78E 100%);
-  border: 1px solid #BFA079;
-  color: #1C1712;
+  background: linear-gradient(180deg, #FBF9FD 0%, #EDE7F4 100%);
+  border: 1px solid rgba(109, 66, 143, 0.28);
+  color: var(--hm-ink);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.56),
-    0 1px 2px rgba(28, 23, 18, 0.08);
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 1px 2px rgba(43, 32, 126, 0.08);
   transition:
-    transform 120ms cubic-bezier(0.16, 1, 0.3, 1),
-    filter 120ms ease,
-    box-shadow 120ms ease;
+    transform var(--duration-press) var(--ease-architectural),
+    border-color 140ms ease,
+    background 140ms ease,
+    box-shadow 140ms ease;
 }
 
 .chevron-pill:hover {
-  filter: brightness(1.03);
+  border-color: var(--hm-plum);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.72),
-    0 2px 5px rgba(28, 23, 18, 0.12);
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 2px 5px rgba(43, 32, 126, 0.12);
 }
 
 .chevron-pill:active {
-  transform: scale(0.96);
+  transform: scale(0.95);
+  box-shadow: inset 0 1px 2px rgba(43, 32, 126, 0.16);
 }
 
-/* Authentic A4 mini-preview stationery: crisp 3px paper corners + 2-layer stacked page offset */
+/* Authentic A4 mini-preview stationery: sharp 2px paper corners + 2-layer stacked page depth */
 .a4-stack-card {
   position: relative;
   padding: 0 5px 5px 0;
@@ -203,9 +317,9 @@
 .a4-stack-card::after {
   content: "";
   position: absolute;
-  border-radius: 3px;
+  border-radius: var(--radius-paper);
   pointer-events: none;
-  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), opacity 160ms ease;
+  transition: transform 160ms var(--ease-architectural), opacity 160ms ease;
 }
 
 .a4-stack-card::before {
@@ -213,9 +327,9 @@
   right: 0;
   bottom: 0;
   left: 5px;
-  background: #ECECE4;
-  border: 1px solid rgba(28, 23, 18, 0.14);
-  box-shadow: 0 3px 8px rgba(28, 23, 18, 0.08);
+  background-color: #EAE7DF;
+  border: 1px solid rgba(43, 32, 126, 0.14);
+  box-shadow: 0 3px 8px rgba(43, 32, 126, 0.07);
   z-index: 0;
 }
 
@@ -224,21 +338,21 @@
   right: 2.5px;
   bottom: 2.5px;
   left: 2.5px;
-  background: #F8F8F4;
-  border: 1px solid rgba(28, 23, 18, 0.16);
-  box-shadow: 0 2px 5px rgba(28, 23, 18, 0.07);
+  background-color: #F6F4ED;
+  border: 1px solid rgba(43, 32, 126, 0.16);
+  box-shadow: 0 2px 5px rgba(43, 32, 126, 0.06);
   z-index: 1;
 }
 
 .a4-stack-card > button {
   position: relative;
   z-index: 2;
-  border-radius: 3px;
+  border-radius: var(--radius-paper);
   box-shadow:
-    0 1px 2px rgba(28, 23, 18, 0.08),
-    0 6px 14px rgba(28, 23, 18, 0.12);
+    0 1px 2px rgba(43, 32, 126, 0.08),
+    0 6px 14px rgba(43, 32, 126, 0.11);
   transition:
-    transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 160ms var(--ease-architectural),
     box-shadow 160ms ease,
     border-color 140ms ease;
 }
@@ -254,17 +368,22 @@
 .a4-stack-card:hover > button {
   transform: translateY(-2px);
   box-shadow:
-    0 2px 4px rgba(28, 23, 18, 0.1),
-    0 10px 22px rgba(28, 23, 18, 0.16);
+    0 2px 4px rgba(43, 32, 126, 0.1),
+    0 10px 22px rgba(43, 32, 126, 0.15);
 }
 
-/* Form Inputs — Clean #FFFFFF surface with high-contrast #1C1712 text */
+.a4-stack-card:active > button {
+  transform: translateY(0px) scale(0.99);
+}
+
+/* Form Inputs — Crisp #FFFFFF surface with deep indigo #2B207E text & plum focus ring */
 .ef-input {
-  background: #FFFFFF;
-  border-color: rgba(105, 122, 78, 0.34);
-  color: #1C1712;
-  caret-color: #1D5F7A;
-  box-shadow: inset 0 1px 2px rgba(28, 23, 18, 0.04);
+  background-color: #FFFFFF;
+  border-color: var(--hm-border);
+  color: var(--hm-ink);
+  caret-color: var(--hm-plum);
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 1px 2px rgba(43, 32, 126, 0.04);
   transition:
     border-color 140ms ease,
     box-shadow 140ms ease,
@@ -272,274 +391,335 @@
 }
 
 .ef-input::placeholder {
-  color: #5C564D;
+  color: #6B6392;
 }
 
 .ef-input:focus {
-  background: #FFFFFF;
-  border-color: #1D5F7A;
+  background-color: #FFFFFF;
+  border-color: var(--hm-plum);
   box-shadow:
-    inset 0 1px 2px rgba(29, 95, 122, 0.06),
-    0 0 0 3px rgba(43, 122, 155, 0.16);
+    inset 0 1px 2px rgba(109, 66, 143, 0.08),
+    0 0 0 3px rgba(109, 66, 143, 0.16);
 }
 
 .ef-ink {
-  color: #1C1712;
+  color: var(--hm-ink);
 }
 
 .ef-ink-slate {
-  color: #3A352D;
+  color: var(--hm-ink-muted);
 }
 
 .ef-ink-amber {
-  color: #1D5F7A;
+  color: var(--hm-plum);
 }
 
 .ef-ink-muted {
-  color: #3A352D;
+  color: var(--hm-ink-muted);
 }
 
-/* Frosted Light-Olive Sticky Header */
+/* Frosted Ivory Sticky Header */
 .olive-header-glass {
-  background: linear-gradient(180deg, rgba(226, 235, 209, 0.96) 0%, rgba(247, 246, 239, 0.94) 100%);
+  background-color: rgba(252, 251, 245, 0.94);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(102, 120, 74, 0.24);
+  border-bottom: 1px solid var(--hm-border);
   box-shadow:
-    0 3px 12px rgba(28, 23, 18, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    0 2px 10px rgba(43, 32, 126, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
-/* Bottom Tab Bar (Mobile Thumb Anchor) */
+/* Fixed Mobile Bottom Tab Bar */
 .olive-bottom-bar {
-  background: linear-gradient(0deg, rgba(226, 235, 209, 0.97) 0%, rgba(249, 248, 243, 0.95) 100%);
+  background-color: rgba(252, 251, 245, 0.97);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border-top: 1px solid rgba(102, 120, 74, 0.26);
-  box-shadow: 0 -3px 14px rgba(28, 23, 18, 0.06);
+  border-top: 1px solid var(--hm-border);
+  box-shadow: 0 -2px 12px rgba(43, 32, 126, 0.06);
 }
 
 /* =========================================================================
-   BUTTON & CONTROL GRADIENT HIERARCHY (Crisp, Subtle, Zero Eye Strain)
-   Inline tabs/toggles/cards stay strictly instant with subtle hover-lift & press
+   TACTILE BUTTON HIERARCHY (HUEMINT STRICT TOKENS)
+   Physical press: subtle scale + translate + inset shadow on :active
    ========================================================================= */
 
-/* General Tactile Fallback */
 .btn-tactile {
   border-width: 1px;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.82),
-    0 1px 2px rgba(28, 23, 18, 0.07);
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 1px 2px rgba(43, 32, 126, 0.06);
   transition:
-    transform 120ms cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 120ms ease,
-    border-color 120ms ease;
+    transform var(--duration-press) var(--ease-architectural),
+    box-shadow var(--duration-press) ease,
+    border-color 140ms ease;
 }
 
 .btn-tactile:hover {
   transform: translateY(-1px);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.92),
-    0 3px 8px rgba(28, 23, 18, 0.09);
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 3px 8px rgba(43, 32, 126, 0.09);
 }
 
 .btn-tactile:active {
-  transform: translateY(0.5px) scale(0.988);
-  box-shadow: inset 0 1px 2px rgba(28, 23, 18, 0.12);
+  transform: translateY(1px) scale(0.985);
+  box-shadow: inset 0 1.5px 3px rgba(43, 32, 126, 0.14);
 }
 
-/* Export PDF (Primary CTA) — Subtle sea-blue/teal gradient with crisp white text */
+/* Primary Export CTA (Export PDF) — Crimson-Coral #D74043 with crisp #FFFFFF ink */
 .btn-mb-sea {
-  background: linear-gradient(180deg, #2B7A9B 0%, #1D5F7A 100%);
-  border: 1px solid #174E65;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #E14D50 0%, #D74043 100%);
+  border: 1px solid var(--hm-coral-deep);
   color: #FFFFFF;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    0 1px 3px rgba(23, 78, 101, 0.22);
+    0 2px 6px rgba(215, 64, 67, 0.24);
   transition:
-    transform 120ms cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 120ms ease,
-    filter 120ms ease;
+    transform var(--duration-press) var(--ease-architectural),
+    box-shadow var(--duration-press) ease,
+    background 140ms ease;
 }
 
 .btn-mb-sea:hover {
   transform: translateY(-1px);
-  filter: brightness(1.04);
+  background: linear-gradient(180deg, #E55558 0%, #C83437 100%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.36),
-    0 4px 10px rgba(23, 78, 101, 0.26);
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 4px 12px rgba(215, 64, 67, 0.3);
 }
 
 .btn-mb-sea:active {
-  transform: translateY(0.5px) scale(0.988);
-  box-shadow: inset 0 1.5px 3px rgba(10, 36, 48, 0.32);
+  transform: translateY(1px) scale(0.982);
+  box-shadow: inset 0 2px 4px rgba(112, 18, 20, 0.36);
 }
 
-/* Active Mode / Tab (Draft Editor, active section tab) — Soft olive-lemon gradient with #1C1712 text */
+/* Active Mode / Primary Active Highlights (Draft Editor, Templates, active tab) — Royal Plum #6D428F */
 .btn-mb-lemon {
-  background: linear-gradient(180deg, #E6ECCB 0%, #D3DEB3 100%);
-  border: 1px solid #B1C08A;
-  color: #1C1712;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #7B4DA0 0%, #6D428F 100%);
+  border: 1px solid var(--hm-plum-deep);
+  color: #FFFFFF;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 1px 2px rgba(74, 88, 46, 0.14);
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    0 2px 5px rgba(109, 66, 143, 0.22);
   transition:
-    transform 120ms cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 120ms ease,
-    filter 120ms ease;
+    transform var(--duration-press) var(--ease-architectural),
+    box-shadow var(--duration-press) ease,
+    background 140ms ease;
 }
 
 .btn-mb-lemon:hover {
   transform: translateY(-1px);
-  filter: brightness(1.02);
+  background: linear-gradient(180deg, #8456A9 0%, #613981 100%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.96),
-    0 3px 8px rgba(74, 88, 46, 0.18);
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    0 4px 10px rgba(109, 66, 143, 0.26);
 }
 
 .btn-mb-lemon:active {
-  transform: translateY(0.5px) scale(0.988);
-  box-shadow: inset 0 1px 2px rgba(28, 23, 18, 0.12);
+  transform: translateY(1px) scale(0.982);
+  box-shadow: inset 0 2px 4px rgba(48, 22, 70, 0.34);
 }
 
-/* Secondary Action / Drawer Triggers (Role Bullets Drawer, + Add Skill) — Soft sage-olive gradient with #1E2419 text */
+/* Active Highlights (Personal, Role Bullets, active Doc tab) — Royal Plum #6D428F */
 .btn-mb-matcha {
-  background: linear-gradient(180deg, #DCE6C8 0%, #C7D5AE 100%);
-  border: 1px solid #A4B688;
-  color: #1E2419;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #7A4C9F 0%, #6D428F 100%);
+  border: 1px solid var(--hm-plum-deep);
+  color: #FFFFFF;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    0 1px 2px rgba(62, 82, 46, 0.12);
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 1px 4px rgba(109, 66, 143, 0.2);
   transition:
-    transform 120ms cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 120ms ease,
-    filter 120ms ease;
+    transform var(--duration-press) var(--ease-architectural),
+    box-shadow var(--duration-press) ease,
+    background 140ms ease;
 }
 
 .btn-mb-matcha:hover {
   transform: translateY(-1px);
-  filter: brightness(1.02);
+  background: linear-gradient(180deg, #8354A8 0%, #613981 100%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.94),
-    0 3px 8px rgba(62, 82, 46, 0.16);
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    0 3px 9px rgba(109, 66, 143, 0.24);
 }
 
 .btn-mb-matcha:active {
-  transform: translateY(0.5px) scale(0.988);
-  box-shadow: inset 0 1px 2px rgba(30, 36, 25, 0.14);
+  transform: translateY(1px) scale(0.982);
+  box-shadow: inset 0 2px 4px rgba(48, 22, 70, 0.34);
 }
 
-/* Honey Drizzle Accent Trigger (Chevron buttons, secondary warm actions) — Soft warm gradient, high legibility */
+/* Diagonal corner-to-corner glossy light sheen sweep on active/primary controls */
+@keyframes activeSheenSweep {
+  0% {
+    transform: translate(-150%, -150%) rotate(28deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  42% {
+    transform: translate(155%, 155%) rotate(28deg);
+    opacity: 0.9;
+  }
+  52%, 100% {
+    transform: translate(155%, 155%) rotate(28deg);
+    opacity: 0;
+  }
+}
+
+.btn-mb-lemon::after,
+.btn-mb-matcha::after,
+.btn-mb-sea::after {
+  content: "";
+  position: absolute;
+  inset: -60% -40%;
+  background: linear-gradient(
+    90deg,
+    transparent 34%,
+    rgba(255, 255, 255, 0.34) 50%,
+    transparent 66%
+  );
+  pointer-events: none;
+  animation: activeSheenSweep 3.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* Secondary Warm Ivory Trigger (Admin, secondary actions) — #FCFBF5 with plum border & #2B207E ink */
 .btn-mb-honey {
-  background: linear-gradient(180deg, #FAF0E2 0%, #ECD7BC 100%);
-  border: 1px solid #CEB08A;
-  color: #1C1712;
+  background: linear-gradient(180deg, #FCFBF5 0%, #F2EEF6 100%);
+  border: 1px solid rgba(109, 66, 143, 0.3);
+  color: var(--hm-ink);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.88),
-    0 1px 2px rgba(102, 72, 38, 0.1);
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 2px rgba(43, 32, 126, 0.06);
   transition:
-    transform 120ms cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 120ms ease,
-    filter 120ms ease;
+    transform var(--duration-press) var(--ease-architectural),
+    box-shadow var(--duration-press) ease,
+    border-color 140ms ease;
 }
 
 .btn-mb-honey:hover {
   transform: translateY(-1px);
-  filter: brightness(1.02);
+  border-color: var(--hm-plum);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    0 3px 8px rgba(102, 72, 38, 0.14);
+    0 3px 8px rgba(43, 32, 126, 0.1);
 }
 
 .btn-mb-honey:active {
-  transform: translateY(0.5px) scale(0.988);
-  box-shadow: inset 0 1px 2px rgba(28, 23, 18, 0.12);
+  transform: translateY(1px) scale(0.985);
+  box-shadow: inset 0 1.5px 3px rgba(43, 32, 126, 0.15);
 }
 
-/* Utility Pills (Templates, A4 Preview, Import, Options) — Near-flat warm off-white to light olive */
+/* Utility Controls (Templates, A4 Preview, Import, Options) — Clean #FCFBF5 hairline plate */
 .btn-mb-slate {
-  background: linear-gradient(180deg, #FAF9F4 0%, #EEF1E5 100%);
-  border: 1px solid rgba(102, 120, 74, 0.28);
-  color: #23201A;
+  background-color: var(--hm-surface);
+  border: 1px solid var(--hm-border);
+  color: var(--hm-ink);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 1px 2px rgba(28, 23, 18, 0.05);
+    0 1px 2px rgba(43, 32, 126, 0.04);
   transition:
-    transform 120ms cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 120ms ease,
-    border-color 120ms ease;
+    transform var(--duration-press) var(--ease-architectural),
+    box-shadow var(--duration-press) ease,
+    border-color 140ms ease,
+    background-color 140ms ease;
 }
 
 .btn-mb-slate:hover {
   transform: translateY(-1px);
-  border-color: rgba(29, 95, 122, 0.42);
+  border-color: var(--hm-plum);
+  background-color: #FFFFFF;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.98),
-    0 3px 7px rgba(28, 23, 18, 0.08);
+    0 3px 7px rgba(43, 32, 126, 0.08);
 }
 
 .btn-mb-slate:active {
-  transform: translateY(0.5px) scale(0.988);
-  box-shadow: inset 0 1px 2px rgba(28, 23, 18, 0.1);
+  transform: translateY(1px) scale(0.985);
+  box-shadow: inset 0 1.5px 3px rgba(43, 32, 126, 0.14);
 }
 
-/* AI Resume Agent Pill — Soft mint-olive sheen with #1C1712 text */
+/* AI Resume Agent Trigger — Subtle plum-ivory editorial bar */
 .raycast-pill {
-  background: linear-gradient(180deg, #EBF1DF 0%, #DCE6CA 100%);
-  border: 1px solid rgba(110, 134, 86, 0.36);
-  color: #1C1712;
+  background: linear-gradient(180deg, #FCFBF5 0%, #F4EFFA 100%);
+  border: 1px solid rgba(109, 66, 143, 0.3);
+  color: var(--hm-ink);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.92),
-    0 1px 4px rgba(28, 23, 18, 0.06);
+    0 2px 6px rgba(43, 32, 126, 0.06);
   transition:
-    transform 120ms cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 120ms ease,
-    border-color 120ms ease;
+    transform var(--duration-press) var(--ease-architectural),
+    box-shadow var(--duration-press) ease,
+    border-color 140ms ease;
 }
 
 .raycast-pill:hover {
   transform: translateY(-1px);
-  border-color: rgba(29, 95, 122, 0.42);
+  border-color: var(--hm-plum);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.98),
-    0 4px 10px rgba(28, 23, 18, 0.09);
+    0 4px 12px rgba(109, 66, 143, 0.12);
 }
 
 .raycast-pill:active {
-  transform: translateY(0.5px) scale(0.99);
+  transform: translateY(1px) scale(0.988);
+  box-shadow: inset 0 1.5px 3px rgba(43, 32, 126, 0.12);
 }
 
-/* Inline Option Cards (AI Summary Radio Cards) — Instant state switch, subtle hover-lift & press */
+/* Inline Option Cards (AI Summary Radio Cards) — Instant state switch, crisp press feedback */
 .ai-summary-card {
   position: relative;
   overflow: hidden;
-  background: #F7F6F0;
-  border-color: rgba(102, 120, 74, 0.26);
-  color: #1C1712;
-  box-shadow: 0 1px 3px rgba(28, 23, 18, 0.04);
+  background-color: var(--hm-surface);
+  border-color: var(--hm-border);
+  color: var(--hm-ink);
+  box-shadow: 0 1px 3px rgba(43, 32, 126, 0.04);
   transition:
-    transform 120ms cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 120ms ease,
-    border-color 120ms ease;
+    transform var(--duration-press) var(--ease-architectural),
+    box-shadow var(--duration-press) ease,
+    border-color 140ms ease;
 }
 
 .ai-summary-card:hover {
   transform: translateY(-1px);
-  background: #FFFFFF;
-  border-color: rgba(95, 121, 75, 0.5);
-  box-shadow: 0 5px 12px rgba(28, 23, 18, 0.07);
+  background-color: #FFFFFF;
+  border-color: rgba(109, 66, 143, 0.45);
+  box-shadow: 0 5px 12px rgba(43, 32, 126, 0.07);
 }
 
 .ai-summary-card:active {
-  transform: translateY(0.5px) scale(0.995);
+  transform: translateY(0.5px) scale(0.992);
+  box-shadow: inset 0 1.5px 3px rgba(43, 32, 126, 0.1);
 }
 
 .ai-summary-card-active {
-  background: linear-gradient(180deg, #EBF1DF 0%, #DFE8CE 100%);
-  border-color: #7C9866;
+  background-color: var(--hm-plum-soft);
+  border-color: var(--hm-plum);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.92),
-    0 2px 6px rgba(62, 82, 46, 0.1);
+    0 2px 7px rgba(109, 66, 143, 0.12);
+}
+
+/* Ensure icons nested inside plum/coral filled buttons inherit crisp #FFFFFF */
+.btn-mb-lemon svg,
+.btn-mb-matcha svg,
+.btn-mb-sea svg {
+  color: inherit;
+}
+
+/* Exception: keep inset chevron pill icon deep indigo even inside plum buttons */
+.btn-mb-matcha .chevron-pill,
+.btn-mb-lemon .chevron-pill {
+  color: var(--hm-ink);
+}
+.btn-mb-matcha .chevron-pill svg,
+.btn-mb-lemon .chevron-pill svg {
+  color: var(--hm-ink);
 }
 
 /* =========================================================================
@@ -583,17 +763,96 @@
 
 /* Full route / page / A4 preview expansion switch */
 .page-slide-right {
-  animation: pageSlideInRight 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: pageSlideInRight var(--duration-switch) var(--ease-architectural) forwards;
 }
 
 /* Full side drawers sliding in from the right edge */
 .drawer-slide-right {
-  animation: drawerSlideInRight 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: drawerSlideInRight var(--duration-switch) var(--ease-architectural) forwards;
 }
 
 /* Full modal / gallery view switches sliding in smoothly from right */
 .modal-slide-right {
-  animation: modalSlideInRight 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: modalSlideInRight 220ms var(--ease-architectural) forwards;
+}
+
+/* Continuous moving luminous light-border around opened modal plates & drawers */
+@keyframes plateRimFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.modal-rim-plate {
+  --plate-c1: #2B207E;
+  --plate-c2: #6D428F;
+  --plate-c3: #D74043;
+  --plate-radius: 20px;
+  padding: 2.5px;
+  border-radius: var(--plate-radius);
+  background: linear-gradient(
+    125deg,
+    var(--plate-c1) 0%,
+    var(--plate-c2) 26%,
+    #FFFFF6 44%,
+    var(--plate-c3) 62%,
+    var(--plate-c2) 82%,
+    var(--plate-c1) 100%
+  );
+  background-size: 320% 320%;
+  animation:
+    modalSlideInRight 220ms var(--ease-architectural) forwards,
+    plateRimFlow 5.5s linear infinite;
+  box-shadow:
+    0 24px 60px rgba(43, 32, 126, 0.24),
+    0 0 0 1px rgba(43, 32, 126, 0.08);
+}
+
+.modal-rim-plate-inner {
+  border-radius: calc(var(--plate-radius) - 2.5px);
+  background-color: var(--hm-canvas);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  max-height: inherit;
+}
+
+.drawer-rim-plate {
+  --plate-c1: #6D428F;
+  --plate-c2: #2B207E;
+  --plate-c3: #D74043;
+  padding: 2.5px 0 2.5px 2.5px;
+  background: linear-gradient(
+    170deg,
+    var(--plate-c1) 0%,
+    #FFFFF6 26%,
+    var(--plate-c3) 48%,
+    var(--plate-c2) 72%,
+    #FFFFF6 86%,
+    var(--plate-c1) 100%
+  );
+  background-size: 260% 260%;
+  animation:
+    drawerSlideInRight var(--duration-switch) var(--ease-architectural) forwards,
+    plateRimFlow 6s linear infinite;
+  box-shadow: -12px 0 44px rgba(43, 32, 126, 0.22);
+}
+
+.drawer-rim-plate-inner {
+  background-color: var(--hm-canvas);
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 /* Legacy class retained as instant/clean for inline sections */
@@ -602,15 +861,22 @@
 }
 
 .a4-stage-slide-active {
-  animation: pageSlideInRight 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: pageSlideInRight var(--duration-switch) var(--ease-architectural) forwards;
 }
 
-/* Inline EN | বাংলা reveals are strictly instant (no delayed animation) */
+/* Inline EN | বাংলা reveals are strictly instant (no jittery tab slides) */
 .bn-reveal {
   animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .brand-rim-wrap,
+  .typewriter-caret,
+  .modal-rim-plate,
+  .drawer-rim-plate,
+  .btn-mb-lemon::after,
+  .btn-mb-matcha::after,
+  .btn-mb-sea::after,
   .btn-tactile,
   .btn-mb-sea,
   .btn-mb-lemon,
@@ -650,7 +916,7 @@
   display: none;
 }
 
-/* Subtle custom scrollbars for split workspace panes */
+/* Subtle architectural scrollbars for split workspace panes */
 .workspace-scroll::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -659,11 +925,11 @@
   background: transparent;
 }
 .workspace-scroll::-webkit-scrollbar-thumb {
-  background-color: rgba(98, 118, 72, 0.3);
+  background-color: rgba(109, 66, 143, 0.28);
   border-radius: 9999px;
 }
 .workspace-scroll::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(98, 118, 72, 0.5);
+  background-color: rgba(109, 66, 143, 0.48);
 }
 
 /* A4 Paper Canvas Base — Always bright print-exact physical white paper */

@@ -272,8 +272,8 @@ export const AISuggestPanel: React.FC<AISuggestPanelProps> = ({
             aria-pressed={guideLang === 'en'}
             className={`h-7 px-3 rounded-[9px] text-[11px] font-bold cursor-pointer transition-all whitespace-nowrap ${
               guideLang === 'en'
-                ? 'btn-mb-sea'
-                : 'text-[#3A352D] hover:text-[#1C1712]'
+                ? 'btn-mb-lemon'
+                : 'text-[#544B7D] hover:text-[#2B207E]'
             }`}
           >
             EN
@@ -285,7 +285,7 @@ export const AISuggestPanel: React.FC<AISuggestPanelProps> = ({
             className={`h-7 px-3 rounded-[9px] text-[11px] font-bold cursor-pointer transition-all whitespace-nowrap ${
               guideLang === 'bn'
                 ? 'btn-mb-matcha'
-                : 'text-[#3A352D] hover:text-[#1C1712]'
+                : 'text-[#544B7D] hover:text-[#2B207E]'
             }`}
           >
             বাংলা
@@ -301,7 +301,7 @@ export const AISuggestPanel: React.FC<AISuggestPanelProps> = ({
               <CornerDownRight className="w-3.5 h-3.5 text-[#92400E] shrink-0" />
               <span className="font-mono-tabular">{typeHereOccurrences.length}</span>
               <span>
-                <code className="rounded bg-white px-1 py-0.5 text-[11px] font-normal text-[#57534E] border border-dashed border-[#C8BFB2]">
+                <code className="rounded bg-white px-1 py-0.5 text-[11px] font-normal text-[#57534E] border border-dashed border-[#DCD3E8]">
                   [type here]
                 </code>{' '}
                 placeholder{typeHereOccurrences.length > 1 ? 's' : ''} remaining
@@ -326,7 +326,7 @@ export const AISuggestPanel: React.FC<AISuggestPanelProps> = ({
       )}
 
       {/* 0. SMART JOB CATEGORY & DESIGNATION AUTO-SUGGEST STUDIO */}
-      <div className="rounded-xl border border-[#C8BFB2] ef-card p-4 space-y-3.5 shadow-[0_2px_6px_rgba(28,25,23,0.06)]">
+      <div className="rounded-xl border border-[#DCD3E8] ef-card p-4 space-y-3.5 shadow-[0_2px_6px_rgba(28,25,23,0.06)]">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide ef-ink">
             <Briefcase className="w-4 h-4 ef-ink-amber" />
@@ -369,10 +369,10 @@ export const AISuggestPanel: React.FC<AISuggestPanelProps> = ({
           {/* 5 AI Summary Options */}
           <div className="rounded-2xl border border-[#D8C7B2] ef-subtle p-3.5 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-bold uppercase tracking-wide text-[#1C1712]">
+              <span className="text-[11px] font-bold uppercase tracking-wide text-[#2B207E]">
                 5 AI Summary Suggestions ({activePack.designation})
               </span>
-              <span className="text-[10px] font-semibold text-[#0F4E77]">Click to apply</span>
+              <span className="text-[10px] font-semibold text-[#6D428F]">Click to apply</span>
             </div>
             <div className="space-y-2">
               {summaryOptions.map((opt, idx) => {
@@ -385,20 +385,20 @@ export const AISuggestPanel: React.FC<AISuggestPanelProps> = ({
                     aria-pressed={isApplied}
                     className={`ai-summary-card w-full text-left rounded-xl border px-3 py-2.5 cursor-pointer ${
                       isApplied
-                        ? 'ai-summary-card-active text-[#1C1712]'
-                        : 'border-[#DFD2C0] bg-[#FAF8F5] hover:border-[#0F4E77]/60'
+                        ? 'ai-summary-card-active text-[#2B207E]'
+                        : 'border-[#DFD2C0] bg-[#FAF8F5] hover:border-[#6D428F]/60'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-bold text-[#1C1712] flex items-center gap-1.5">
-                        <span className="font-mono-tabular text-[#0F4E77]">0{idx + 1}.</span>
+                      <span className="text-[11px] font-bold text-[#2B207E] flex items-center gap-1.5">
+                        <span className="font-mono-tabular text-[#6D428F]">0{idx + 1}.</span>
                         <span>{opt.angle}</span>
                       </span>
                       <span
                         className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${
                           isApplied
-                            ? 'bg-[#FBD271] border border-[#C99B3B] text-[#1C1712]'
-                            : 'text-[#0F4E77]'
+                            ? 'bg-[#FBD271] border border-[#C99B3B] text-[#2B207E]'
+                            : 'text-[#6D428F]'
                         }`}
                       >
                         {isApplied ? 'Selected' : 'Use'}
@@ -436,7 +436,7 @@ export const AISuggestPanel: React.FC<AISuggestPanelProps> = ({
               {activePack.skills.map((sk) => (
                 <span
                   key={sk.name}
-                  className="inline-block rounded-md border border-[#C8BFB2] ef-card px-2 py-0.5 text-[11px] font-medium ef-ink-slate"
+                  className="inline-block rounded-md border border-[#DCD3E8] ef-card px-2 py-0.5 text-[11px] font-medium ef-ink-slate"
                 >
                   {sk.name}
                 </span>
@@ -496,7 +496,7 @@ export const AISuggestPanel: React.FC<AISuggestPanelProps> = ({
           <button
             type="button"
             onClick={handleApplyAllForRole}
-            className="btn-tactile inline-flex items-center gap-1.5 rounded-xl border-[#1C1712]/40 bg-[#FBD271] px-4 py-2 text-xs font-bold text-[#1C1712] hover:bg-[#F5C452] cursor-pointer"
+            className="btn-tactile inline-flex items-center gap-1.5 rounded-xl border-[#2B207E]/40 bg-[#FBD271] px-4 py-2 text-xs font-bold text-[#2B207E] hover:bg-[#F5C452] cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5" />
             Apply All for Role
@@ -505,7 +505,7 @@ export const AISuggestPanel: React.FC<AISuggestPanelProps> = ({
       </div>
 
       {/* Job Description Tailoring Helper */}
-      <div className="rounded-xl border border-[#C8BFB2] ef-card p-4 space-y-3 shadow-[0_2px_6px_rgba(28,25,23,0.06)]">
+      <div className="rounded-xl border border-[#DCD3E8] ef-card p-4 space-y-3 shadow-[0_2px_6px_rgba(28,25,23,0.06)]">
         <div className="flex items-center justify-between gap-2">
           <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide ef-ink">
             <Target className="w-4 h-4 ef-ink-amber" />
@@ -523,7 +523,7 @@ export const AISuggestPanel: React.FC<AISuggestPanelProps> = ({
           value={jobDescription}
           onChange={(e) => setJobDescription(e.target.value)}
           placeholder="Paste a target job description here to inspect keyword coverage, missing skills, and tailor your CV summary..."
-          className="w-full rounded-xl border border-[#C8BFB2] ef-input px-3 py-2 text-xs placeholder:text-[#78716C] focus:border-[#92400E] focus:outline-none"
+          className="w-full rounded-xl border border-[#DCD3E8] ef-input px-3 py-2 text-xs placeholder:text-[#78716C] focus:border-[#92400E] focus:outline-none"
         />
 
         {jdAnalysis && (
@@ -584,7 +584,7 @@ export const AISuggestPanel: React.FC<AISuggestPanelProps> = ({
       </div>
 
       {/* 1. Resume Readiness Progress Card */}
-      <div className="rounded-xl border border-[#C8BFB2] ef-card p-4 space-y-3 shadow-[0_2px_6px_rgba(55,37,22,0.06)]">
+      <div className="rounded-xl border border-[#DCD3E8] ef-card p-4 space-y-3 shadow-[0_2px_6px_rgba(43,32,126,0.06)]">
         <div className="flex items-center justify-between gap-2">
           <div>
             <div className="text-xs font-bold uppercase tracking-wide ef-ink">
@@ -594,15 +594,15 @@ export const AISuggestPanel: React.FC<AISuggestPanelProps> = ({
               {analysis.passedCount} of {analysis.totalChecks} recommended resume sections complete
             </p>
           </div>
-          <span className="font-mono-tabular text-lg font-bold text-[#0F4E77]">
+          <span className="font-mono-tabular text-lg font-bold text-[#6D428F]">
             {analysis.readinessScore}%
           </span>
         </div>
 
         {/* Sea Blue Progress Bar */}
-        <div className="h-2 w-full rounded-full ef-inset overflow-hidden border border-[#C8BFB2]">
+        <div className="h-2 w-full rounded-full ef-inset overflow-hidden border border-[#DCD3E8]">
           <div
-            className="h-full bg-[#0F4E77] transition-all duration-200"
+            className="h-full bg-[#6D428F] transition-all duration-200"
             style={{ width: `${analysis.readinessScore}%` }}
           />
         </div>
@@ -726,7 +726,7 @@ export const AISuggestPanel: React.FC<AISuggestPanelProps> = ({
         </div>
 
         {analysis.contentSuggestions.length === 0 ? (
-          <div className="rounded-xl border border-[#C8BFB2] ef-card p-5 text-center space-y-1.5">
+          <div className="rounded-xl border border-[#DCD3E8] ef-card p-5 text-center space-y-1.5">
             <CheckCircle2 className="w-6 h-6 text-[#0E7C86] mx-auto" />
             <div className="text-sm font-semibold ef-ink">
               Strong, quantified phrasing across your CV
@@ -752,7 +752,7 @@ export const AISuggestPanel: React.FC<AISuggestPanelProps> = ({
                 </div>
 
                 {sug.originalText && (
-                  <div className="rounded-lg bg-white/85 border border-[#C8BFB2] px-3 py-2 text-xs text-[#57534E]">
+                  <div className="rounded-lg bg-white/85 border border-[#DCD3E8] px-3 py-2 text-xs text-[#57534E]">
                     <span className="font-semibold text-[#1C1917]">Current: </span>
                     <span className="line-through">{sug.originalText}</span>
                   </div>

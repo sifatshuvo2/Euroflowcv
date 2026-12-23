@@ -103,7 +103,7 @@ export const RichTextField: React.FC<RichTextFieldProps> = ({
         {helperRight}
       </div>
 
-      <div className="rounded-xl border border-[#C8BFB2] ef-input overflow-hidden focus-within:border-[#92400E] focus-within:ring-2 focus-within:ring-[#F5A000]/25 transition-colors">
+      <div className="rounded-xl border border-[#DCD3E8] ef-input overflow-hidden focus-within:border-[#92400E] focus-within:ring-2 focus-within:ring-[#F5A000]/25 transition-colors">
         {/* Compact WYSIWYG Formatting Toolbar */}
         <div className="flex items-center justify-between gap-2 border-b border-[#D6CEC2] ef-subtle px-2 py-1.5">
           <div className="flex items-center gap-1">

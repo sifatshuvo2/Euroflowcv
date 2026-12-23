@@ -182,10 +182,10 @@ export const FrontShowcase: React.FC<FrontShowcaseProps> = ({
             onClick={() => onSelectTemplateAndEdit(tpl.id)}
             aria-pressed={active}
             aria-label={tpl.shortName}
-            className={`w-full overflow-hidden rounded-[3px] border p-0 bg-white cursor-pointer ${
+            className={`w-full overflow-hidden rounded-[2px] border p-0 bg-white cursor-pointer ${
               active
-                ? 'border-[#5F794B] ring-2 ring-[#7C9866]/50'
-                : 'border-[#1C1712]/18 hover:border-[#1D5F7A]/65'
+                ? 'border-[#6D428F] ring-2 ring-[#6D428F]/50'
+                : 'border-[#2B207E]/18 hover:border-[#6D428F]/65'
             }`}
           >
             <LiveTemplateThumbnail templateId={tpl.id} state={state} flush />
@@ -193,7 +193,7 @@ export const FrontShowcase: React.FC<FrontShowcaseProps> = ({
         </div>
         <span
           className={`mt-2 block w-full text-center text-xs font-bold whitespace-nowrap overflow-hidden text-ellipsis ${
-            active ? 'text-[#2D4D24]' : 'text-[#1C1712]'
+            active ? 'text-[#6D428F]' : 'text-[#2B207E]'
           }`}
         >
           {tpl.shortName}
@@ -211,13 +211,13 @@ export const FrontShowcase: React.FC<FrontShowcaseProps> = ({
         <div className="rounded-[20px] border border-[var(--border-warm)] bento-plate px-5 sm:px-9 lg:px-12 py-7 sm:py-9 space-y-6">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
             <div className="space-y-3 max-w-2xl">
-              <div className="text-[11px] font-bold tracking-[0.14em] uppercase text-[#0F4E77]">
+              <div className="text-[11px] font-bold tracking-[0.14em] uppercase text-[#6D428F]">
                 Editorial CV Studio · True-to-Scale A4 Template Lab
               </div>
-              <h1 className="font-editorial text-3xl sm:text-4xl lg:text-[2.65rem] font-semibold tracking-tight text-[#1C1712] leading-[1.14] [text-wrap:balance]">
+              <h1 className="font-editorial text-3xl sm:text-4xl lg:text-[2.65rem] font-semibold tracking-tight text-[#2B207E] leading-[1.14] [text-wrap:balance]">
                 Craft a Refined Resume with Print-Exact Precision
               </h1>
-              <p className="text-sm sm:text-[15px] text-[#3A352D] leading-relaxed max-w-xl">
+              <p className="text-sm sm:text-[15px] text-[#544B7D] leading-relaxed max-w-xl">
                 Choose from 32 clean FlowCV-style layouts, import an existing PDF or Word file, refine typography and accents, and export crisp A4 PDFs.
               </p>
             </div>
@@ -225,19 +225,19 @@ export const FrontShowcase: React.FC<FrontShowcaseProps> = ({
             {/* Proof Strip inside Rounded Sub-Plate */}
             <div className="ef-subplate-honey grid grid-cols-3 divide-x divide-[#BFA882]/50 rounded-2xl px-5 py-3.5 shrink-0 self-start lg:self-auto">
               <div className="pr-3 text-center">
-                <div className="font-mono-tabular text-lg sm:text-xl font-bold text-[#1C1712]">
+                <div className="font-mono-tabular text-lg sm:text-xl font-bold text-[#2B207E]">
                   {activeCatalog.length}
                 </div>
                 <div className="text-[11px] font-semibold text-[#5F503C]">Layouts</div>
               </div>
               <div className="px-3 text-center">
-                <div className="font-mono-tabular text-lg sm:text-xl font-bold text-[#0F4E77]">
+                <div className="font-mono-tabular text-lg sm:text-xl font-bold text-[#6D428F]">
                   {readinessScore}%
                 </div>
                 <div className="text-[11px] font-semibold text-[#5F503C]">Readiness</div>
               </div>
               <div className="pl-3 text-center">
-                <div className="font-mono-tabular text-lg sm:text-xl font-bold text-[#4D663B]">A4 1:1</div>
+                <div className="font-mono-tabular text-lg sm:text-xl font-bold text-[#6D428F]">A4 1:1</div>
                 <div className="text-[11px] font-semibold text-[#5F503C]">Print Exact</div>
               </div>
             </div>
@@ -267,7 +267,7 @@ export const FrontShowcase: React.FC<FrontShowcaseProps> = ({
               <button
                 type="button"
                 onClick={onOpenSocialAutoPlace}
-                className="btn-mb-sea min-h-[42px] inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-bold whitespace-nowrap cursor-pointer"
+                className="btn-mb-lemon min-h-[42px] inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-bold whitespace-nowrap cursor-pointer"
               >
                 <Link2 className="w-4 h-4 shrink-0" />
                 <span>LinkedIn Auto-Place</span>
@@ -293,10 +293,10 @@ export const FrontShowcase: React.FC<FrontShowcaseProps> = ({
         {/* Section Header + Live Accent Swatches */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <h2 className="font-editorial text-2xl sm:text-[1.75rem] font-semibold tracking-tight text-[#1C1712]">
+            <h2 className="font-editorial text-2xl sm:text-[1.75rem] font-semibold tracking-tight text-[#2B207E]">
               Curated Studio Resume Templates
             </h2>
-            <p className="text-sm text-[#3A352D] mt-1">
+            <p className="text-sm text-[#544B7D] mt-1">
               Every miniature A4 card reflects your real profile at true document scale — click any layout to apply without losing data.
             </p>
           </div>
@@ -304,7 +304,7 @@ export const FrontShowcase: React.FC<FrontShowcaseProps> = ({
           {/* Live Accent Palette Switcher + Custom Color button directly below */}
           <div className="flex flex-col md:items-end gap-1.5 shrink-0 self-start md:self-auto">
             <div className="ef-subplate-honey h-10 inline-flex items-center gap-1.5 rounded-xl px-3">
-              <span className="text-xs font-bold text-[#1C1712] mr-1 whitespace-nowrap">Accent:</span>
+              <span className="text-xs font-bold text-[#2B207E] mr-1 whitespace-nowrap">Accent:</span>
               {ACCENT_PRESETS.map((preset) => {
                 const active =
                   state.settings.accentColor.toLowerCase() === preset.hex.toLowerCase();
@@ -318,7 +318,7 @@ export const FrontShowcase: React.FC<FrontShowcaseProps> = ({
                     aria-label={`Apply ${preset.name} accent color`}
                     className={`w-6 h-6 rounded-full border-2 transition-transform cursor-pointer flex items-center justify-center shrink-0 ${
                       active
-                        ? 'border-[#1C1712] scale-110 shadow-[0_0_0_2px_rgba(124,152,102,0.45)]'
+                        ? 'border-[#2B207E] scale-110 shadow-[0_0_0_2px_rgba(109,66,143,0.45)]'
                         : 'border-white/90 shadow-xs hover:scale-105'
                     }`}
                     style={{ backgroundColor: preset.hex }}
@@ -334,12 +334,12 @@ export const FrontShowcase: React.FC<FrontShowcaseProps> = ({
               className="btn-mb-slate h-7 inline-flex items-center gap-1.5 rounded-lg px-2.5 text-[11px] font-bold cursor-pointer self-start md:self-end"
             >
               <span
-                className="w-3.5 h-3.5 rounded-[3px] border border-[#1C1712]/25 shrink-0"
+                className="w-3.5 h-3.5 rounded-[3px] border border-[#2B207E]/25 shrink-0"
                 style={{ backgroundColor: state.settings.accentColor }}
               />
-              <Pipette className="w-3 h-3 text-[#1C1712] shrink-0" />
+              <Pipette className="w-3 h-3 text-[#2B207E] shrink-0" />
               <span>Custom Color</span>
-              <span className="font-mono-tabular text-[10px] text-[#3A352D] uppercase">
+              <span className="font-mono-tabular text-[10px] text-[#544B7D] uppercase">
                 {state.settings.accentColor}
               </span>
             </button>
@@ -360,13 +360,13 @@ export const FrontShowcase: React.FC<FrontShowcaseProps> = ({
                     className={`h-8 inline-flex items-center justify-center gap-1.5 px-3 rounded-[10px] text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                       active
                         ? 'btn-mb-lemon'
-                        : 'text-[#3A352D] border border-transparent hover:bg-white/55 hover:text-[#1C1712]'
+                        : 'text-[#544B7D] border border-transparent hover:bg-white/55 hover:text-[#2B207E]'
                     }`}
                   >
                     <span>{cat.label}</span>
                     <span
                       className={`font-mono-tabular text-[11px] ${
-                        active ? 'text-[#1C1712]' : 'text-[#3A352D]'
+                        active ? 'text-[#2B207E]' : 'text-[#544B7D]'
                       }`}
                     >
                       {categoryCounts[cat.id]}
@@ -385,7 +385,7 @@ export const FrontShowcase: React.FC<FrontShowcaseProps> = ({
                 className={`h-8 inline-flex items-center justify-center gap-1.5 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                   groupByCategory
                     ? 'btn-mb-lemon'
-                    : 'text-[#3A352D] hover:text-[#1C1712]'
+                    : 'text-[#544B7D] hover:text-[#2B207E]'
                 }`}
               >
                 <Layers className="w-3.5 h-3.5 shrink-0" />
@@ -397,7 +397,7 @@ export const FrontShowcase: React.FC<FrontShowcaseProps> = ({
                 className={`h-8 inline-flex items-center justify-center gap-1.5 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                   !groupByCategory
                     ? 'btn-mb-lemon'
-                    : 'text-[#3A352D] hover:text-[#1C1712]'
+                    : 'text-[#544B7D] hover:text-[#2B207E]'
                 }`}
               >
                 <LayoutGrid className="w-3.5 h-3.5 shrink-0" />
@@ -419,14 +419,14 @@ export const FrontShowcase: React.FC<FrontShowcaseProps> = ({
                 <div key={shelf.id} className="space-y-4">
                   <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 border-b border-[var(--border-warm)] pb-2.5">
                     <div className="flex items-baseline gap-2.5">
-                      <span className="font-mono-tabular text-xs font-bold text-[#4D663B]">
+                      <span className="font-mono-tabular text-xs font-bold text-[#6D428F]">
                         0{shelfIndex + 1}.
                       </span>
-                      <h3 className="font-display text-lg font-bold text-[#1C1712]">
+                      <h3 className="font-display text-lg font-bold text-[#2B207E]">
                         {shelf.title}
                       </h3>
                     </div>
-                    <p className="text-xs text-[#3A352D]">{shelf.subtitle}</p>
+                    <p className="text-xs text-[#544B7D]">{shelf.subtitle}</p>
                   </div>
 
                   <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
@@ -448,24 +448,24 @@ export const FrontShowcase: React.FC<FrontShowcaseProps> = ({
           ================================================================= */}
       <section className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-2 pb-12">
         <div className="mb-6">
-          <h2 className="font-editorial text-2xl sm:text-[1.75rem] font-semibold tracking-tight text-[#1C1712]">
+          <h2 className="font-editorial text-2xl sm:text-[1.75rem] font-semibold tracking-tight text-[#2B207E]">
             Built for Fast, Effortless Applications
           </h2>
-          <p className="text-sm text-[#3A352D] mt-1">
+          <p className="text-sm text-[#544B7D] mt-1">
             Edit freely in Local Studio Cache, scan NID/Passport or import PDF/DOC resumes locally, and export clean A4 documents anytime.
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
-          <div className="rounded-[18px] border border-[var(--border-warm)] bento-plate p-6 flex flex-col justify-between gap-5 hover:border-[#5F794B]/60 transition-colors">
+          <div className="rounded-[18px] border border-[var(--border-warm)] bento-plate p-6 flex flex-col justify-between gap-5 hover:border-[#6D428F]/60 transition-colors">
             <div className="space-y-2.5">
               <div className="w-10 h-10 rounded-xl btn-mb-matcha flex items-center justify-center">
                 <FileScan className="w-4.5 h-4.5" />
               </div>
-              <h3 className="font-display text-base font-bold text-[#1C1712]">
+              <h3 className="font-display text-base font-bold text-[#2B207E]">
                 Scan NID / Passport &amp; PDF / DOC
               </h3>
-              <p className="text-xs sm:text-[13px] text-[#3A352D] leading-relaxed">
+              <p className="text-xs sm:text-[13px] text-[#544B7D] leading-relaxed">
                 3-in-1 scanner: read NID cards, decode Passport MRZ lines, or upload a saved PDF/DOC CV to map and render immediately into any template.
               </p>
             </div>
@@ -473,7 +473,7 @@ export const FrontShowcase: React.FC<FrontShowcaseProps> = ({
               <button
                 type="button"
                 onClick={onOpenScanner}
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F4E77] hover:text-[#4D663B] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#6D428F] hover:text-[#6D428F] transition-colors cursor-pointer"
               >
                 <span>Open 3-in-1 Scanner</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -481,15 +481,15 @@ export const FrontShowcase: React.FC<FrontShowcaseProps> = ({
             </div>
           </div>
 
-          <div className="rounded-[18px] border border-[var(--border-warm)] bento-plate p-6 flex flex-col justify-between gap-5 hover:border-[#0F4E77]/55 transition-colors">
+          <div className="rounded-[18px] border border-[var(--border-warm)] bento-plate p-6 flex flex-col justify-between gap-5 hover:border-[#6D428F]/55 transition-colors">
             <div className="space-y-2.5">
-              <div className="w-10 h-10 rounded-xl btn-mb-sea flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl btn-mb-lemon flex items-center justify-center">
                 <Link2 className="w-4.5 h-4.5" />
               </div>
-              <h3 className="font-display text-base font-bold text-[#1C1712]">
+              <h3 className="font-display text-base font-bold text-[#2B207E]">
                 LinkedIn &amp; Social Auto-Place
               </h3>
-              <p className="text-xs sm:text-[13px] text-[#3A352D] leading-relaxed">
+              <p className="text-xs sm:text-[13px] text-[#544B7D] leading-relaxed">
                 Normalize LinkedIn, GitHub, Behance, and portfolio URLs or paste profile text to safely merge experience, education, and skills with zero overwrites.
               </p>
             </div>
@@ -497,7 +497,7 @@ export const FrontShowcase: React.FC<FrontShowcaseProps> = ({
               <button
                 type="button"
                 onClick={onOpenSocialAutoPlace}
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F4E77] hover:text-[#4D663B] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#6D428F] hover:text-[#6D428F] transition-colors cursor-pointer"
               >
                 <span>Open Social Auto-Place</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -510,10 +510,10 @@ export const FrontShowcase: React.FC<FrontShowcaseProps> = ({
               <div className="w-10 h-10 rounded-xl btn-mb-honey flex items-center justify-center">
                 <Sparkles className="w-4.5 h-4.5" />
               </div>
-              <h3 className="font-display text-base font-bold text-[#1C1712]">
+              <h3 className="font-display text-base font-bold text-[#2B207E]">
                 Drag-and-Drop Order &amp; Cover Letter
               </h3>
-              <p className="text-xs sm:text-[13px] text-[#3A352D] leading-relaxed">
+              <p className="text-xs sm:text-[13px] text-[#544B7D] leading-relaxed">
                 Reorder CV sections via drag-and-drop, customize 4 color zones with WCAG contrast checks, auto-draft a matching Cover Letter, and tailor to any job description.
               </p>
             </div>
@@ -521,7 +521,7 @@ export const FrontShowcase: React.FC<FrontShowcaseProps> = ({
               <button
                 type="button"
                 onClick={onOpenCoverLetter}
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F4E77] hover:text-[#4D663B] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#6D428F] hover:text-[#6D428F] transition-colors cursor-pointer"
               >
                 <FileText className="w-3.5 h-3.5" />
                 <span>Cover Letter</span>
@@ -529,7 +529,7 @@ export const FrontShowcase: React.FC<FrontShowcaseProps> = ({
               <button
                 type="button"
                 onClick={onOpenSectionOrder}
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F4E77] hover:text-[#4D663B] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#6D428F] hover:text-[#6D428F] transition-colors cursor-pointer"
               >
                 <LayoutTemplate className="w-3.5 h-3.5" />
                 <span>Section Order</span>

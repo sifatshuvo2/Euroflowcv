@@ -337,14 +337,14 @@ export const FONT_FAMILY_OPTIONS: Array<{
 ];
 
 export const ACCENT_PRESETS: Array<{ name: string; hex: string }> = [
+  { name: 'Deep Indigo', hex: '#2B207E' },
+  { name: 'Royal Plum', hex: '#6D428F' },
+  { name: 'Crimson Coral', hex: '#D74043' },
+  { name: 'Neutral Gray', hex: '#94A3B8' },
   { name: 'Sea Blue', hex: '#0F4E77' },
   { name: 'Matcha', hex: '#89A377' },
-  { name: 'Lemonade', hex: '#FBD271' },
-  { name: 'Honey Drizzle', hex: '#E7BD8B' },
-  { name: 'Soft Gray', hex: '#94A3B8' },
   { name: 'Soft Sky', hex: '#BEE3F8' },
-  { name: 'Soft Mint', hex: '#B8EAD9' },
-  { name: 'Warm Sand', hex: '#F2E2C4' },
+  { name: 'Warm Sand', hex: '#E7BD8B' },
 ];
 
 export interface TemplateCatalogItem {

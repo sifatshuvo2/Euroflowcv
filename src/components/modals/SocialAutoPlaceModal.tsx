@@ -262,9 +262,20 @@ export const SocialAutoPlaceModal: React.FC<SocialAutoPlaceModalProps> = ({
       aria-labelledby="social-autoplace-title"
       className="no-print fixed inset-0 z-50 flex items-center justify-center bg-[#141B24]/45 p-3 sm:p-5 overflow-y-auto"
     >
-      <div className="w-full max-w-3xl rounded-2xl border border-[#DCE2E8] bg-[#F4F6F8] shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
-        {/* Header with Medium-Deep Slate Navy Accent */}
-        <div className="bg-[#1E3A5F] px-5 py-4 flex items-start justify-between gap-4 text-white">
+      <div
+        style={
+          {
+            '--plate-c1': '#2B207E',
+            '--plate-c2': '#6D428F',
+            '--plate-c3': '#D74043',
+            '--plate-radius': '20px',
+          } as React.CSSProperties
+        }
+        className="modal-rim-plate w-full max-w-3xl my-auto max-h-[92vh]"
+      >
+        <div className="modal-rim-plate-inner">
+        {/* Cohesive Deep-Indigo Header */}
+        <div className="bg-gradient-to-r from-[#2B207E] via-[#4A2E86] to-[#6D428F] px-5 py-4 flex items-start justify-between gap-4 text-white">
           <div className="flex items-start gap-3">
             <div className="w-9 h-9 rounded-lg bg-[#25B9C5]/20 border border-[#25B9C5]/40 flex items-center justify-center shrink-0 mt-0.5">
               <Link2 className="w-4 h-4 text-[#25B9C5]" />
@@ -563,6 +574,7 @@ export const SocialAutoPlaceModal: React.FC<SocialAutoPlaceModalProps> = ({
               Auto-Place Selected into CV
             </button>
           </div>
+        </div>
         </div>
       </div>
     </div>

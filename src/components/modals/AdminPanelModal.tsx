@@ -322,26 +322,35 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
       aria-modal="true"
       aria-labelledby="main-admin-title"
       onClick={onClose}
-      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-[#2B3221]/45 backdrop-blur-[4px] p-3 sm:p-4 overflow-y-auto"
+      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-[#2B207E]/45 backdrop-blur-[4px] p-3 sm:p-4 overflow-y-auto"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="modal-slide-right w-full max-w-4xl rounded-[20px] border border-[var(--border-warm)] ef-workspace shadow-[0_24px_60px_rgba(28,23,18,0.22)] overflow-hidden my-auto max-h-[92vh] flex flex-col"
+        style={
+          {
+            '--plate-c1': '#2B207E',
+            '--plate-c2': '#D74043',
+            '--plate-c3': '#6D428F',
+            '--plate-radius': '20px',
+          } as React.CSSProperties
+        }
+        className="modal-rim-plate w-full max-w-4xl my-auto max-h-[92vh]"
       >
-        {/* Top Modal Header */}
-        <div className="bg-gradient-to-b from-[#DFE8CE] to-[#EDF2E3] border-b border-[var(--border-warm)] px-5 sm:px-6 py-4 flex items-center justify-between gap-4">
+        <div className="modal-rim-plate-inner">
+        {/* Cohesive Deep-Indigo Header */}
+        <div className="bg-gradient-to-r from-[#2B207E] via-[#3A2788] to-[#5B3280] border-b border-white/15 px-5 sm:px-6 py-4 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl btn-mb-sea flex items-center justify-center shrink-0">
-              <Shield className="w-5 h-5 text-[#FBD271]" />
+            <div className="w-10 h-10 rounded-[11px] bg-white/18 border border-white/30 flex items-center justify-center shrink-0">
+              <Shield className="w-5 h-5 text-white" />
             </div>
             <div className="min-w-0">
               <h2
                 id="main-admin-title"
-                className="font-editorial text-lg font-semibold text-[#1C1712] truncate"
+                className="font-editorial text-lg font-semibold text-white truncate"
               >
                 {adminSession ? 'Master Admin Portal' : 'Master Admin Local Gate'}
               </h2>
-              <p className="text-xs text-[#3A352D] truncate">
+              <p className="text-xs text-white/85 truncate">
                 {adminSession
                   ? `${adminSession.displayName} (${adminSession.email}) · In-memory local session`
                   : 'Local-only dev gate · Zero hardcoded passwords · Namespaced storage'}
@@ -354,7 +363,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
               <button
                 type="button"
                 onClick={handleSignOutAdmin}
-                className="h-8 inline-flex items-center gap-1.5 rounded-[10px] border border-red-300 bg-red-50 px-3 text-xs font-semibold text-red-800 hover:bg-red-100 transition-colors cursor-pointer"
+                className="h-8 inline-flex items-center gap-1.5 rounded-[9px] border border-white/30 bg-white/15 px-3 text-xs font-semibold text-white hover:bg-white/25 transition-colors cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Sign Out</span>
@@ -363,7 +372,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="btn-mb-slate rounded-[10px] p-1.5 cursor-pointer"
+              className="w-8 h-8 rounded-[9px] bg-white/15 border border-white/25 text-white hover:bg-white/25 flex items-center justify-center cursor-pointer transition-colors"
               aria-label="Close Admin Panel"
             >
               <X className="w-5 h-5" />
@@ -376,11 +385,11 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
           <div className="p-5 sm:p-6 overflow-y-auto workspace-scroll">
             <div className="max-w-md mx-auto space-y-4">
               {/* Required Server-Side Auth Warning */}
-              <div className="ef-subplate-lemon rounded-[14px] px-4 py-3 text-xs text-[#1C1712] leading-relaxed flex items-start gap-2.5">
+              <div className="ef-subplate-lemon rounded-[14px] px-4 py-3 text-xs text-[#2B207E] leading-relaxed flex items-start gap-2.5">
                 <AlertTriangle className="w-4 h-4 text-[#8A6A16] shrink-0 mt-0.5" />
                 <div>
                   <div className="font-bold text-[#6E530F]">Local Dev Gate Only</div>
-                  <p className="mt-0.5 text-[#3A352D]">
+                  <p className="mt-0.5 text-[#544B7D]">
                     Browser-side checks protect local preview editing only. Real server-side
                     authentication and session verification are required before exposing admin
                     routes publicly.
@@ -389,9 +398,9 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
               </div>
 
               <div className="rounded-[18px] border border-[var(--border-warm)] bento-plate p-6 space-y-4">
-                <div className="ef-subplate-mint rounded-xl px-4 py-3 text-xs text-[#3A352D] leading-relaxed">
-                  <div className="font-bold text-[#1C1712] flex items-center gap-1.5 mb-1">
-                    <Lock className="w-3.5 h-3.5 text-[#4D663B] shrink-0" />
+                <div className="ef-subplate-mint rounded-xl px-4 py-3 text-xs text-[#544B7D] leading-relaxed">
+                  <div className="font-bold text-[#2B207E] flex items-center gap-1.5 mb-1">
+                    <Lock className="w-3.5 h-3.5 text-[#6D428F] shrink-0" />
                     {devGateConfigured
                       ? 'SHA-256 Hash Gate Active'
                       : initialized
@@ -412,7 +421,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                     <div>
                       <label
                         htmlFor="admin-display-name"
-                        className="block text-xs font-semibold text-[#3A352D] mb-1"
+                        className="block text-xs font-semibold text-[#544B7D] mb-1"
                       >
                         Admin Display Name
                       </label>
@@ -422,7 +431,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                         required
                         value={displayName}
                         onChange={(e) => setDisplayName(e.target.value)}
-                        className="w-full rounded-xl border border-[var(--border-warm)] ef-input px-3.5 py-2.5 text-sm focus:border-[#0F4E77] focus:outline-none"
+                        className="w-full rounded-xl border border-[var(--border-warm)] ef-input px-3.5 py-2.5 text-sm focus:border-[#6D428F] focus:outline-none"
                       />
                     </div>
                   )}
@@ -430,7 +439,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                   <div>
                     <label
                       htmlFor="admin-email"
-                      className="block text-xs font-semibold text-[#3A352D] mb-1"
+                      className="block text-xs font-semibold text-[#544B7D] mb-1"
                     >
                       Master Admin Email
                     </label>
@@ -441,14 +450,14 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder={MASTER_ADMIN_DEV_GATE.email}
-                      className="w-full rounded-xl border border-[var(--border-warm)] ef-input px-3.5 py-2.5 text-sm focus:border-[#0F4E77] focus:outline-none"
+                      className="w-full rounded-xl border border-[var(--border-warm)] ef-input px-3.5 py-2.5 text-sm focus:border-[#6D428F] focus:outline-none"
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="admin-password"
-                      className="block text-xs font-semibold text-[#3A352D] mb-1"
+                      className="block text-xs font-semibold text-[#544B7D] mb-1"
                     >
                       Admin Passcode (min {ADMIN_CONFIG.minPasswordLength} chars)
                     </label>
@@ -460,7 +469,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Enter strong admin passcode"
-                      className="w-full rounded-xl border border-[var(--border-warm)] ef-input px-3.5 py-2.5 text-sm focus:border-[#0F4E77] focus:outline-none"
+                      className="w-full rounded-xl border border-[var(--border-warm)] ef-input px-3.5 py-2.5 text-sm focus:border-[#6D428F] focus:outline-none"
                     />
                   </div>
 
@@ -468,7 +477,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                     <div>
                       <label
                         htmlFor="admin-password-confirm"
-                        className="block text-xs font-semibold text-[#3A352D] mb-1"
+                        className="block text-xs font-semibold text-[#544B7D] mb-1"
                       >
                         Confirm Admin Passcode
                       </label>
@@ -480,7 +489,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
                         placeholder="Re-enter passcode"
-                        className="w-full rounded-xl border border-[var(--border-warm)] ef-input px-3.5 py-2.5 text-sm focus:border-[#0F4E77] focus:outline-none"
+                        className="w-full rounded-xl border border-[var(--border-warm)] ef-input px-3.5 py-2.5 text-sm focus:border-[#6D428F] focus:outline-none"
                       />
                     </div>
                   )}
@@ -512,7 +521,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
         ) : (
           <>
             {/* Navigation Tabs */}
-            <div className="bg-[#EBF0E0] border-b border-[var(--border-warm)] px-5 sm:px-6 py-2.5 flex items-center justify-between gap-3 flex-wrap">
+            <div className="bg-[#F7F5EE] border-b border-[var(--border-warm)] px-5 sm:px-6 py-2.5 flex items-center justify-between gap-3 flex-wrap">
               <div className="flex items-center gap-1 overflow-x-auto no-scrollbar max-w-full ef-subplate-gray p-1 rounded-[14px]">
                 {(
                   [
@@ -530,7 +539,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                     className={`h-8 inline-flex items-center gap-1.5 rounded-[10px] px-3 text-xs font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                       activeTab === tabId
                         ? 'btn-mb-lemon'
-                        : 'text-[#3A352D] border border-transparent hover:text-[#1C1712] hover:bg-white/55'
+                        : 'text-[#544B7D] border border-transparent hover:text-[#2B207E] hover:bg-white/55'
                     }`}
                   >
                     <Icon className="w-3.5 h-3.5" />
@@ -545,12 +554,12 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
               {/* TAB 1: OVERVIEW & SECURITY POSTURE */}
               {activeTab === 'overview' && (
                 <div className="space-y-4">
-                  <div className="ef-subplate-lemon rounded-[14px] px-4 py-3 text-xs text-[#3A352D] leading-relaxed flex items-start gap-2.5">
+                  <div className="ef-subplate-lemon rounded-[14px] px-4 py-3 text-xs text-[#544B7D] leading-relaxed flex items-start gap-2.5">
                     <AlertTriangle className="w-4 h-4 text-[#8A6A16] shrink-0 mt-0.5" />
                     <div>
                       <span className="font-bold text-[#6E530F]">Security Boundary Notice:</span> This Master
                       Admin Portal operates strictly inside your browser with namespaced{' '}
-                      <code className="font-mono text-[11px] bg-[#E5DEC9] text-[#1C1712] px-1 rounded">
+                      <code className="font-mono text-[11px] bg-[#E5DEC9] text-[#2B207E] px-1 rounded">
                         careercanvas_*
                       </code>{' '}
                       keys and an in-memory session. Real server-side authentication is required
@@ -560,62 +569,62 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
 
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     <div className="rounded-[14px] border border-[var(--border-warm)] bento-plate p-4">
-                      <div className="text-[11px] font-semibold text-[#3A352D]">User Accounts</div>
-                      <div className="font-mono-tabular text-2xl font-bold text-[#0F4E77] mt-1">
+                      <div className="text-[11px] font-semibold text-[#544B7D]">User Accounts</div>
+                      <div className="font-mono-tabular text-2xl font-bold text-[#6D428F] mt-1">
                         {stats.registeredUserAccounts}
                       </div>
-                      <div className="text-[11px] text-[#3A352D] mt-0.5">Isolated role: user</div>
+                      <div className="text-[11px] text-[#544B7D] mt-0.5">Isolated role: user</div>
                     </div>
                     <div className="rounded-[14px] border border-[var(--border-warm)] bento-plate p-4">
-                      <div className="text-[11px] font-semibold text-[#3A352D]">Saved Resumes</div>
-                      <div className="font-mono-tabular text-2xl font-bold text-[#1C1712] mt-1">
+                      <div className="text-[11px] font-semibold text-[#544B7D]">Saved Resumes</div>
+                      <div className="font-mono-tabular text-2xl font-bold text-[#2B207E] mt-1">
                         {stats.totalSavedResumes}
                       </div>
-                      <div className="text-[11px] text-[#3A352D] mt-0.5">Local browser store</div>
+                      <div className="text-[11px] text-[#544B7D] mt-0.5">Local browser store</div>
                     </div>
                     <div className="rounded-[14px] border border-[var(--border-warm)] bento-plate p-4">
-                      <div className="text-[11px] font-semibold text-[#3A352D]">
+                      <div className="text-[11px] font-semibold text-[#544B7D]">
                         Visible Templates
                       </div>
-                      <div className="font-mono-tabular text-2xl font-bold text-[#4D663B] mt-1">
+                      <div className="font-mono-tabular text-2xl font-bold text-[#6D428F] mt-1">
                         {visibleCount} / {TEMPLATE_CATALOG.length}
                       </div>
-                      <div className="text-[11px] text-[#3A352D] mt-0.5">
+                      <div className="text-[11px] text-[#544B7D] mt-0.5">
                         {draftSettings.hiddenTemplateIds.length} hidden
                       </div>
                     </div>
                     <div className="rounded-[14px] border border-[var(--border-warm)] bento-plate p-4">
-                      <div className="text-[11px] font-semibold text-[#3A352D]">Sync Backend</div>
+                      <div className="text-[11px] font-semibold text-[#544B7D]">Sync Backend</div>
                       <div className="font-display text-base font-bold text-[#734A22] mt-1.5">
                         Local Only
                       </div>
-                      <div className="text-[11px] text-[#3A352D] mt-0.5">Cloudflare disabled</div>
+                      <div className="text-[11px] text-[#544B7D] mt-0.5">Cloudflare disabled</div>
                     </div>
                   </div>
 
                   {/* Active Protections & Storage Map */}
                   <div className="rounded-[18px] border border-[var(--border-warm)] bento-plate p-5 space-y-3">
-                    <div className="text-xs font-bold uppercase tracking-wider text-[#1C1712]">
+                    <div className="text-xs font-bold uppercase tracking-wider text-[#2B207E]">
                       Active Safeguards &amp; Namespaced Keys
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-                      <div className="rounded-xl border border-[var(--border-warm)] bg-[#F6F7F1] p-3">
-                        <div className="font-bold text-[#1C1712]">Safe Text Rendering</div>
-                        <p className="text-[#3A352D] mt-0.5">
+                      <div className="rounded-xl border border-[var(--border-warm)] bg-[#FCFBF5] p-3">
+                        <div className="font-bold text-[#2B207E]">Safe Text Rendering</div>
+                        <p className="text-[#544B7D] mt-0.5">
                           Imported strings and labels render through escaped React text bindings
                           with control characters stripped and unsafe URL schemes blocked.
                         </p>
                       </div>
-                      <div className="rounded-xl border border-[var(--border-warm)] bg-[#F6F7F1] p-3">
-                        <div className="font-bold text-[#1C1712]">Strict Import Checks</div>
-                        <p className="text-[#3A352D] mt-0.5">
+                      <div className="rounded-xl border border-[var(--border-warm)] bg-[#FCFBF5] p-3">
+                        <div className="font-bold text-[#2B207E]">Strict Import Checks</div>
+                        <p className="text-[#544B7D] mt-0.5">
                           Admin JSON backups enforce a 256 KB limit, schema tag check, hex color
                           validation, and disallowed-key filtering.
                         </p>
                       </div>
-                      <div className="rounded-xl border border-[var(--border-warm)] bg-[#F6F7F1] p-3 sm:col-span-2">
-                        <div className="font-bold text-[#1C1712]">Namespaced Storage Keys</div>
-                        <div className="font-mono text-[11px] text-[#3A352D] mt-1 flex flex-wrap gap-1.5">
+                      <div className="rounded-xl border border-[var(--border-warm)] bg-[#FCFBF5] p-3 sm:col-span-2">
+                        <div className="font-bold text-[#2B207E]">Namespaced Storage Keys</div>
+                        <div className="font-mono text-[11px] text-[#544B7D] mt-1 flex flex-wrap gap-1.5">
                           <span className="rounded-md bg-[#E8EEDF] border border-[var(--border-warm)] px-2 py-0.5">
                             {ADMIN_STORAGE_KEYS.settings}
                           </span>
@@ -632,12 +641,12 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
 
                   {/* Optional SHA-256 Digest Helper (no plaintext stored) */}
                   <div className="rounded-[18px] border border-[var(--border-warm)] bento-plate p-5 space-y-2.5">
-                    <div className="text-xs font-bold uppercase tracking-wider text-[#1C1712]">
+                    <div className="text-xs font-bold uppercase tracking-wider text-[#2B207E]">
                       Local SHA-256 Passcode Hash Helper
                     </div>
-                    <p className="text-xs text-[#3A352D]">
+                    <p className="text-xs text-[#544B7D]">
                       Generate a SHA-256 hex digest locally in your browser if you want to populate{' '}
-                      <code className="font-mono text-[11px] bg-[#E5EBD8] text-[#1C1712] px-1 rounded">
+                      <code className="font-mono text-[11px] bg-[#E5EBD8] text-[#2B207E] px-1 rounded">
                         MASTER_ADMIN_DEV_GATE.passcodeHash
                       </code>{' '}
                       without ever writing a plaintext passcode.
@@ -660,7 +669,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                     </div>
                     {computedHash && (
                       <div className="ef-subplate-mint flex items-center gap-2 rounded-xl px-3 py-2">
-                        <code className="font-mono text-[11px] text-[#1C1712] break-all flex-1">
+                        <code className="font-mono text-[11px] text-[#2B207E] break-all flex-1">
                           {computedHash}
                         </code>
                         <button
@@ -686,14 +695,14 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                   <div className="rounded-[18px] border border-[var(--border-warm)] bento-plate p-5 space-y-4">
                     <div className="flex items-center justify-between gap-3 flex-wrap">
                       <div>
-                        <h3 className="font-editorial text-base font-semibold text-[#1C1712]">
+                        <h3 className="font-editorial text-base font-semibold text-[#2B207E]">
                           Brand Wordmark &amp; Double-C Styling
                         </h3>
-                        <p className="text-xs text-[#3A352D]">
+                        <p className="text-xs text-[#544B7D]">
                           Customize the highlighted capital letters and footer attribution.
                         </p>
                       </div>
-                      <div className="rounded-xl border border-[var(--border-warm)] bg-[#FAF9F4] px-4 py-2 font-display text-lg font-bold tracking-tight text-[#1C1712]">
+                      <div className="rounded-xl border border-[var(--border-warm)] bg-[#FCFBF5] px-4 py-2 font-display text-lg font-bold tracking-tight text-[#2B207E]">
                         <span
                           className="font-extrabold mr-[0.5px]"
                           style={{
@@ -716,8 +725,8 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div className="rounded-xl border border-[var(--border-warm)] bg-[#F6F7F1] p-3.5 space-y-2">
-                        <label className="block text-xs font-semibold text-[#3A352D]">
+                      <div className="rounded-xl border border-[var(--border-warm)] bg-[#FCFBF5] p-3.5 space-y-2">
+                        <label className="block text-xs font-semibold text-[#544B7D]">
                           First Highlighted Letter Color (1st &ldquo;C&rdquo;)
                         </label>
                         <div className="flex items-center gap-2">
@@ -747,8 +756,8 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                         </div>
                       </div>
 
-                      <div className="rounded-xl border border-[var(--border-warm)] bg-[#F6F7F1] p-3.5 space-y-2">
-                        <label className="block text-xs font-semibold text-[#3A352D]">
+                      <div className="rounded-xl border border-[var(--border-warm)] bg-[#FCFBF5] p-3.5 space-y-2">
+                        <label className="block text-xs font-semibold text-[#544B7D]">
                           Second Highlighted Letter Color (2nd &ldquo;C&rdquo;)
                         </label>
                         <div className="flex items-center gap-2">
@@ -780,7 +789,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-[#3A352D] mb-1">
+                      <label className="block text-xs font-semibold text-[#544B7D] mb-1">
                         Footer Attribution Line
                       </label>
                       <input
@@ -805,7 +814,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                           brand: { ...DEFAULT_BRAND_CONFIG },
                         }))
                       }
-                      className="text-xs font-semibold text-[#0F4E77] hover:text-[#4D663B] cursor-pointer"
+                      className="text-xs font-semibold text-[#6D428F] hover:text-[#6D428F] cursor-pointer"
                     >
                       Reset Brand Defaults
                     </button>
@@ -815,10 +824,10 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                   <div className="rounded-[18px] border border-[var(--border-warm)] bento-plate p-5 space-y-4">
                     <div className="flex items-center justify-between gap-2 flex-wrap">
                       <div>
-                        <h3 className="font-editorial text-base font-semibold text-[#1C1712]">
+                        <h3 className="font-editorial text-base font-semibold text-[#2B207E]">
                           5-Color Palette Tokens
                         </h3>
-                        <p className="text-xs text-[#3A352D]">
+                        <p className="text-xs text-[#544B7D]">
                           Applied directly to global workspace CSS variables upon save.
                         </p>
                       </div>
@@ -830,7 +839,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                             palette: { ...DEFAULT_PALETTE_TOKENS },
                           }))
                         }
-                        className="text-xs font-semibold text-[#0F4E77] hover:text-[#4D663B] cursor-pointer"
+                        className="text-xs font-semibold text-[#6D428F] hover:text-[#6D428F] cursor-pointer"
                       >
                         Reset 5-Color Palette
                       </button>
@@ -840,15 +849,15 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                       {PALETTE_FIELDS.map(({ key, label, role, defaultHex }) => (
                         <div
                           key={key}
-                          className="rounded-xl border border-[var(--border-warm)] bg-[#F6F7F1] p-3 space-y-2"
+                          className="rounded-xl border border-[var(--border-warm)] bg-[#FCFBF5] p-3 space-y-2"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-bold text-[#1C1712]">{label}</span>
-                            <span className="font-mono text-[10px] text-[#3A352D]">
+                            <span className="text-xs font-bold text-[#2B207E]">{label}</span>
+                            <span className="font-mono text-[10px] text-[#544B7D]">
                               {defaultHex}
                             </span>
                           </div>
-                          <div className="text-[11px] text-[#3A352D]">{role}</div>
+                          <div className="text-[11px] text-[#544B7D]">{role}</div>
                           <div className="flex items-center gap-2">
                             <input
                               type="color"
@@ -893,11 +902,11 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                   <div className="rounded-[18px] border border-[var(--border-warm)] bento-plate p-5 space-y-4">
                     <div className="flex items-center justify-between gap-3 flex-wrap">
                       <div>
-                        <h3 className="font-editorial text-base font-semibold text-[#1C1712]">
+                        <h3 className="font-editorial text-base font-semibold text-[#2B207E]">
                           FlowCV-Style Template Visibility ({visibleCount} /{' '}
                           {TEMPLATE_CATALOG.length} visible)
                         </h3>
-                        <p className="text-xs text-[#3A352D]">
+                        <p className="text-xs text-[#544B7D]">
                           Hide or show individual A4 layouts across the gallery and pickers.
                         </p>
                       </div>
@@ -931,21 +940,21 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                             onClick={() => handleToggleTemplateVisibility(tpl.id)}
                             className={`rounded-xl border px-3 py-2 text-left flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                               isHidden
-                                ? 'border-[var(--border-warm)] bg-[#EBF0E0]/60 text-[#3A352D]'
-                                : 'border-[var(--border-warm)] bg-[#FAF9F4] text-[#1C1712] hover:border-[#0F4E77]/55'
+                                ? 'border-[var(--border-warm)] bg-[#F7F5EE]/60 text-[#544B7D]'
+                                : 'border-[var(--border-warm)] bg-[#FCFBF5] text-[#2B207E] hover:border-[#6D428F]/55'
                             }`}
                           >
                             <div className="min-w-0">
                               <div className="text-xs font-bold truncate">{tpl.uppercaseTitle}</div>
-                              <div className="text-[10px] text-[#3A352D] truncate">
+                              <div className="text-[10px] text-[#544B7D] truncate">
                                 {tpl.categoryLabel}
                               </div>
                             </div>
                             <span
                               className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-bold shrink-0 ${
                                 isHidden
-                                  ? 'bg-[#DDE3D0] text-[#3A352D]'
-                                  : 'bg-[#DCE8CC] text-[#2F4A20] border border-[#7C9866]/55'
+                                  ? 'bg-[#DDE3D0] text-[#544B7D]'
+                                  : 'bg-[#DCE8CC] text-[#2F4A20] border border-[#6D428F]/55'
                               }`}
                             >
                               {isHidden ? (
@@ -966,12 +975,12 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
 
                   {/* Workspace Defaults & Export Toggles */}
                   <div className="rounded-[18px] border border-[var(--border-warm)] bento-plate p-5 space-y-3.5">
-                    <div className="text-xs font-bold uppercase tracking-wider text-[#1C1712]">
+                    <div className="text-xs font-bold uppercase tracking-wider text-[#2B207E]">
                       Workspace Defaults &amp; Export Policies
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                       <div>
-                        <label className="block text-xs font-semibold text-[#3A352D] mb-1">
+                        <label className="block text-xs font-semibold text-[#544B7D] mb-1">
                           Default Template
                         </label>
                         <div className="relative flex items-center">
@@ -988,7 +997,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                             {TEMPLATE_CATALOG.filter(
                               (t) => !draftSettings.hiddenTemplateIds.includes(t.id)
                             ).map((t) => (
-                              <option key={t.id} value={t.id} className="bg-[#FAF9F4] text-[#1C1712]">
+                              <option key={t.id} value={t.id} className="bg-[#FCFBF5] text-[#2B207E]">
                                 {t.uppercaseTitle}
                               </option>
                             ))}
@@ -997,12 +1006,12 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                             aria-hidden="true"
                             className="pointer-events-none chevron-pill absolute right-1.5 h-6 w-6 rounded-md inline-flex items-center justify-center"
                           >
-                            <ChevronDown className="w-3.5 h-3.5 text-[#1C1712]" />
+                            <ChevronDown className="w-3.5 h-3.5 text-[#2B207E]" />
                           </span>
                         </div>
                       </div>
                       <div>
-                        <label className="block text-xs font-semibold text-[#3A352D] mb-1">
+                        <label className="block text-xs font-semibold text-[#544B7D] mb-1">
                           Default Paper Finish
                         </label>
                         <div className="relative flex items-center">
@@ -1016,19 +1025,19 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                             }
                             className="w-full appearance-none rounded-xl border border-[var(--border-warm)] ef-input pl-3 pr-9 py-2 text-xs cursor-pointer"
                           >
-                            <option value="crisp" className="bg-[#FAF9F4] text-[#1C1712]">Crisp Studio Paper</option>
-                            <option value="matte" className="bg-[#FAF9F4] text-[#1C1712]">Matte Archival Paper</option>
+                            <option value="crisp" className="bg-[#FCFBF5] text-[#2B207E]">Crisp Studio Paper</option>
+                            <option value="matte" className="bg-[#FCFBF5] text-[#2B207E]">Matte Archival Paper</option>
                           </select>
                           <span
                             aria-hidden="true"
                             className="pointer-events-none chevron-pill absolute right-1.5 h-6 w-6 rounded-md inline-flex items-center justify-center"
                           >
-                            <ChevronDown className="w-3.5 h-3.5 text-[#1C1712]" />
+                            <ChevronDown className="w-3.5 h-3.5 text-[#2B207E]" />
                           </span>
                         </div>
                       </div>
                       <div>
-                        <label className="block text-xs font-semibold text-[#3A352D] mb-1">
+                        <label className="block text-xs font-semibold text-[#544B7D] mb-1">
                           Default Heading Tone
                         </label>
                         <div className="relative flex items-center">
@@ -1042,23 +1051,23 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                             }
                             className="w-full appearance-none rounded-xl border border-[var(--border-warm)] ef-input pl-3 pr-9 py-2 text-xs cursor-pointer"
                           >
-                            <option value="international-standard" className="bg-[#FAF9F4] text-[#1C1712]">Modern Standard</option>
-                            <option value="international-corporate" className="bg-[#FAF9F4] text-[#1C1712]">Executive Corporate</option>
-                            <option value="academic-research" className="bg-[#FAF9F4] text-[#1C1712]">Academic / Research</option>
+                            <option value="international-standard" className="bg-[#FCFBF5] text-[#2B207E]">Modern Standard</option>
+                            <option value="international-corporate" className="bg-[#FCFBF5] text-[#2B207E]">Executive Corporate</option>
+                            <option value="academic-research" className="bg-[#FCFBF5] text-[#2B207E]">Academic / Research</option>
                           </select>
                           <span
                             aria-hidden="true"
                             className="pointer-events-none chevron-pill absolute right-1.5 h-6 w-6 rounded-md inline-flex items-center justify-center"
                           >
-                            <ChevronDown className="w-3.5 h-3.5 text-[#1C1712]" />
+                            <ChevronDown className="w-3.5 h-3.5 text-[#2B207E]" />
                           </span>
                         </div>
                       </div>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                      <label className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border-warm)] bg-[#F6F7F1] px-3.5 py-2.5 cursor-pointer">
-                        <span className="text-xs font-semibold text-[#1C1712]">
+                      <label className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border-warm)] bg-[#FCFBF5] px-3.5 py-2.5 cursor-pointer">
+                        <span className="text-xs font-semibold text-[#2B207E]">
                           Require Free Account for Save / Export
                         </span>
                         <input
@@ -1073,8 +1082,8 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                           className="w-4 h-4 accent-[#0F4E77]"
                         />
                       </label>
-                      <label className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border-warm)] bg-[#F6F7F1] px-3.5 py-2.5 cursor-pointer">
-                        <span className="text-xs font-semibold text-[#1C1712]">
+                      <label className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border-warm)] bg-[#FCFBF5] px-3.5 py-2.5 cursor-pointer">
+                        <span className="text-xs font-semibold text-[#2B207E]">
                           Enable MS Word (.doc) Export
                         </span>
                         <input
@@ -1092,7 +1101,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-[#3A352D] mb-1">
+                      <label className="block text-xs font-semibold text-[#544B7D] mb-1">
                         Announcement Banner (optional, plain text)
                       </label>
                       <input
@@ -1118,10 +1127,10 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                 <div className="space-y-3.5">
                   <div className="flex items-center justify-between gap-3 flex-wrap">
                     <div>
-                      <h3 className="font-editorial text-base font-semibold text-[#1C1712]">
+                      <h3 className="font-editorial text-base font-semibold text-[#2B207E]">
                         5 AI Summary Presets (EN | বাংলা)
                       </h3>
-                      <p className="text-xs text-[#3A352D]">
+                      <p className="text-xs text-[#544B7D]">
                         Shown in both the editor quick-pick and Summary tab when saved.
                       </p>
                     </div>
@@ -1133,7 +1142,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                           summaryPresets: DEFAULT_SUMMARY_PRESETS.map((item) => ({ ...item })),
                         }))
                       }
-                      className="text-xs font-semibold text-[#0F4E77] hover:text-[#4D663B] cursor-pointer"
+                      className="text-xs font-semibold text-[#6D428F] hover:text-[#6D428F] cursor-pointer"
                     >
                       Reset 5 Presets
                     </button>
@@ -1146,7 +1155,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                     >
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <div>
-                          <label className="block text-[11px] font-semibold text-[#3A352D] mb-1">
+                          <label className="block text-[11px] font-semibold text-[#544B7D] mb-1">
                             Preset 0{idx + 1} Title
                           </label>
                           <input
@@ -1166,7 +1175,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                           />
                         </div>
                         <div>
-                          <label className="block text-[11px] font-semibold text-[#3A352D] mb-1">
+                          <label className="block text-[11px] font-semibold text-[#544B7D] mb-1">
                             Short Label / Angle
                           </label>
                           <input
@@ -1187,7 +1196,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                         </div>
                       </div>
                       <div>
-                        <label className="block text-[11px] font-semibold text-[#3A352D] mb-1">
+                        <label className="block text-[11px] font-semibold text-[#544B7D] mb-1">
                           English Summary (EN)
                         </label>
                         <textarea
@@ -1207,7 +1216,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] font-semibold text-[#4D663B] mb-1">
+                        <label className="block text-[11px] font-semibold text-[#6D428F] mb-1">
                           Bengali Meaning (বাংলা)
                         </label>
                         <textarea
@@ -1238,10 +1247,10 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                   <div className="rounded-[18px] border border-[var(--border-warm)] bento-plate p-5 space-y-3.5">
                     <div className="flex items-center justify-between gap-3 flex-wrap">
                       <div>
-                        <h3 className="font-editorial text-base font-semibold text-[#1C1712]">
+                        <h3 className="font-editorial text-base font-semibold text-[#2B207E]">
                           Pre-Filled Profile Defaults
                         </h3>
-                        <p className="text-xs text-[#3A352D]">
+                        <p className="text-xs text-[#544B7D]">
                           Update default identity fields for quick resets or apply immediately to
                           your active CV.
                         </p>
@@ -1255,7 +1264,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                               profileDefaults: { ...DEFAULT_PROFILE_DEFAULTS },
                             }))
                           }
-                          className="text-xs font-semibold text-[#3A352D] hover:text-[#1C1712] cursor-pointer"
+                          className="text-xs font-semibold text-[#544B7D] hover:text-[#2B207E] cursor-pointer"
                         >
                           Reset Defaults
                         </button>
@@ -1291,7 +1300,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                         ] as const
                       ).map(([fieldKey, label, maxLen]) => (
                         <div key={fieldKey}>
-                          <label className="block font-semibold text-[#3A352D] mb-1">
+                          <label className="block font-semibold text-[#544B7D] mb-1">
                             {label}
                           </label>
                           <input
@@ -1317,10 +1326,10 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                   {/* JSON Export / Validated Import Backup */}
                   <div className="rounded-[18px] border border-[var(--border-warm)] bento-plate p-5 space-y-3">
                     <div>
-                      <h3 className="font-editorial text-base font-semibold text-[#1C1712]">
+                      <h3 className="font-editorial text-base font-semibold text-[#2B207E]">
                         JSON Export / Import Backup
                       </h3>
-                      <p className="text-xs text-[#3A352D]">
+                      <p className="text-xs text-[#544B7D]">
                         Imports are capped at 256 KB, validated against the CareerCanvas admin
                         schema, sanitized, and checked for unsafe URLs or disallowed keys.
                       </p>
@@ -1356,8 +1365,8 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                   <div className="rounded-[18px] border border-[var(--border-warm)] bento-plate p-5 space-y-3">
                     <div className="flex items-center justify-between gap-2 flex-wrap">
                       <div className="flex items-center gap-2">
-                        <Cloud className="w-4 h-4 text-[#0F4E77]" />
-                        <h3 className="font-editorial text-base font-semibold text-[#1C1712]">
+                        <Cloud className="w-4 h-4 text-[#6D428F]" />
+                        <h3 className="font-editorial text-base font-semibold text-[#2B207E]">
                           Cloudflare Sync Slot
                         </h3>
                       </div>
@@ -1365,12 +1374,12 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                         Disabled for Now
                       </span>
                     </div>
-                    <p className="text-xs text-[#3A352D] leading-relaxed">
+                    <p className="text-xs text-[#544B7D] leading-relaxed">
                       {draftSettings.cloudflareSync.notes}
                     </p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 opacity-75">
                       <div>
-                        <label className="block text-[11px] font-semibold text-[#3A352D] mb-1">
+                        <label className="block text-[11px] font-semibold text-[#544B7D] mb-1">
                           Future Cloudflare Worker Endpoint (HTTPS)
                         </label>
                         <input
@@ -1378,18 +1387,18 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                           disabled
                           value={draftSettings.cloudflareSync.workerEndpointPlaceholder}
                           placeholder="https://api.example.workers.dev/cv-sync (inactive)"
-                          className="w-full rounded-xl border border-[var(--border-warm)] bg-[#EDF0E5] px-3 py-2 text-xs text-[#3A352D] cursor-not-allowed"
+                          className="w-full rounded-xl border border-[var(--border-warm)] bg-[#EDF0E5] px-3 py-2 text-xs text-[#544B7D] cursor-not-allowed"
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] font-semibold text-[#3A352D] mb-1">
+                        <label className="block text-[11px] font-semibold text-[#544B7D] mb-1">
                           Planned Storage Binding Label
                         </label>
                         <input
                           type="text"
                           disabled
                           value={draftSettings.cloudflareSync.storageBindingLabel}
-                          className="w-full rounded-xl border border-[var(--border-warm)] bg-[#EDF0E5] px-3 py-2 font-mono text-xs text-[#3A352D] cursor-not-allowed"
+                          className="w-full rounded-xl border border-[var(--border-warm)] bg-[#EDF0E5] px-3 py-2 font-mono text-xs text-[#544B7D] cursor-not-allowed"
                         />
                       </div>
                     </div>
@@ -1399,7 +1408,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
             </div>
 
             {/* Persistent Bottom Save Bar */}
-            <div className="bg-gradient-to-b from-[#EDF2E3] to-[#E2EBD1] border-t border-[var(--border-warm)] px-5 sm:px-6 py-3 flex items-center justify-between gap-3 flex-wrap">
+            <div className="bg-gradient-to-b from-[#FCFBF5] to-[#F2ECF8] border-t border-[var(--border-warm)] px-5 sm:px-6 py-3 flex items-center justify-between gap-3 flex-wrap">
               <div className="flex items-center gap-2 text-xs font-semibold min-h-[20px]">
                 {statusNotice ? (
                   <span
@@ -1415,7 +1424,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
                     {statusNotice.text}
                   </span>
                 ) : (
-                  <span className="text-[#3A352D] font-normal">
+                  <span className="text-[#544B7D] font-normal">
                     Last saved: {new Date(draftSettings.updatedAt).toLocaleString()}
                   </span>
                 )}
@@ -1442,6 +1451,7 @@ export const AdminPanelModal: React.FC<AdminPanelModalProps> = ({
             </div>
           </>
         )}
+        </div>
       </div>
     </div>
   );

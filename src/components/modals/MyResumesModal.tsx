@@ -74,22 +74,31 @@ export const MyResumesModal: React.FC<MyResumesModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-2xl rounded-2xl border border-[#DCE2E8] bg-[#F4F6F8] shadow-2xl overflow-hidden my-auto max-h-[88vh] flex flex-col"
+        style={
+          {
+            '--plate-c1': '#1D5F7A',
+            '--plate-c2': '#2B207E',
+            '--plate-c3': '#6D428F',
+            '--plate-radius': '20px',
+          } as React.CSSProperties
+        }
+        className="modal-rim-plate w-full max-w-2xl my-auto max-h-[88vh]"
       >
-        {/* Header */}
-        <div className="bg-white border-b border-[#E2E8F0] px-6 py-4 flex items-center justify-between gap-3">
+        <div className="modal-rim-plate-inner">
+        {/* Cohesive Slate-Teal Header */}
+        <div className="bg-gradient-to-r from-[#1D5F7A] via-[#24447B] to-[#2B207E] border-b border-white/15 px-6 py-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-[#1E3A5F] text-white flex items-center justify-center shrink-0">
-              <FolderOpen className="w-4 h-4 text-[#25B9C5]" />
+            <div className="w-9 h-9 rounded-[10px] bg-white/18 border border-white/30 text-white flex items-center justify-center shrink-0">
+              <FolderOpen className="w-4 h-4 text-white" />
             </div>
             <div className="min-w-0">
               <h2
                 id="my-resumes-title"
-                className="font-display text-base font-bold text-[#1E3A5F] truncate"
+                className="font-display text-base font-bold text-white truncate"
               >
                 My Resumes Dashboard
               </h2>
-              <p className="text-xs text-[#64748B] truncate">
+              <p className="text-xs text-white/85 truncate">
                 Signed in as {user.fullName} ({user.email}) · {resumes.length} saved{' '}
                 {resumes.length === 1 ? 'CV' : 'CVs'}
               </p>
@@ -99,10 +108,10 @@ export const MyResumesModal: React.FC<MyResumesModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-[#64748B] hover:bg-[#F4F6F8] hover:text-[#141B24] cursor-pointer"
+            className="w-8 h-8 rounded-[9px] bg-white/15 border border-white/25 text-white hover:bg-white/25 flex items-center justify-center cursor-pointer transition-colors"
             aria-label="Close My Resumes"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
@@ -118,7 +127,7 @@ export const MyResumesModal: React.FC<MyResumesModalProps> = ({
             />
             <button
               type="submit"
-              className="btn-tactile inline-flex items-center gap-1.5 rounded-lg border-[#1C1712]/40 bg-[#FBD271] px-3.5 py-2 text-xs font-bold text-[#1C1712] hover:bg-[#F5C452] transition-colors whitespace-nowrap cursor-pointer"
+              className="btn-tactile inline-flex items-center gap-1.5 rounded-lg border-[#2B207E]/40 bg-[#FBD271] px-3.5 py-2 text-xs font-bold text-[#2B207E] hover:bg-[#F5C452] transition-colors whitespace-nowrap cursor-pointer"
             >
               <Save className="w-3.5 h-3.5" />
               Save Current CV
@@ -131,7 +140,7 @@ export const MyResumesModal: React.FC<MyResumesModalProps> = ({
               onCreateNew();
               onClose();
             }}
-            className="btn-tactile inline-flex items-center justify-center gap-1.5 rounded-lg border-[#0A3552] bg-[#0F4E77] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#0B3D5E] transition-colors whitespace-nowrap cursor-pointer"
+            className="btn-tactile inline-flex items-center justify-center gap-1.5 rounded-lg border-[#0A3552] bg-[#6D428F] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#0B3D5E] transition-colors whitespace-nowrap cursor-pointer"
           >
             <FilePlus2 className="w-3.5 h-3.5" />
             New Blank CV
@@ -260,6 +269,7 @@ export const MyResumesModal: React.FC<MyResumesModalProps> = ({
               );
             })
           )}
+        </div>
         </div>
       </div>
     </div>

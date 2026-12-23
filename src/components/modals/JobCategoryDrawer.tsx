@@ -287,15 +287,15 @@ export const JobCategorySelector: React.FC<JobCategorySelectorProps> = ({
           )}
           <div className="min-w-0 flex-1">
             {!compact && (
-              <div className="text-[10px] font-bold uppercase tracking-wider text-[#0F4E77] leading-tight">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-[#6D428F] leading-tight">
                 Select Job Category
               </div>
             )}
-            <div className={`text-[#1C1712] truncate ${compact ? 'text-sm font-medium' : 'text-xs sm:text-sm font-bold'}`}>
+            <div className={`text-[#2B207E] truncate ${compact ? 'text-sm font-medium' : 'text-xs sm:text-sm font-bold'}`}>
               {selectedLabel?.trim() ? selectedLabel : 'Select Job Category'}
             </div>
             {helperText && !compact && (
-              <div className="text-[11px] text-[#3A352D] truncate mt-0.5">
+              <div className="text-[11px] text-[#544B7D] truncate mt-0.5">
                 {helperText}
               </div>
             )}
@@ -308,7 +308,7 @@ export const JobCategorySelector: React.FC<JobCategorySelectorProps> = ({
           aria-label="Open Job Category Drawer"
           className="chevron-pill absolute right-1.5 h-7 w-7 rounded-lg flex items-center justify-center cursor-pointer"
         >
-          <ChevronDown className="w-4 h-4 text-[#1C1712]" />
+          <ChevronDown className="w-4 h-4 text-[#2B207E]" />
         </button>
       </div>
 
@@ -318,159 +318,170 @@ export const JobCategorySelector: React.FC<JobCategorySelectorProps> = ({
           role="dialog"
           aria-modal="true"
           aria-labelledby="job-category-drawer-title"
-          className="no-print fixed inset-0 z-50 flex justify-end bg-[#2B3221]/45 backdrop-blur-xs"
+          className="no-print fixed inset-0 z-50 flex justify-end bg-[#2B207E]/45 backdrop-blur-xs"
           onClick={handleClose}
         >
           <div
-            className="drawer-slide-right w-full max-w-md h-full ef-workspace border-l border-[var(--border-warm)] shadow-[0_24px_60px_rgba(28,23,18,0.22)] flex flex-col"
+            style={
+              {
+                '--plate-c1': '#6D428F',
+                '--plate-c2': '#2B207E',
+                '--plate-c3': '#D74043',
+              } as React.CSSProperties
+            }
+            className="drawer-rim-plate w-full max-w-md h-full"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Drawer Header */}
-            <div className="px-5 py-4 border-b border-[var(--border-warm)] bg-gradient-to-b from-[#DFE8CE] to-[#EDF2E3] flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-9 h-9 rounded-xl bg-gradient-to-t from-[#C2CF9E] to-[#F2F5DC] border border-[#96A870] flex items-center justify-center shrink-0 shadow-xs">
-                  <Briefcase className="w-4 h-4 text-[#1C1712]" />
+            <div className="drawer-rim-plate-inner">
+              {/* Cohesive Royal-Plum Drawer Header */}
+              <div className="px-5 py-4 border-b border-white/15 bg-gradient-to-r from-[#6D428F] via-[#5B357D] to-[#2B207E] flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-9 h-9 rounded-[10px] bg-white/18 border border-white/30 flex items-center justify-center shrink-0">
+                    <Briefcase className="w-4 h-4 text-white" />
+                  </div>
+                  <div className="min-w-0">
+                    <h2
+                      id="job-category-drawer-title"
+                      className="font-display text-base font-bold text-white truncate"
+                    >
+                      Select Job Category
+                    </h2>
+                    <p className="text-xs text-white/85 truncate">
+                      Auto-fills Summary, Skills &amp; Experience instantly
+                    </p>
+                  </div>
                 </div>
-                <div className="min-w-0">
-                  <h2
-                    id="job-category-drawer-title"
-                    className="font-display text-base font-bold text-[#1C1712] truncate"
-                  >
-                    Select Job Category
-                  </h2>
-                  <p className="text-xs text-[#3A352D] truncate">
-                    Auto-fills Summary, Skills &amp; Experience instantly
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={handleClose}
-                className="btn-mb-slate w-8 h-8 rounded-xl flex items-center justify-center cursor-pointer shrink-0"
-                aria-label="Close job category drawer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            {/* Search & "Customize Your Own" Section */}
-            <div className="p-4 border-b border-[var(--border-warm)] bg-[#EBF0E0] space-y-3">
-              <div className="relative">
-                <Search className="w-4 h-4 text-[#3A352D] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search job categories (e.g. Developer, Visa, Nurse)..."
-                  className="w-full h-10 rounded-xl border ef-input pl-9 pr-3 text-xs font-medium text-[#1C1712] placeholder:text-[#748066] focus:outline-none focus:border-[#0F4E77]"
-                />
-              </div>
-
-              {/* Matcha Customize Your Own sub-plate */}
-              <div className="rounded-xl border border-[#5F794B]/70 overflow-hidden shadow-[0_4px_12px_rgba(55,37,22,0.1)]">
                 <button
                   type="button"
-                  onClick={() => setShowCustomInput((v) => !v)}
-                  className="btn-mb-matcha w-full rounded-none border-0 px-3.5 py-2.5 flex items-center justify-between gap-2 text-left cursor-pointer"
+                  onClick={handleClose}
+                  className="w-8 h-8 rounded-[9px] bg-white/15 border border-white/25 text-white hover:bg-white/25 flex items-center justify-center cursor-pointer shrink-0 transition-colors"
+                  aria-label="Close job category drawer"
                 >
-                  <span className="inline-flex items-center gap-2 text-xs font-bold text-[#16220F]">
-                    <Edit3 className="w-3.5 h-3.5 text-[#16220F]" />
-                    <span>+ Customize Your Own</span>
-                  </span>
-                  <span className="text-[11px] font-bold text-[#16220F]/85">
-                    {showCustomInput ? 'Hide' : 'Custom role'}
-                  </span>
+                  <X className="w-4 h-4" />
                 </button>
-
-                {showCustomInput && (
-                  <form
-                    onSubmit={handleApplyCustom}
-                    className="px-3.5 pb-3.5 pt-2.5 space-y-2 border-t border-[var(--border-warm)] bg-[#F5F7EE]"
-                  >
-                    <input
-                      type="text"
-                      value={customValue}
-                      onChange={(e) => setCustomValue(e.target.value)}
-                      placeholder="Type any job category or title (e.g. Pharmacist, Architect)..."
-                      autoFocus
-                      className="w-full h-9 rounded-lg border ef-input px-3 text-xs font-medium text-[#1C1712] placeholder:text-[#748066] focus:outline-none focus:border-[#0F4E77]"
-                    />
-                    <button
-                      type="submit"
-                      disabled={!customValue.trim()}
-                      className="btn-mb-lemon w-full h-9 rounded-lg text-xs font-bold disabled:opacity-50 cursor-pointer"
-                    >
-                      Apply Custom Category
-                    </button>
-                  </form>
-                )}
               </div>
-            </div>
 
-            {/* Grouped Category List */}
-            <div className="flex-1 overflow-y-auto workspace-scroll p-4 space-y-4 ef-workspace">
-              {groupedCategories.length === 0 ? (
-                <div className="rounded-2xl bento-plate border border-[var(--border-warm)] p-5 text-center space-y-2.5">
-                  <Sparkles className="w-5 h-5 text-[#8A6A16] mx-auto" />
-                  <p className="text-xs font-semibold text-[#1C1712]">
-                    No preset matched &ldquo;{searchQuery}&rdquo;
-                  </p>
+              {/* Search & "Customize Your Own" Section */}
+              <div className="p-4 border-b border-[var(--border-warm)] bg-[#FCFBF5] space-y-3">
+                <div className="relative">
+                  <Search className="w-4 h-4 text-[#544B7D] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search job categories (e.g. Developer, Visa, Nurse)..."
+                    className="w-full h-10 rounded-[10px] border ef-input pl-9 pr-3 text-xs font-medium text-[#2B207E] placeholder:text-[#6B6392] focus:outline-none focus:border-[#6D428F]"
+                  />
+                </div>
+
+                {/* High-contrast white-on-plum Customize Your Own banner */}
+                <div className="rounded-[12px] border border-[#563274] overflow-hidden shadow-[0_4px_12px_rgba(109,66,143,0.18)]">
                   <button
                     type="button"
-                    onClick={() => {
-                      onSelect({
-                        id: 'custom',
-                        label: searchQuery.trim(),
-                        isCustom: true,
-                        rolePresetId: 'corporate-mgmt',
-                        suggestionCategoryId: null,
-                      });
-                      handleClose();
-                    }}
-                    className="btn-mb-lemon h-9 inline-flex items-center justify-center gap-1.5 rounded-xl px-4 text-xs font-bold cursor-pointer"
+                    onClick={() => setShowCustomInput((v) => !v)}
+                    className="btn-mb-matcha w-full rounded-none border-0 px-3.5 py-2.5 flex items-center justify-between gap-2 text-left cursor-pointer"
                   >
-                    <Edit3 className="w-3.5 h-3.5" />
-                    <span>Use &ldquo;{searchQuery.trim()}&rdquo; as Custom Category</span>
+                    <span className="inline-flex items-center gap-2 text-xs font-bold text-white">
+                      <Edit3 className="w-3.5 h-3.5 text-white shrink-0" />
+                      <span className="text-white">+ Customize Your Own</span>
+                    </span>
+                    <span className="text-[11px] font-bold text-white/95 whitespace-nowrap">
+                      {showCustomInput ? 'Hide' : 'Custom role'}
+                    </span>
                   </button>
+
+                  {showCustomInput && (
+                    <form
+                      onSubmit={handleApplyCustom}
+                      className="px-3.5 pb-3.5 pt-2.5 space-y-2 border-t border-[var(--border-warm)] bg-[#FFFFF6]"
+                    >
+                      <input
+                        type="text"
+                        value={customValue}
+                        onChange={(e) => setCustomValue(e.target.value)}
+                        placeholder="Type any job category or title (e.g. Pharmacist, Architect)..."
+                        autoFocus
+                        className="w-full h-9 rounded-[9px] border ef-input px-3 text-xs font-medium text-[#2B207E] placeholder:text-[#6B6392] focus:outline-none focus:border-[#6D428F]"
+                      />
+                      <button
+                        type="submit"
+                        disabled={!customValue.trim()}
+                        className="btn-mb-lemon w-full h-9 rounded-[9px] text-xs font-bold text-white disabled:opacity-50 cursor-pointer"
+                      >
+                        Apply Custom Category
+                      </button>
+                    </form>
+                  )}
                 </div>
-              ) : (
-                groupedCategories.map(([groupName, items]) => (
-                  <div key={groupName} className="space-y-1.5">
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-[#3A352D] px-1">
-                      {groupName}
-                    </div>
-                    <div className="space-y-1.5">
-                      {items.map((cat) => {
-                        const isActive =
-                          selectedLabel?.trim().toLowerCase() === cat.label.toLowerCase();
-                        return (
-                          <button
-                            key={cat.id}
-                            type="button"
-                            onClick={() => handlePickCategory(cat)}
-                            className={`w-full text-left rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2.5 cursor-pointer transition-all ${
-                              isActive
-                                ? 'btn-mb-lemon'
-                                : 'bento-plate border border-[var(--border-warm)] text-[#1C1712] hover:border-[#0F4E77]/55 hover:bg-[#EEF4E3]'
-                            }`}
-                          >
-                            <span className="inline-flex items-center gap-2.5 min-w-0">
-                              <span
-                                className="w-2.5 h-2.5 rounded-full shrink-0 border border-black/15"
-                                style={{ backgroundColor: cat.accentColor }}
-                              />
-                              <span className="text-xs font-bold truncate">{cat.label}</span>
-                            </span>
-                            {isActive && (
-                              <Check className="w-4 h-4 text-[#1C1712] shrink-0" />
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
+              </div>
+
+              {/* Grouped Category List */}
+              <div className="flex-1 overflow-y-auto workspace-scroll p-4 space-y-4 bg-[#FFFFF6]">
+                {groupedCategories.length === 0 ? (
+                  <div className="rounded-[14px] bento-plate border border-[var(--border-warm)] p-5 text-center space-y-2.5">
+                    <Sparkles className="w-5 h-5 text-[#6D428F] mx-auto" />
+                    <p className="text-xs font-semibold text-[#2B207E]">
+                      No preset matched &ldquo;{searchQuery}&rdquo;
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onSelect({
+                          id: 'custom',
+                          label: searchQuery.trim(),
+                          isCustom: true,
+                          rolePresetId: 'corporate-mgmt',
+                          suggestionCategoryId: null,
+                        });
+                        handleClose();
+                      }}
+                      className="btn-mb-lemon h-9 inline-flex items-center justify-center gap-1.5 rounded-[10px] px-4 text-xs font-bold text-white cursor-pointer"
+                    >
+                      <Edit3 className="w-3.5 h-3.5 text-white" />
+                      <span>Use &ldquo;{searchQuery.trim()}&rdquo; as Custom Category</span>
+                    </button>
                   </div>
-                ))
-              )}
+                ) : (
+                  groupedCategories.map(([groupName, items]) => (
+                    <div key={groupName} className="space-y-1.5">
+                      <div className="text-[11px] font-bold tracking-wide text-[#544B7D] px-1">
+                        {groupName}
+                      </div>
+                      <div className="space-y-1.5">
+                        {items.map((cat) => {
+                          const isActive =
+                            selectedLabel?.trim().toLowerCase() === cat.label.toLowerCase();
+                          return (
+                            <button
+                              key={cat.id}
+                              type="button"
+                              onClick={() => handlePickCategory(cat)}
+                              className={`w-full text-left rounded-[11px] px-3.5 py-2.5 flex items-center justify-between gap-2.5 cursor-pointer transition-all ${
+                                isActive
+                                  ? 'btn-mb-lemon text-white'
+                                  : 'bg-[#FCFBF5] border border-[rgba(109,66,143,0.22)] text-[#2B207E] hover:border-[#6D428F]/60 hover:bg-[#F2ECF8]'
+                              }`}
+                            >
+                              <span className="inline-flex items-center gap-2.5 min-w-0">
+                                <span
+                                  className="w-2.5 h-2.5 rounded-full shrink-0 border border-black/15"
+                                  style={{ backgroundColor: cat.accentColor }}
+                                />
+                                <span className={`text-xs font-bold truncate ${isActive ? 'text-white' : 'text-[#2B207E]'}`}>
+                                  {cat.label}
+                                </span>
+                              </span>
+                              {isActive && (
+                                <Check className="w-4 h-4 text-white shrink-0" />
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
             </div>
           </div>
         </div>

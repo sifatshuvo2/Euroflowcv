@@ -11,18 +11,18 @@ interface CustomColorPickerModalProps {
 }
 
 const QUICK_SWATCHES = [
+  '#2B207E',
+  '#6D428F',
+  '#D74043',
+  '#94A3B8',
+  '#CBD5E1',
+  '#475569',
   '#0F4E77',
   '#1D5F7A',
   '#0D9488',
   '#89A377',
-  '#94A3B8',
-  '#CBD5E1',
-  '#475569',
-  '#1C1712',
-  '#FBD271',
   '#E7BD8B',
   '#B45309',
-  '#3B5998',
 ];
 
 function clamp(n: number, min: number, max: number): number {
@@ -48,7 +48,7 @@ function normalizeHex(raw: string): string | null {
 }
 
 function hexToHsv(hex: string): { h: number; s: number; v: number } {
-  const norm = normalizeHex(hex) ?? '#0F4E77';
+  const norm = normalizeHex(hex) ?? '#2B207E';
   const r = parseInt(norm.slice(1, 3), 16) / 255;
   const g = parseInt(norm.slice(3, 5), 16) / 255;
   const b = parseInt(norm.slice(5, 7), 16) / 255;
@@ -96,7 +96,7 @@ export const CustomColorPickerModal: React.FC<CustomColorPickerModalProps> = ({
   onApply,
   onCancel,
 }) => {
-  const startHex = normalizeHex(initialHex) ?? '#0F4E77';
+  const startHex = normalizeHex(initialHex) ?? '#2B207E';
   const [hsv, setHsv] = useState<{ h: number; s: number; v: number }>(() => hexToHsv(startHex));
   const [hexInput, setHexInput] = useState<string>(startHex);
   const originalHexRef = useRef<string>(startHex);
@@ -107,7 +107,7 @@ export const CustomColorPickerModal: React.FC<CustomColorPickerModalProps> = ({
 
   useEffect(() => {
     if (!isOpen) return;
-    const norm = normalizeHex(initialHex) ?? '#0F4E77';
+    const norm = normalizeHex(initialHex) ?? '#2B207E';
     originalHexRef.current = norm;
     setHsv(hexToHsv(norm));
     setHexInput(norm);
@@ -186,21 +186,30 @@ export const CustomColorPickerModal: React.FC<CustomColorPickerModalProps> = ({
       aria-modal="true"
       aria-labelledby="custom-color-picker-title"
       onClick={handleCancelClick}
-      className="no-print fixed inset-0 z-[60] flex items-center justify-center bg-[#1C1712]/40 backdrop-blur-[2px] p-4"
+      className="no-print fixed inset-0 z-[60] flex items-center justify-center bg-[#2B207E]/28 backdrop-blur-[2px] p-4"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="modal-slide-right w-full max-w-sm rounded-2xl border border-[var(--border-warm)] ef-workspace shadow-[0_20px_50px_rgba(28,23,18,0.22)] overflow-hidden"
+        style={
+          {
+            '--plate-c1': '#1D5F7A',
+            '--plate-c2': '#6D428F',
+            '--plate-c3': '#D74043',
+            '--plate-radius': '18px',
+          } as React.CSSProperties
+        }
+        className="modal-rim-plate w-full max-w-sm"
       >
-        {/* Header */}
-        <div className="px-4 py-3 border-b border-[var(--border-warm)] bg-gradient-to-b from-[#E2EBD1] to-[#F3F5EC] flex items-center justify-between gap-2">
+        <div className="modal-rim-plate-inner">
+        {/* Cohesive Teal-Indigo Header */}
+        <div className="px-4 py-3 border-b border-white/15 bg-gradient-to-r from-[#1D5F7A] via-[#2B3D7E] to-[#6D428F] flex items-center justify-between gap-2">
           <div className="inline-flex items-center gap-2">
-            <span className="w-7 h-7 rounded-lg btn-mb-matcha inline-flex items-center justify-center">
-              <Pipette className="w-3.5 h-3.5 text-[#1C1712]" />
+            <span className="w-7 h-7 rounded-[8px] bg-white/18 border border-white/30 inline-flex items-center justify-center">
+              <Pipette className="w-3.5 h-3.5 text-white" />
             </span>
             <h3
               id="custom-color-picker-title"
-              className="font-display text-sm font-bold text-[#1C1712]"
+              className="font-display text-sm font-bold text-white"
             >
               Custom Accent Color
             </h3>
@@ -209,7 +218,7 @@ export const CustomColorPickerModal: React.FC<CustomColorPickerModalProps> = ({
             type="button"
             onClick={handleCancelClick}
             aria-label="Close Color Picker"
-            className="btn-mb-slate w-7 h-7 rounded-lg inline-flex items-center justify-center cursor-pointer"
+            className="w-7 h-7 rounded-[8px] bg-white/15 border border-white/25 text-white hover:bg-white/25 inline-flex items-center justify-center cursor-pointer transition-colors"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -233,7 +242,7 @@ export const CustomColorPickerModal: React.FC<CustomColorPickerModalProps> = ({
               onPointerUp={() => {
                 draggingSvRef.current = false;
               }}
-              className="relative flex-1 h-44 rounded-[6px] border border-[#1C1712]/20 cursor-crosshair select-none touch-none overflow-hidden"
+              className="relative flex-1 h-44 rounded-[6px] border border-[rgba(109,66,143,0.24)] cursor-crosshair select-none touch-none overflow-hidden"
               style={{
                 backgroundColor: pureHueHex,
                 backgroundImage:
@@ -242,7 +251,7 @@ export const CustomColorPickerModal: React.FC<CustomColorPickerModalProps> = ({
               aria-label="Saturation and brightness selector"
             >
               <span
-                className="pointer-events-none absolute w-4 h-4 rounded-full border-2 border-white shadow-[0_0_0_1.5px_rgba(28,23,18,0.65)] -translate-x-1/2 -translate-y-1/2"
+                className="pointer-events-none absolute w-4 h-4 rounded-full border-2 border-white shadow-[0_0_0_1.5px_rgba(43,32,126,0.7)] -translate-x-1/2 -translate-y-1/2"
                 style={{
                   left: `${hsv.s * 100}%`,
                   top: `${(1 - hsv.v) * 100}%`,
@@ -265,7 +274,7 @@ export const CustomColorPickerModal: React.FC<CustomColorPickerModalProps> = ({
               onPointerUp={() => {
                 draggingHueRef.current = false;
               }}
-              className="relative w-7 h-44 rounded-[6px] border border-[#1C1712]/20 cursor-ns-resize select-none touch-none"
+              className="relative w-7 h-44 rounded-[6px] border border-[rgba(109,66,143,0.24)] cursor-ns-resize select-none touch-none"
               style={{
                 background:
                   'linear-gradient(to bottom, #FF0000 0%, #FFFF00 17%, #00FF00 33%, #00FFFF 50%, #0000FF 67%, #FF00FF 83%, #FF0000 100%)',
@@ -273,7 +282,7 @@ export const CustomColorPickerModal: React.FC<CustomColorPickerModalProps> = ({
               aria-label="Hue spectrum bar"
             >
               <span
-                className="pointer-events-none absolute -left-[2px] -right-[2px] h-2 rounded-[3px] border border-[#1C1712]/70 bg-white shadow-sm -translate-y-1/2"
+                className="pointer-events-none absolute -left-[2px] -right-[2px] h-2 rounded-[3px] border border-[#2B207E]/75 bg-white shadow-sm -translate-y-1/2"
                 style={{ top: `${(hsv.h / 360) * 100}%` }}
               />
             </div>
@@ -282,13 +291,13 @@ export const CustomColorPickerModal: React.FC<CustomColorPickerModalProps> = ({
           {/* Preview Swatch + HEX Input */}
           <div className="flex items-center gap-2.5">
             <span
-              className="w-10 h-10 rounded-lg border border-[#1C1712]/20 shrink-0 shadow-xs"
+              className="w-10 h-10 rounded-[8px] border border-[rgba(109,66,143,0.28)] shrink-0 shadow-xs"
               style={{ backgroundColor: currentHex }}
             />
             <div className="flex-1">
               <label
                 htmlFor="custom-accent-hex"
-                className="block text-[10px] font-bold uppercase tracking-wider text-[#3A352D] mb-0.5"
+                className="block text-[11px] font-semibold text-[#544B7D] mb-0.5"
               >
                 HEX Code
               </label>
@@ -299,14 +308,14 @@ export const CustomColorPickerModal: React.FC<CustomColorPickerModalProps> = ({
                 onChange={(e) => handleHexChange(e.target.value)}
                 maxLength={7}
                 spellCheck={false}
-                className="w-full h-8 rounded-lg border border-[var(--border-warm)] ef-input px-2.5 font-mono-tabular text-xs font-bold uppercase text-[#1C1712] focus:outline-none"
+                className="w-full h-8 rounded-[8px] border border-[rgba(109,66,143,0.26)] ef-input px-2.5 font-mono-tabular text-xs font-bold uppercase text-[#2B207E] focus:outline-none"
               />
             </div>
           </div>
 
           {/* Quick Swatches */}
           <div>
-            <div className="text-[10px] font-bold uppercase tracking-wider text-[#3A352D] mb-1.5">
+            <div className="text-[11px] font-semibold text-[#544B7D] mb-1.5">
               Quick Swatches
             </div>
             <div className="grid grid-cols-6 gap-2">
@@ -321,8 +330,8 @@ export const CustomColorPickerModal: React.FC<CustomColorPickerModalProps> = ({
                     aria-label={`Select color ${hex}`}
                     className={`h-7 rounded-[6px] border cursor-pointer flex items-center justify-center transition-transform hover:scale-105 ${
                       active
-                        ? 'border-[#1C1712] ring-2 ring-[#89A377]/55'
-                        : 'border-[#1C1712]/20'
+                        ? 'border-[#2B207E] ring-2 ring-[#6D428F]/45'
+                        : 'border-[rgba(43,32,126,0.18)]'
                     }`}
                     style={{ backgroundColor: hex }}
                   >
@@ -340,21 +349,22 @@ export const CustomColorPickerModal: React.FC<CustomColorPickerModalProps> = ({
         </div>
 
         {/* Footer OK / Cancel */}
-        <div className="px-4 py-3 border-t border-[var(--border-warm)] bg-[#EEF2E5] flex items-center justify-end gap-2">
+        <div className="px-4 py-3 border-t border-[rgba(109,66,143,0.2)] bg-[#F7F5EE] flex items-center justify-end gap-2">
           <button
             type="button"
             onClick={handleCancelClick}
-            className="btn-mb-slate h-9 px-4 rounded-xl text-xs font-bold cursor-pointer"
+            className="btn-mb-slate h-9 px-4 rounded-[10px] text-xs font-bold cursor-pointer"
           >
             Cancel
           </button>
           <button
             type="button"
             onClick={handleOkClick}
-            className="btn-mb-sea h-9 px-5 rounded-xl text-xs font-bold cursor-pointer"
+            className="btn-mb-lemon h-9 px-5 rounded-[10px] text-xs font-bold cursor-pointer"
           >
-            OK
+            Apply Color
           </button>
+        </div>
         </div>
       </div>
     </div>

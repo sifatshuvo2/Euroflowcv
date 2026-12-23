@@ -12,7 +12,7 @@ interface CoverLetterEditorProps {
 }
 
 const INPUT_CLASS =
-  'w-full rounded-xl border border-[#C8BFB2] ef-input px-3 py-2 text-sm placeholder:text-[#78716C] focus:border-[#92400E] focus:outline-none focus:ring-2 focus:ring-[#F5A000]/25 transition-colors';
+  'w-full rounded-xl border border-[#DCD3E8] ef-input px-3 py-2 text-sm placeholder:text-[#78716C] focus:border-[#92400E] focus:outline-none focus:ring-2 focus:ring-[#F5A000]/25 transition-colors';
 
 const LABEL_CLASS = 'block text-xs font-semibold ef-ink-slate mb-1';
 
@@ -70,7 +70,7 @@ export const CoverLetterEditor: React.FC<CoverLetterEditorProps> = ({
       </div>
 
       {/* Recipient & Company */}
-      <div className="rounded-xl border border-[#C8BFB2] ef-card p-4 space-y-3 shadow-[0_2px_6px_rgba(28,25,23,0.06)]">
+      <div className="rounded-xl border border-[#DCD3E8] ef-card p-4 space-y-3 shadow-[0_2px_6px_rgba(28,25,23,0.06)]">
         <div className="text-xs font-bold uppercase tracking-wide ef-ink">
           Recipient &amp; Organization
         </div>
@@ -129,7 +129,7 @@ export const CoverLetterEditor: React.FC<CoverLetterEditorProps> = ({
       </div>
 
       {/* Letter Content */}
-      <div className="rounded-xl border border-[#C8BFB2] ef-card p-4 space-y-3.5 shadow-[0_2px_6px_rgba(28,25,23,0.06)]">
+      <div className="rounded-xl border border-[#DCD3E8] ef-card p-4 space-y-3.5 shadow-[0_2px_6px_rgba(28,25,23,0.06)]">
         <div className="text-xs font-bold uppercase tracking-wide ef-ink">
           Letter Body
         </div>
