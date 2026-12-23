@@ -8,6 +8,7 @@ import {
   LayoutGrid,
   LayoutTemplate,
   Link2,
+  Pipette,
   Sparkles,
   Upload,
 } from 'lucide-react';
@@ -26,6 +27,7 @@ import {
   JobCategorySelector,
 } from '../modals/JobCategoryDrawer';
 import { getReadableTextOnBg } from '../../utils/colorContrast';
+import { CustomColorPickerModal } from '../modals/CustomColorPickerModal';
 
 interface FrontShowcaseProps {
   state: CVState;
@@ -131,6 +133,7 @@ export const FrontShowcase: React.FC<FrontShowcaseProps> = ({
 }) => {
   const [categoryFilter, setCategoryFilter] = useState<TemplateCategory>('all');
   const [groupByCategory, setGroupByCategory] = useState<boolean>(true);
+  const [isColorPickerOpen, setIsColorPickerOpen] = useState<boolean>(false);
 
   const activeCatalog = useMemo(() => {
     const hiddenSet = new Set(hiddenTemplateIds);
@@ -172,118 +175,101 @@ export const FrontShowcase: React.FC<FrontShowcaseProps> = ({
   const renderTemplateCard = (tpl: TemplateCatalogItem) => {
     const active = state.settings.template === tpl.id;
     return (
-      <button
-        key={tpl.id}
-        type="button"
-        onClick={() => onSelectTemplateAndEdit(tpl.id)}
-        aria-pressed={active}
-        className={`group text-left rounded-2xl border p-3 sm:p-3.5 transition-all duration-200 cursor-pointer flex flex-col ${
-          active
-            ? 'ef-subplate-lemon border-[#C99B3B] ring-2 ring-[#0F4E77]/20 shadow-[0_10px_26px_rgba(55,37,22,0.12)]'
-            : 'ef-card border-[#E2D4C2] hover:border-[#0F4E77]/70 hover:shadow-[0_16px_32px_rgba(55,37,22,0.11)] hover:-translate-y-1'
-        }`}
-      >
-        <div className="relative w-full">
-          <LiveTemplateThumbnail templateId={tpl.id} state={state} />
-          {active ? (
-            <span className="absolute top-2.5 right-2.5 inline-flex items-center gap-1 rounded-lg bg-[#FBD271] border border-[#C99B3B] px-2.5 py-1 text-[10px] font-bold tracking-wide uppercase text-[#372516] shadow-sm">
-              <Check className="w-3 h-3 text-[#372516]" />
-              Active
-            </span>
-          ) : (
-            <span className="absolute bottom-3 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity duration-150 rounded-lg bg-[#0F4E77] border border-[#0A3856] px-3.5 py-1.5 text-xs font-bold text-white shadow-md whitespace-nowrap">
-              Use Template
-            </span>
-          )}
+      <div key={tpl.id} className="flex flex-col min-w-0">
+        <div className="a4-stack-card">
+          <button
+            type="button"
+            onClick={() => onSelectTemplateAndEdit(tpl.id)}
+            aria-pressed={active}
+            aria-label={tpl.shortName}
+            className={`w-full overflow-hidden rounded-[3px] border p-0 bg-white cursor-pointer ${
+              active
+                ? 'border-[#5F794B] ring-2 ring-[#7C9866]/50'
+                : 'border-[#1C1712]/18 hover:border-[#1D5F7A]/65'
+            }`}
+          >
+            <LiveTemplateThumbnail templateId={tpl.id} state={state} flush />
+          </button>
         </div>
-
-        <div className="mt-3 px-0.5 flex-1 flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-display text-xs font-bold tracking-wider uppercase text-[#372516] group-hover:text-[#0F4E77] transition-colors truncate">
-                {tpl.uppercaseTitle}
-              </span>
-              <span className="text-[11px] font-semibold text-[#6B5544] shrink-0">
-                {tpl.categoryLabel}
-              </span>
-            </div>
-            <p className="text-xs text-[#6B5544] mt-1 leading-relaxed line-clamp-2">
-              {tpl.subtitle}
-            </p>
-          </div>
-        </div>
-      </button>
+        <span
+          className={`mt-2 block w-full text-center text-xs font-bold whitespace-nowrap overflow-hidden text-ellipsis ${
+            active ? 'text-[#2D4D24]' : 'text-[#1C1712]'
+          }`}
+        >
+          {tpl.shortName}
+        </span>
+      </div>
     );
   };
 
   return (
-    <div className="flex-1 overflow-y-auto workspace-scroll ef-workspace">
+    <div className="page-slide-right flex-1 overflow-y-auto workspace-scroll ef-workspace">
       {/* =================================================================
-          HERO SECTION: BRIGHT LOW-GLARE WORKSPACE FRAMING ELEVATED CARD
+          HERO SECTION: LIGHT-OLIVE STUDIO TEMPLATE LAB
           ================================================================= */}
-      <section className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-10 pb-4">
-        <div className="rounded-2xl border border-[#DFD2C0] ef-card px-6 sm:px-9 lg:px-12 py-8 sm:py-10 space-y-6">
+      <section className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 pb-4">
+        <div className="rounded-[20px] border border-[var(--border-warm)] bento-plate px-5 sm:px-9 lg:px-12 py-7 sm:py-9 space-y-6">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
             <div className="space-y-3 max-w-2xl">
-              <div className="text-[11px] font-semibold tracking-[0.14em] uppercase text-[#0F4E77]">
-                Light Editorial Atelier · True-to-Scale A4
+              <div className="text-[11px] font-bold tracking-[0.14em] uppercase text-[#0F4E77]">
+                Editorial CV Studio · True-to-Scale A4 Template Lab
               </div>
-              <h1 className="font-editorial text-3xl sm:text-4xl lg:text-[2.65rem] font-semibold tracking-tight text-[#372516] leading-[1.14] [text-wrap:balance]">
+              <h1 className="font-editorial text-3xl sm:text-4xl lg:text-[2.65rem] font-semibold tracking-tight text-[#1C1712] leading-[1.14] [text-wrap:balance]">
                 Craft a Refined Resume with Print-Exact Precision
               </h1>
-              <p className="text-sm sm:text-[15px] text-[#6B5544] leading-relaxed max-w-xl">
-                Choose from 32 clean studio resume layouts, import an existing PDF or Word file, refine typography and accents, and export crisp A4 PDFs.
+              <p className="text-sm sm:text-[15px] text-[#3A352D] leading-relaxed max-w-xl">
+                Choose from 32 clean FlowCV-style layouts, import an existing PDF or Word file, refine typography and accents, and export crisp A4 PDFs.
               </p>
             </div>
 
-            {/* Quiet Proof Strip inside Rounded Sub-Plate */}
-            <div className="ef-subplate-honey grid grid-cols-3 divide-x divide-[#D8C7B2] rounded-2xl px-5 py-3.5 shrink-0 self-start lg:self-auto">
+            {/* Proof Strip inside Rounded Sub-Plate */}
+            <div className="ef-subplate-honey grid grid-cols-3 divide-x divide-[#BFA882]/50 rounded-2xl px-5 py-3.5 shrink-0 self-start lg:self-auto">
               <div className="pr-3 text-center">
-                <div className="font-mono-tabular text-lg sm:text-xl font-bold text-[#372516]">
+                <div className="font-mono-tabular text-lg sm:text-xl font-bold text-[#1C1712]">
                   {activeCatalog.length}
                 </div>
-                <div className="text-[11px] font-semibold text-[#6B5544]">Layouts</div>
+                <div className="text-[11px] font-semibold text-[#5F503C]">Layouts</div>
               </div>
               <div className="px-3 text-center">
                 <div className="font-mono-tabular text-lg sm:text-xl font-bold text-[#0F4E77]">
                   {readinessScore}%
                 </div>
-                <div className="text-[11px] font-semibold text-[#6B5544]">Readiness</div>
+                <div className="text-[11px] font-semibold text-[#5F503C]">Readiness</div>
               </div>
               <div className="pl-3 text-center">
-                <div className="font-mono-tabular text-lg sm:text-xl font-bold text-[#526E42]">A4 1:1</div>
-                <div className="text-[11px] font-semibold text-[#6B5544]">Print Exact</div>
+                <div className="font-mono-tabular text-lg sm:text-xl font-bold text-[#4D663B]">A4 1:1</div>
+                <div className="text-[11px] font-semibold text-[#5F503C]">Print Exact</div>
               </div>
             </div>
           </div>
 
           {/* Primary & Quick-Start Actions + Job Category aligned in clean rounded sub-plates */}
           <div className="space-y-3 pt-1 max-w-xl">
-            <div className="ef-subplate-gray rounded-2xl p-1.5 flex flex-wrap items-center gap-2 w-full sm:w-fit shadow-[0_2px_6px_rgba(55,37,22,0.06)]">
+            <div className="ef-subplate-gray rounded-[18px] p-1.5 flex flex-wrap items-center gap-2 w-full sm:w-fit">
               <button
                 type="button"
                 onClick={onStartEditing}
-                className="btn-tactile min-h-[42px] inline-flex items-center justify-center gap-2 rounded-xl border-[#C99B3B] bg-[#FBD271] px-5 py-2 text-sm font-bold text-[#372516] hover:bg-[#F5C553] whitespace-nowrap cursor-pointer"
+                className="btn-mb-lemon min-h-[42px] inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2 text-sm font-extrabold whitespace-nowrap cursor-pointer"
               >
-                <span>Open Live CV Editor</span>
+                <span>Open Draft Editor</span>
                 <ArrowRight className="w-4 h-4 shrink-0" />
               </button>
 
               <button
                 type="button"
                 onClick={onOpenUpload}
-                className="btn-tactile min-h-[42px] inline-flex items-center justify-center gap-2 rounded-xl border-[#6F8B5D] bg-[#89A377] px-4.5 py-2 text-sm font-bold text-[#372516] hover:bg-[#7D976B] whitespace-nowrap cursor-pointer"
+                className="btn-mb-matcha min-h-[42px] inline-flex items-center justify-center gap-2 rounded-xl px-4.5 py-2 text-sm font-extrabold whitespace-nowrap cursor-pointer"
               >
-                <Upload className="w-4 h-4 text-[#372516] shrink-0" />
+                <Upload className="w-4 h-4 shrink-0" />
                 <span>Upload CV</span>
               </button>
 
               <button
                 type="button"
                 onClick={onOpenSocialAutoPlace}
-                className="btn-tactile min-h-[42px] inline-flex items-center justify-center gap-2 rounded-xl border-[#0A3856] bg-[#0F4E77] px-4 py-2 text-sm font-bold text-white hover:bg-[#0B3C5C] whitespace-nowrap cursor-pointer"
+                className="btn-mb-sea min-h-[42px] inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-bold whitespace-nowrap cursor-pointer"
               >
-                <Link2 className="w-4 h-4 text-white shrink-0" />
+                <Link2 className="w-4 h-4 shrink-0" />
                 <span>LinkedIn Auto-Place</span>
               </button>
             </div>
@@ -307,46 +293,63 @@ export const FrontShowcase: React.FC<FrontShowcaseProps> = ({
         {/* Section Header + Live Accent Swatches */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <h2 className="font-editorial text-2xl sm:text-[1.75rem] font-semibold tracking-tight text-[#372516]">
+            <h2 className="font-editorial text-2xl sm:text-[1.75rem] font-semibold tracking-tight text-[#1C1712]">
               Curated Studio Resume Templates
             </h2>
-            <p className="text-sm text-[#6B5544] mt-1">
+            <p className="text-sm text-[#3A352D] mt-1">
               Every miniature A4 card reflects your real profile at true document scale — click any layout to apply without losing data.
             </p>
           </div>
 
-          {/* Live Accent Palette Switcher inside Rounded Sub-Plate */}
-          <div className="ef-subplate-honey h-10 inline-flex items-center gap-2 rounded-xl px-3.5 shrink-0 self-start md:self-auto shadow-[0_2px_6px_rgba(55,37,22,0.08)]">
-            <span className="text-xs font-bold text-[#372516] mr-1 whitespace-nowrap">Accent:</span>
-            {ACCENT_PRESETS.map((preset) => {
-              const active =
-                state.settings.accentColor.toLowerCase() === preset.hex.toLowerCase();
-              const checkColor = getReadableTextOnBg(preset.hex);
-              return (
-                <button
-                  key={preset.hex}
-                  type="button"
-                  onClick={() => onChangeAccent(preset.hex)}
-                  title={preset.name}
-                  aria-label={`Apply ${preset.name} accent color`}
-                  className={`w-6 h-6 rounded-full border-2 transition-transform cursor-pointer flex items-center justify-center shrink-0 ${
-                    active
-                      ? 'border-[#372516] scale-110 shadow-xs'
-                      : 'border-white ring-1 ring-[#D8C7B2] hover:scale-105'
-                  }`}
-                  style={{ backgroundColor: preset.hex }}
-                >
-                  {active && <Check className="w-3.5 h-3.5 stroke-[2.5]" style={{ color: checkColor }} />}
-                </button>
-              );
-            })}
+          {/* Live Accent Palette Switcher + Custom Color button directly below */}
+          <div className="flex flex-col md:items-end gap-1.5 shrink-0 self-start md:self-auto">
+            <div className="ef-subplate-honey h-10 inline-flex items-center gap-1.5 rounded-xl px-3">
+              <span className="text-xs font-bold text-[#1C1712] mr-1 whitespace-nowrap">Accent:</span>
+              {ACCENT_PRESETS.map((preset) => {
+                const active =
+                  state.settings.accentColor.toLowerCase() === preset.hex.toLowerCase();
+                const checkColor = getReadableTextOnBg(preset.hex);
+                return (
+                  <button
+                    key={preset.hex}
+                    type="button"
+                    onClick={() => onChangeAccent(preset.hex)}
+                    title={preset.name}
+                    aria-label={`Apply ${preset.name} accent color`}
+                    className={`w-6 h-6 rounded-full border-2 transition-transform cursor-pointer flex items-center justify-center shrink-0 ${
+                      active
+                        ? 'border-[#1C1712] scale-110 shadow-[0_0_0_2px_rgba(124,152,102,0.45)]'
+                        : 'border-white/90 shadow-xs hover:scale-105'
+                    }`}
+                    style={{ backgroundColor: preset.hex }}
+                  >
+                    {active && <Check className="w-3.5 h-3.5 stroke-[2.5]" style={{ color: checkColor }} />}
+                  </button>
+                );
+              })}
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsColorPickerOpen(true)}
+              className="btn-mb-slate h-7 inline-flex items-center gap-1.5 rounded-lg px-2.5 text-[11px] font-bold cursor-pointer self-start md:self-end"
+            >
+              <span
+                className="w-3.5 h-3.5 rounded-[3px] border border-[#1C1712]/25 shrink-0"
+                style={{ backgroundColor: state.settings.accentColor }}
+              />
+              <Pipette className="w-3 h-3 text-[#1C1712] shrink-0" />
+              <span>Custom Color</span>
+              <span className="font-mono-tabular text-[10px] text-[#3A352D] uppercase">
+                {state.settings.accentColor}
+              </span>
+            </button>
           </div>
         </div>
 
         {/* Category Filter Bar + View Toggle inside Rounded Sub-Plate */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 ef-card border rounded-2xl p-3 shadow-[0_2px_8px_rgba(55,37,22,0.06)]">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bento-plate border border-[var(--border-warm)] rounded-[18px] p-3">
           <div className="overflow-x-auto no-scrollbar -mx-1 px-1">
-            <div className="bg-[#EDE6DA] border border-[#D8C7B2]/80 rounded-[14px] p-1 flex items-center gap-1 min-w-max md:min-w-0 md:flex-wrap">
+            <div className="ef-subplate-gray rounded-[14px] p-1 flex items-center gap-1 min-w-max md:min-w-0 md:flex-wrap">
               {TEMPLATE_CATEGORIES.map((cat) => {
                 const active = categoryFilter === cat.id;
                 return (
@@ -354,16 +357,16 @@ export const FrontShowcase: React.FC<FrontShowcaseProps> = ({
                     key={cat.id}
                     type="button"
                     onClick={() => setCategoryFilter(cat.id)}
-                    className={`h-8 inline-flex items-center justify-center gap-1.5 px-3 rounded-[10px] text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    className={`h-8 inline-flex items-center justify-center gap-1.5 px-3 rounded-[10px] text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                       active
-                        ? 'bg-[#FBD271] text-[#372516] border border-[#C99B3B]/80'
-                        : 'text-[#6B5544] border border-transparent hover:bg-[#FAF8F5] hover:text-[#372516]'
+                        ? 'btn-mb-lemon'
+                        : 'text-[#3A352D] border border-transparent hover:bg-white/55 hover:text-[#1C1712]'
                     }`}
                   >
                     <span>{cat.label}</span>
                     <span
                       className={`font-mono-tabular text-[11px] ${
-                        active ? 'text-[#372516]' : 'text-[#6B5544]'
+                        active ? 'text-[#1C1712]' : 'text-[#3A352D]'
                       }`}
                     >
                       {categoryCounts[cat.id]}
@@ -379,10 +382,10 @@ export const FrontShowcase: React.FC<FrontShowcaseProps> = ({
               <button
                 type="button"
                 onClick={() => setGroupByCategory(true)}
-                className={`h-8 inline-flex items-center justify-center gap-1.5 px-3 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                className={`h-8 inline-flex items-center justify-center gap-1.5 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                   groupByCategory
-                    ? 'bg-[#FBD271] text-[#372516] border border-[#C99B3B] shadow-xs'
-                    : 'text-[#6B5544] hover:text-[#372516]'
+                    ? 'btn-mb-lemon'
+                    : 'text-[#3A352D] hover:text-[#1C1712]'
                 }`}
               >
                 <Layers className="w-3.5 h-3.5 shrink-0" />
@@ -391,10 +394,10 @@ export const FrontShowcase: React.FC<FrontShowcaseProps> = ({
               <button
                 type="button"
                 onClick={() => setGroupByCategory(false)}
-                className={`h-8 inline-flex items-center justify-center gap-1.5 px-3 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                className={`h-8 inline-flex items-center justify-center gap-1.5 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                   !groupByCategory
-                    ? 'bg-[#FBD271] text-[#372516] border border-[#C99B3B] shadow-xs'
-                    : 'text-[#6B5544] hover:text-[#372516]'
+                    ? 'btn-mb-lemon'
+                    : 'text-[#3A352D] hover:text-[#1C1712]'
                 }`}
               >
                 <LayoutGrid className="w-3.5 h-3.5 shrink-0" />
@@ -416,14 +419,14 @@ export const FrontShowcase: React.FC<FrontShowcaseProps> = ({
                 <div key={shelf.id} className="space-y-4">
                   <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 border-b border-[var(--border-warm)] pb-2.5">
                     <div className="flex items-baseline gap-2.5">
-                      <span className="font-mono-tabular text-xs font-bold text-[#0F4E77]">
+                      <span className="font-mono-tabular text-xs font-bold text-[#4D663B]">
                         0{shelfIndex + 1}.
                       </span>
-                      <h3 className="font-display text-lg font-bold text-[#372516]">
+                      <h3 className="font-display text-lg font-bold text-[#1C1712]">
                         {shelf.title}
                       </h3>
                     </div>
-                    <p className="text-xs text-[#6B5544]">{shelf.subtitle}</p>
+                    <p className="text-xs text-[#3A352D]">{shelf.subtitle}</p>
                   </div>
 
                   <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
@@ -445,32 +448,32 @@ export const FrontShowcase: React.FC<FrontShowcaseProps> = ({
           ================================================================= */}
       <section className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-2 pb-12">
         <div className="mb-6">
-          <h2 className="font-editorial text-2xl sm:text-[1.75rem] font-semibold tracking-tight text-[#372516]">
+          <h2 className="font-editorial text-2xl sm:text-[1.75rem] font-semibold tracking-tight text-[#1C1712]">
             Built for Fast, Effortless Applications
           </h2>
-          <p className="text-sm text-[#6B5544] mt-1">
-            Edit freely in Guest Mode, scan NID/Passport or import PDF/DOC resumes locally, and export clean A4 documents anytime.
+          <p className="text-sm text-[#3A352D] mt-1">
+            Edit freely in Local Studio Cache, scan NID/Passport or import PDF/DOC resumes locally, and export clean A4 documents anytime.
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
-          <div className="rounded-2xl border ef-card p-6 flex flex-col justify-between gap-5 shadow-[0_2px_10px_rgba(55,37,22,0.06)] hover:shadow-[0_10px_24px_rgba(55,37,22,0.1)] transition-shadow">
+          <div className="rounded-[18px] border border-[var(--border-warm)] bento-plate p-6 flex flex-col justify-between gap-5 hover:border-[#5F794B]/60 transition-colors">
             <div className="space-y-2.5">
-              <div className="w-10 h-10 rounded-xl bg-[#E7F0E2] border border-[#89A377] text-[#372516] flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl btn-mb-matcha flex items-center justify-center">
                 <FileScan className="w-4.5 h-4.5" />
               </div>
-              <h3 className="font-display text-base font-bold text-[#372516]">
+              <h3 className="font-display text-base font-bold text-[#1C1712]">
                 Scan NID / Passport &amp; PDF / DOC
               </h3>
-              <p className="text-xs sm:text-[13px] text-[#6B5544] leading-relaxed">
+              <p className="text-xs sm:text-[13px] text-[#3A352D] leading-relaxed">
                 3-in-1 scanner: read NID cards, decode Passport MRZ lines, or upload a saved PDF/DOC CV to map and render immediately into any template.
               </p>
             </div>
-            <div className="pt-3.5 border-t border-[var(--border-soft)]">
+            <div className="pt-3.5 border-t border-[var(--border-warm)]">
               <button
                 type="button"
                 onClick={onOpenScanner}
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F4E77] hover:underline cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F4E77] hover:text-[#4D663B] transition-colors cursor-pointer"
               >
                 <span>Open 3-in-1 Scanner</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -478,23 +481,23 @@ export const FrontShowcase: React.FC<FrontShowcaseProps> = ({
             </div>
           </div>
 
-          <div className="rounded-2xl border ef-card p-6 flex flex-col justify-between gap-5 shadow-[0_2px_10px_rgba(55,37,22,0.06)] hover:shadow-[0_10px_24px_rgba(55,37,22,0.1)] transition-shadow">
+          <div className="rounded-[18px] border border-[var(--border-warm)] bento-plate p-6 flex flex-col justify-between gap-5 hover:border-[#0F4E77]/55 transition-colors">
             <div className="space-y-2.5">
-              <div className="w-10 h-10 rounded-xl bg-[#0F4E77] border border-[#0A3856] text-white flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl btn-mb-sea flex items-center justify-center">
                 <Link2 className="w-4.5 h-4.5" />
               </div>
-              <h3 className="font-display text-base font-bold text-[#372516]">
+              <h3 className="font-display text-base font-bold text-[#1C1712]">
                 LinkedIn &amp; Social Auto-Place
               </h3>
-              <p className="text-xs sm:text-[13px] text-[#6B5544] leading-relaxed">
+              <p className="text-xs sm:text-[13px] text-[#3A352D] leading-relaxed">
                 Normalize LinkedIn, GitHub, Behance, and portfolio URLs or paste profile text to safely merge experience, education, and skills with zero overwrites.
               </p>
             </div>
-            <div className="pt-3.5 border-t border-[var(--border-soft)]">
+            <div className="pt-3.5 border-t border-[var(--border-warm)]">
               <button
                 type="button"
                 onClick={onOpenSocialAutoPlace}
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F4E77] hover:underline cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F4E77] hover:text-[#4D663B] transition-colors cursor-pointer"
               >
                 <span>Open Social Auto-Place</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -502,23 +505,23 @@ export const FrontShowcase: React.FC<FrontShowcaseProps> = ({
             </div>
           </div>
 
-          <div className="rounded-2xl border ef-card p-6 flex flex-col justify-between gap-5 shadow-[0_2px_10px_rgba(55,37,22,0.06)] hover:shadow-[0_10px_24px_rgba(55,37,22,0.1)] transition-shadow">
+          <div className="rounded-[18px] border border-[var(--border-warm)] bento-plate p-6 flex flex-col justify-between gap-5 hover:border-[#BFA06C]/80 transition-colors">
             <div className="space-y-2.5">
-              <div className="w-10 h-10 rounded-xl bg-[#F7E8D4] border border-[#E7BD8B] text-[#372516] flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl btn-mb-honey flex items-center justify-center">
                 <Sparkles className="w-4.5 h-4.5" />
               </div>
-              <h3 className="font-display text-base font-bold text-[#372516]">
+              <h3 className="font-display text-base font-bold text-[#1C1712]">
                 Drag-and-Drop Order &amp; Cover Letter
               </h3>
-              <p className="text-xs sm:text-[13px] text-[#6B5544] leading-relaxed">
+              <p className="text-xs sm:text-[13px] text-[#3A352D] leading-relaxed">
                 Reorder CV sections via drag-and-drop, customize 4 color zones with WCAG contrast checks, auto-draft a matching Cover Letter, and tailor to any job description.
               </p>
             </div>
-            <div className="pt-3.5 border-t border-[var(--border-soft)] flex items-center gap-4">
+            <div className="pt-3.5 border-t border-[var(--border-warm)] flex items-center gap-4">
               <button
                 type="button"
                 onClick={onOpenCoverLetter}
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F4E77] hover:underline cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F4E77] hover:text-[#4D663B] transition-colors cursor-pointer"
               >
                 <FileText className="w-3.5 h-3.5" />
                 <span>Cover Letter</span>
@@ -526,7 +529,7 @@ export const FrontShowcase: React.FC<FrontShowcaseProps> = ({
               <button
                 type="button"
                 onClick={onOpenSectionOrder}
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F4E77] hover:underline cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F4E77] hover:text-[#4D663B] transition-colors cursor-pointer"
               >
                 <LayoutTemplate className="w-3.5 h-3.5" />
                 <span>Section Order</span>
@@ -535,6 +538,17 @@ export const FrontShowcase: React.FC<FrontShowcaseProps> = ({
           </div>
         </div>
       </section>
+
+      <CustomColorPickerModal
+        isOpen={isColorPickerOpen}
+        initialHex={state.settings.accentColor}
+        onLivePreview={onChangeAccent}
+        onApply={(hex) => {
+          onChangeAccent(hex);
+          setIsColorPickerOpen(false);
+        }}
+        onCancel={() => setIsColorPickerOpen(false)}
+      />
     </div>
   );
 };

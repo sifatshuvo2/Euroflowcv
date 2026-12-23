@@ -49,11 +49,11 @@ export const CoverLetterEditor: React.FC<CoverLetterEditorProps> = ({
             Automatically styled with your active resume template header, accent color, and typography.
           </p>
         </div>
-        <div className="ef-subplate-gray flex items-center gap-2">
+        <div className="ef-subplate-gray rounded-[14px] p-1 flex items-center gap-1.5">
           <button
             type="button"
             onClick={onPreviewCoverLetter}
-            className="btn-tactile inline-flex items-center gap-1.5 rounded-xl border-[#0A3552] bg-[#0F4E77] px-3 py-2 text-xs font-bold text-white hover:bg-[#0B3D5E] whitespace-nowrap cursor-pointer"
+            className="btn-mb-sea inline-flex items-center gap-1.5 rounded-[10px] px-3 py-2 text-xs font-bold whitespace-nowrap cursor-pointer"
           >
             <Eye className="w-3.5 h-3.5" />
             View on A4
@@ -61,7 +61,7 @@ export const CoverLetterEditor: React.FC<CoverLetterEditorProps> = ({
           <button
             type="button"
             onClick={handleAutoDraft}
-            className="btn-tactile inline-flex items-center gap-1.5 rounded-xl border-[#372516]/40 bg-[#FBD271] px-3.5 py-2 text-xs font-bold text-[#372516] hover:bg-[#F5C452] whitespace-nowrap cursor-pointer"
+            className="btn-mb-lemon inline-flex items-center gap-1.5 rounded-[10px] px-3.5 py-2 text-xs font-bold whitespace-nowrap cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5" />
             Auto-Draft from CV

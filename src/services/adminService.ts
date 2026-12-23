@@ -216,9 +216,9 @@ export const DEFAULT_SUMMARY_PRESETS: SummarySuggestion[] = [
 export const DEFAULT_PROFILE_DEFAULTS: AdminProfileDefaults = {
   fullName: 'SHIKKAT HOSSAIN SHUVO',
   jobTitle: 'Proprietor / CEO — Operations & Management',
-  email: 'sshikkat@gmail.com',
+  email: 'sanafkreative@gmail.com',
   phone: '+880 1988090202',
-  city: 'Dhaka-1212',
+  city: 'Dhaka',
   country: 'Bangladesh',
   address: 'H-10, Road-10, Niketon, Gulshan-1',
   companyName: 'SANAF CREATIVE',
@@ -543,11 +543,6 @@ export function applyPaletteTokensToDocument(settings: AdminSystemSettings): voi
     '--brand-coffee',
     sanitizeHexColor(settings.palette.coffeeGrounds, '#372516')
   );
-  root.style.setProperty(
-    '--ink-primary',
-    sanitizeHexColor(settings.palette.coffeeGrounds, '#372516')
-  );
-  root.style.setProperty('--ink-amber', sanitizeHexColor(settings.palette.seaBlue, '#0F4E77'));
 }
 
 // -------------------- Crypto Helpers (SHA-256 & PBKDF2-SHA256) --------------------

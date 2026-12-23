@@ -118,7 +118,7 @@ export const MyResumesModal: React.FC<MyResumesModalProps> = ({
             />
             <button
               type="submit"
-              className="btn-tactile inline-flex items-center gap-1.5 rounded-lg border-[#372516]/40 bg-[#FBD271] px-3.5 py-2 text-xs font-bold text-[#372516] hover:bg-[#F5C452] transition-colors whitespace-nowrap cursor-pointer"
+              className="btn-tactile inline-flex items-center gap-1.5 rounded-lg border-[#1C1712]/40 bg-[#FBD271] px-3.5 py-2 text-xs font-bold text-[#1C1712] hover:bg-[#F5C452] transition-colors whitespace-nowrap cursor-pointer"
             >
               <Save className="w-3.5 h-3.5" />
               Save Current CV

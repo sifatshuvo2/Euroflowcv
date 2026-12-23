@@ -9,25 +9,40 @@
 
 :root {
   color-scheme: light;
-  --bg-workspace: #F5F2EC;
-  --bg-card: #FAF8F5;
-  --bg-subtle: #F2ECE2;
-  --bg-inset: #EAE2D5;
+  /* Eye-Comfort Light Olive to Warm Off-White Palette */
+  --bg-olive-top: #D9E4C5;
+  --bg-olive-mid: #E7ECD9;
+  --bg-warm-bottom: #F9F8F3;
+  --bg-card-top: #D4E2BF;
+  --bg-card-bottom: #FAF9F4;
+  --bg-workspace: #ECEFE2;
+  --bg-card: #FAF9F4;
+  --bg-subtle: #EFF2E6;
+  --bg-inset: #E8EDD9;
   --bg-input: #FFFFFF;
-  --border-warm: #D8C7B2;
-  --border-soft: #E6DAC9;
-  --border-hairline: rgba(55, 37, 22, 0.11);
-  --ink-primary: #372516;
-  --ink-slate: #4A3525;
-  --ink-amber: #0F4E77;
-  --ink-muted: #6B5544;
-  --brand-sea: #0F4E77;
-  --brand-lemon: #FBD271;
-  --brand-matcha: #89A377;
-  --brand-honey: #E7BD8B;
-  --brand-coffee: #372516;
-  --shadow-paper: 0 1px 2px rgba(55, 37, 22, 0.04), 0 6px 20px rgba(55, 37, 22, 0.055);
-  --shadow-paper-lift: 0 4px 10px rgba(55, 37, 22, 0.07), 0 14px 30px rgba(55, 37, 22, 0.1);
+  --bg-desk: #E2E8D4;
+
+  /* Fine Hairline Borders & High-Contrast Espresso Ink (Zero Eye Strain) */
+  --border-warm: rgba(98, 118, 72, 0.28);
+  --border-soft: rgba(98, 118, 72, 0.16);
+  --border-hairline: rgba(28, 23, 18, 0.1);
+  --ink-primary: #1C1712;
+  --ink-slate: #3A352D;
+  --ink-amber: #1D5F7A;
+  --ink-muted: #3A352D;
+
+  /* Brand & Accent Tokens */
+  --brand-sea: #1D5F7A;
+  --brand-sea-glow: #2B7A9B;
+  --brand-lemon: #E6ECCB;
+  --brand-matcha: #C7D5AE;
+  --brand-moss: #5A7447;
+  --brand-honey: #ECD7BC;
+  --brand-coffee: #1C1712;
+
+  /* Subtle Ambient Paper Elevation */
+  --shadow-paper: 0 2px 10px rgba(28, 23, 18, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.78);
+  --shadow-paper-lift: 0 10px 24px rgba(28, 23, 18, 0.11), inset 0 1px 0 rgba(255, 255, 255, 0.88);
 }
 
 @layer base {
@@ -37,12 +52,14 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    background-color: var(--bg-workspace);
+    background: linear-gradient(180deg, var(--bg-olive-top) 0%, var(--bg-olive-mid) 44%, var(--bg-warm-bottom) 100%);
+    background-attachment: fixed;
     color: var(--ink-primary);
   }
 
   body {
     font-family: var(--font-sans);
+    min-height: 100vh;
   }
 
   h1, h2, h3, .font-display {
@@ -68,165 +85,560 @@
   }
 }
 
-/* Luxury Atelier Warm Ivory Workspace, Paper-Like Cards, Coffee Grounds Ink & Rounded Sub-Plates */
+/* =========================================================================
+   EDITORIAL LIGHT OLIVE -> WARM OFF-WHITE SURFACE SYSTEM
+   Subtle, readable gradients — zero heavy dark bottoms behind text
+   ========================================================================= */
+
+/* Main Eye-Comfort Light Olive -> Warm Off-White Canvas */
 .ef-workspace {
-  background-color: var(--bg-workspace);
-  background-image: radial-gradient(rgba(55, 37, 22, 0.035) 0.75px, transparent 0.75px);
-  background-size: 20px 20px;
+  background: linear-gradient(180deg, #D9E4C5 0%, #E7ECD9 42%, #F9F8F3 100%);
   color: var(--ink-primary);
 }
 
-.ef-card {
-  background-color: var(--bg-card);
-  border-color: var(--border-warm);
+/* Soft Warm-Olive Atelier Desk Backing for Floating Physical A4 Sheet */
+.atelier-desk {
+  background-color: #E3E9D6;
+  background-image:
+    radial-gradient(rgba(28, 23, 18, 0.065) 1px, transparent 1px),
+    linear-gradient(180deg, #DCE6CA 0%, #F1F2EA 100%);
+  background-size: 20px 20px, 100% 100%;
+}
+
+/* Base Cards / Containers — Soft Top-to-Bottom Light Olive to Warm Off-White */
+.ef-card,
+.bento-plate {
+  background: linear-gradient(180deg, #E2EBD1 0%, #F2F5EA 42%, #FAF9F4 100%);
+  border-color: rgba(110, 128, 79, 0.28);
   color: var(--ink-primary);
-  box-shadow: var(--shadow-paper);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 3px 12px rgba(28, 23, 18, 0.06);
 }
 
 .ef-subtle {
-  background-color: var(--bg-subtle);
-  border-color: var(--border-soft);
+  background: linear-gradient(180deg, #E8EFE0 0%, #F7F6F0 100%);
+  border-color: rgba(110, 128, 79, 0.24);
   color: var(--ink-primary);
 }
 
 .ef-inset {
-  background-color: var(--bg-inset);
-  border-color: var(--border-warm);
+  background: #F4F6EE;
+  border-color: rgba(110, 128, 79, 0.26);
   color: var(--ink-primary);
+  box-shadow: inset 0 1px 2px rgba(28, 23, 18, 0.05);
 }
 
+/* Recessed Sub-plate Rail behind Grouped Controls (radius set via Tailwind for concentric nesting) */
 .ef-subplate-gray {
-  background-color: #EDE6DA;
-  border: 1px solid #D8C7B2;
-  border-radius: 1rem;
+  background: linear-gradient(180deg, #DCE5CB 0%, #EAEFE0 100%);
+  border: 1px solid rgba(102, 120, 74, 0.26);
+  box-shadow:
+    inset 0 1px 2px rgba(28, 23, 18, 0.06),
+    0 1px 0 rgba(255, 255, 255, 0.7);
 }
 
 .ef-subplate-honey {
-  background-color: #F7E8D4;
-  border: 1px solid #E7BD8B;
-  border-radius: 1rem;
+  background: linear-gradient(180deg, #F5EAD8 0%, #FBF7F0 100%);
+  border: 1px solid rgba(186, 145, 96, 0.34);
 }
 
 .ef-subplate-lemon {
-  background-color: #FEF4D1;
-  border: 1px solid #D6AC52;
-  border-radius: 1rem;
+  background: linear-gradient(180deg, #E6ECCB 0%, #F7F9EC 100%);
+  border: 1px solid rgba(154, 168, 102, 0.44);
 }
 
 .ef-subplate-mint {
-  background-color: #E7F0E2;
-  border: 1px solid #89A377;
-  border-radius: 1rem;
+  background: linear-gradient(180deg, #E4ECD4 0%, #F6F8F1 100%);
+  border: 1px solid rgba(110, 136, 86, 0.32);
 }
 
+/* Uniform muted chip for Core Skills & Languages tags (#F7F6F0 + #1C1712) */
+.chip-muted {
+  background: #F7F6F0;
+  border: 1px solid #96AB86;
+  color: #1C1712;
+  box-shadow: 0 1px 2px rgba(28, 23, 18, 0.04);
+  transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
+}
+
+.chip-muted:hover {
+  background: #FFFFFF;
+  border-color: #6F8B59;
+  transform: translateY(-0.5px);
+}
+
+/* Standardized inset warm-tan rounded chevron pill (#E8CFAF to #D9B78E, #1C1712 chevron) */
+.chevron-pill {
+  background: linear-gradient(180deg, #E8CFAF 0%, #D9B78E 100%);
+  border: 1px solid #BFA079;
+  color: #1C1712;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.56),
+    0 1px 2px rgba(28, 23, 18, 0.08);
+  transition:
+    transform 120ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.chevron-pill:hover {
+  filter: brightness(1.03);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    0 2px 5px rgba(28, 23, 18, 0.12);
+}
+
+.chevron-pill:active {
+  transform: scale(0.96);
+}
+
+/* Authentic A4 mini-preview stationery: crisp 3px paper corners + 2-layer stacked page offset */
+.a4-stack-card {
+  position: relative;
+  padding: 0 5px 5px 0;
+}
+
+.a4-stack-card::before,
+.a4-stack-card::after {
+  content: "";
+  position: absolute;
+  border-radius: 3px;
+  pointer-events: none;
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), opacity 160ms ease;
+}
+
+.a4-stack-card::before {
+  top: 5px;
+  right: 0;
+  bottom: 0;
+  left: 5px;
+  background: #ECECE4;
+  border: 1px solid rgba(28, 23, 18, 0.14);
+  box-shadow: 0 3px 8px rgba(28, 23, 18, 0.08);
+  z-index: 0;
+}
+
+.a4-stack-card::after {
+  top: 2.5px;
+  right: 2.5px;
+  bottom: 2.5px;
+  left: 2.5px;
+  background: #F8F8F4;
+  border: 1px solid rgba(28, 23, 18, 0.16);
+  box-shadow: 0 2px 5px rgba(28, 23, 18, 0.07);
+  z-index: 1;
+}
+
+.a4-stack-card > button {
+  position: relative;
+  z-index: 2;
+  border-radius: 3px;
+  box-shadow:
+    0 1px 2px rgba(28, 23, 18, 0.08),
+    0 6px 14px rgba(28, 23, 18, 0.12);
+  transition:
+    transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 160ms ease,
+    border-color 140ms ease;
+}
+
+.a4-stack-card:hover::before {
+  transform: translate(1.5px, 1.5px);
+}
+
+.a4-stack-card:hover::after {
+  transform: translate(0.75px, 0.75px);
+}
+
+.a4-stack-card:hover > button {
+  transform: translateY(-2px);
+  box-shadow:
+    0 2px 4px rgba(28, 23, 18, 0.1),
+    0 10px 22px rgba(28, 23, 18, 0.16);
+}
+
+/* Form Inputs — Clean #FFFFFF surface with high-contrast #1C1712 text */
 .ef-input {
-  background-color: var(--bg-input);
-  border-color: var(--border-warm);
-  color: var(--ink-primary);
-  transition: border-color 150ms ease, box-shadow 150ms ease;
+  background: #FFFFFF;
+  border-color: rgba(105, 122, 78, 0.34);
+  color: #1C1712;
+  caret-color: #1D5F7A;
+  box-shadow: inset 0 1px 2px rgba(28, 23, 18, 0.04);
+  transition:
+    border-color 140ms ease,
+    box-shadow 140ms ease,
+    background-color 140ms ease;
+}
+
+.ef-input::placeholder {
+  color: #5C564D;
 }
 
 .ef-input:focus {
-  border-color: var(--brand-sea);
-  box-shadow: 0 0 0 3px rgba(15, 78, 119, 0.12);
+  background: #FFFFFF;
+  border-color: #1D5F7A;
+  box-shadow:
+    inset 0 1px 2px rgba(29, 95, 122, 0.06),
+    0 0 0 3px rgba(43, 122, 155, 0.16);
 }
 
 .ef-ink {
-  color: var(--ink-primary);
+  color: #1C1712;
 }
 
 .ef-ink-slate {
-  color: var(--ink-slate);
+  color: #3A352D;
 }
 
 .ef-ink-amber {
-  color: var(--ink-amber);
+  color: #1D5F7A;
 }
 
 .ef-ink-muted {
-  color: var(--ink-muted);
+  color: #3A352D;
 }
 
-/* Tactile 3D Button Mechanics with Crisp Borders & Coffee Grounds Downward Shadow */
+/* Frosted Light-Olive Sticky Header */
+.olive-header-glass {
+  background: linear-gradient(180deg, rgba(226, 235, 209, 0.96) 0%, rgba(247, 246, 239, 0.94) 100%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(102, 120, 74, 0.24);
+  box-shadow:
+    0 3px 12px rgba(28, 23, 18, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+/* Bottom Tab Bar (Mobile Thumb Anchor) */
+.olive-bottom-bar {
+  background: linear-gradient(0deg, rgba(226, 235, 209, 0.97) 0%, rgba(249, 248, 243, 0.95) 100%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid rgba(102, 120, 74, 0.26);
+  box-shadow: 0 -3px 14px rgba(28, 23, 18, 0.06);
+}
+
+/* =========================================================================
+   BUTTON & CONTROL GRADIENT HIERARCHY (Crisp, Subtle, Zero Eye Strain)
+   Inline tabs/toggles/cards stay strictly instant with subtle hover-lift & press
+   ========================================================================= */
+
+/* General Tactile Fallback */
 .btn-tactile {
   border-width: 1px;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.6),
-    0 2px 0 rgba(55, 37, 22, 0.18),
-    0 4px 10px rgba(55, 37, 22, 0.08);
+    inset 0 1px 0 rgba(255, 255, 255, 0.82),
+    0 1px 2px rgba(28, 23, 18, 0.07);
   transition:
-    transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1),
-    background-color 140ms ease,
-    border-color 140ms ease;
+    transform 120ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 120ms ease,
+    border-color 120ms ease;
 }
 
 .btn-tactile:hover {
   transform: translateY(-1px);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.72),
-    0 3px 0 rgba(55, 37, 22, 0.22),
-    0 8px 16px rgba(55, 37, 22, 0.12);
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 3px 8px rgba(28, 23, 18, 0.09);
 }
 
 .btn-tactile:active {
-  transform: translateY(1.5px);
-  box-shadow:
-    inset 0 1px 2px rgba(55, 37, 22, 0.18),
-    0 1px 0 rgba(55, 37, 22, 0.14);
+  transform: translateY(0.5px) scale(0.988);
+  box-shadow: inset 0 1px 2px rgba(28, 23, 18, 0.12);
 }
 
-/* Luxury AI Summary Suggestion Cards — Subtle Lift & Crisp Selection Ring */
-.ai-summary-card {
+/* Export PDF (Primary CTA) — Subtle sea-blue/teal gradient with crisp white text */
+.btn-mb-sea {
+  background: linear-gradient(180deg, #2B7A9B 0%, #1D5F7A 100%);
+  border: 1px solid #174E65;
+  color: #FFFFFF;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 1px 3px rgba(23, 78, 101, 0.22);
   transition:
-    transform 170ms cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 170ms cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 150ms ease,
-    background-color 150ms ease;
+    transform 120ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 120ms ease,
+    filter 120ms ease;
+}
+
+.btn-mb-sea:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.36),
+    0 4px 10px rgba(23, 78, 101, 0.26);
+}
+
+.btn-mb-sea:active {
+  transform: translateY(0.5px) scale(0.988);
+  box-shadow: inset 0 1.5px 3px rgba(10, 36, 48, 0.32);
+}
+
+/* Active Mode / Tab (Draft Editor, active section tab) — Soft olive-lemon gradient with #1C1712 text */
+.btn-mb-lemon {
+  background: linear-gradient(180deg, #E6ECCB 0%, #D3DEB3 100%);
+  border: 1px solid #B1C08A;
+  color: #1C1712;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 2px rgba(74, 88, 46, 0.14);
+  transition:
+    transform 120ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 120ms ease,
+    filter 120ms ease;
+}
+
+.btn-mb-lemon:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.02);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 3px 8px rgba(74, 88, 46, 0.18);
+}
+
+.btn-mb-lemon:active {
+  transform: translateY(0.5px) scale(0.988);
+  box-shadow: inset 0 1px 2px rgba(28, 23, 18, 0.12);
+}
+
+/* Secondary Action / Drawer Triggers (Role Bullets Drawer, + Add Skill) — Soft sage-olive gradient with #1E2419 text */
+.btn-mb-matcha {
+  background: linear-gradient(180deg, #DCE6C8 0%, #C7D5AE 100%);
+  border: 1px solid #A4B688;
+  color: #1E2419;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 1px 2px rgba(62, 82, 46, 0.12);
+  transition:
+    transform 120ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 120ms ease,
+    filter 120ms ease;
+}
+
+.btn-mb-matcha:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.02);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    0 3px 8px rgba(62, 82, 46, 0.16);
+}
+
+.btn-mb-matcha:active {
+  transform: translateY(0.5px) scale(0.988);
+  box-shadow: inset 0 1px 2px rgba(30, 36, 25, 0.14);
+}
+
+/* Honey Drizzle Accent Trigger (Chevron buttons, secondary warm actions) — Soft warm gradient, high legibility */
+.btn-mb-honey {
+  background: linear-gradient(180deg, #FAF0E2 0%, #ECD7BC 100%);
+  border: 1px solid #CEB08A;
+  color: #1C1712;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    0 1px 2px rgba(102, 72, 38, 0.1);
+  transition:
+    transform 120ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 120ms ease,
+    filter 120ms ease;
+}
+
+.btn-mb-honey:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.02);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 3px 8px rgba(102, 72, 38, 0.14);
+}
+
+.btn-mb-honey:active {
+  transform: translateY(0.5px) scale(0.988);
+  box-shadow: inset 0 1px 2px rgba(28, 23, 18, 0.12);
+}
+
+/* Utility Pills (Templates, A4 Preview, Import, Options) — Near-flat warm off-white to light olive */
+.btn-mb-slate {
+  background: linear-gradient(180deg, #FAF9F4 0%, #EEF1E5 100%);
+  border: 1px solid rgba(102, 120, 74, 0.28);
+  color: #23201A;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 2px rgba(28, 23, 18, 0.05);
+  transition:
+    transform 120ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 120ms ease,
+    border-color 120ms ease;
+}
+
+.btn-mb-slate:hover {
+  transform: translateY(-1px);
+  border-color: rgba(29, 95, 122, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    0 3px 7px rgba(28, 23, 18, 0.08);
+}
+
+.btn-mb-slate:active {
+  transform: translateY(0.5px) scale(0.988);
+  box-shadow: inset 0 1px 2px rgba(28, 23, 18, 0.1);
+}
+
+/* AI Resume Agent Pill — Soft mint-olive sheen with #1C1712 text */
+.raycast-pill {
+  background: linear-gradient(180deg, #EBF1DF 0%, #DCE6CA 100%);
+  border: 1px solid rgba(110, 134, 86, 0.36);
+  color: #1C1712;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 1px 4px rgba(28, 23, 18, 0.06);
+  transition:
+    transform 120ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 120ms ease,
+    border-color 120ms ease;
+}
+
+.raycast-pill:hover {
+  transform: translateY(-1px);
+  border-color: rgba(29, 95, 122, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    0 4px 10px rgba(28, 23, 18, 0.09);
+}
+
+.raycast-pill:active {
+  transform: translateY(0.5px) scale(0.99);
+}
+
+/* Inline Option Cards (AI Summary Radio Cards) — Instant state switch, subtle hover-lift & press */
+.ai-summary-card {
+  position: relative;
+  overflow: hidden;
+  background: #F7F6F0;
+  border-color: rgba(102, 120, 74, 0.26);
+  color: #1C1712;
+  box-shadow: 0 1px 3px rgba(28, 23, 18, 0.04);
+  transition:
+    transform 120ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 120ms ease,
+    border-color 120ms ease;
 }
 
 .ai-summary-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-paper-lift);
+  transform: translateY(-1px);
+  background: #FFFFFF;
+  border-color: rgba(95, 121, 75, 0.5);
+  box-shadow: 0 5px 12px rgba(28, 23, 18, 0.07);
 }
 
 .ai-summary-card:active {
-  transform: translateY(0.5px);
+  transform: translateY(0.5px) scale(0.995);
 }
 
 .ai-summary-card-active {
-  background-color: #FEF4D1;
-  border-color: #C99B3B;
+  background: linear-gradient(180deg, #EBF1DF 0%, #DFE8CE 100%);
+  border-color: #7C9866;
   box-shadow:
-    0 0 0 2px rgba(15, 78, 119, 0.22),
-    inset 0 1px 0 rgba(255, 255, 255, 0.65),
-    0 3px 0 rgba(55, 37, 22, 0.14),
-    0 8px 18px rgba(55, 37, 22, 0.09);
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 2px 6px rgba(62, 82, 46, 0.1);
 }
 
-/* Smooth Bilingual EN | বাংলা Meaning Reveal */
-@keyframes bnReveal {
+/* =========================================================================
+   MOTION RULES:
+   - Right-side sliding transition ONLY on full page/view/drawer switches
+   - Inline tabs, toggles (EN | বাংলা), and option cards stay strictly instant
+   ========================================================================= */
+
+@keyframes pageSlideInRight {
   from {
-    opacity: 0;
-    transform: translateY(-4px);
+    opacity: 0.72;
+    transform: translateX(22px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateX(0);
   }
 }
 
+@keyframes drawerSlideInRight {
+  from {
+    opacity: 0.85;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes modalSlideInRight {
+  from {
+    opacity: 0.82;
+    transform: translateX(26px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Full route / page / A4 preview expansion switch */
+.page-slide-right {
+  animation: pageSlideInRight 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Full side drawers sliding in from the right edge */
+.drawer-slide-right {
+  animation: drawerSlideInRight 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Full modal / gallery view switches sliding in smoothly from right */
+.modal-slide-right {
+  animation: modalSlideInRight 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Legacy class retained as instant/clean for inline sections */
+.a4-stage-slide {
+  transition: none;
+}
+
+.a4-stage-slide-active {
+  animation: pageSlideInRight 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Inline EN | বাংলা reveals are strictly instant (no delayed animation) */
 .bn-reveal {
-  animation: bnReveal 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .btn-tactile,
+  .btn-mb-sea,
+  .btn-mb-lemon,
+  .btn-mb-matcha,
+  .btn-mb-honey,
+  .btn-mb-slate,
+  .raycast-pill,
+  .chip-muted,
+  .chevron-pill,
+  .a4-stack-card::before,
+  .a4-stack-card::after,
+  .a4-stack-card > button,
   .ai-summary-card,
+  .page-slide-right,
+  .drawer-slide-right,
+  .modal-slide-right,
+  .a4-stage-slide,
+  .a4-stage-slide-active,
   .bn-reveal {
     transition: none !important;
     animation: none !important;
+    transform: none !important;
   }
+}
+
+/* Safe-area bottom padding helper for mobile tab bar */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 /* Hide scrollbars cleanly on horizontal tab strips while keeping touch scroll */
@@ -247,14 +659,14 @@
   background: transparent;
 }
 .workspace-scroll::-webkit-scrollbar-thumb {
-  background-color: var(--border-warm);
+  background-color: rgba(98, 118, 72, 0.3);
   border-radius: 9999px;
 }
 .workspace-scroll::-webkit-scrollbar-thumb:hover {
-  background-color: var(--ink-muted);
+  background-color: rgba(98, 118, 72, 0.5);
 }
 
-/* A4 Paper Canvas Base — Always bright print-exact paper */
+/* A4 Paper Canvas Base — Always bright print-exact physical white paper */
 .a4-sheet {
   width: 210mm;
   min-height: 297mm;
@@ -277,6 +689,7 @@
     padding: 0 !important;
     background: #FFFFFF !important;
     background-image: none !important;
+    color: #141B24 !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }

@@ -260,29 +260,35 @@ export const AISuggestPanel: React.FC<AISuggestPanelProps> = ({
           </p>
         </div>
 
-        {/* Bilingual EN / বাংলা Helper Toggle */}
-        <div className="ef-subplate-gray inline-flex items-center gap-1">
+        {/* Bilingual EN | বাংলা Helper Toggle */}
+        <div
+          role="group"
+          aria-label="Toggle guide language"
+          className="ef-subplate-gray inline-flex items-center gap-[2px] p-[3px] rounded-[12px]"
+        >
           <button
             type="button"
             onClick={() => setGuideLang('en')}
-            className={`btn-tactile h-7 px-2.5 rounded-lg text-[11px] font-bold cursor-pointer ${
+            aria-pressed={guideLang === 'en'}
+            className={`h-7 px-3 rounded-[9px] text-[11px] font-bold cursor-pointer transition-all whitespace-nowrap ${
               guideLang === 'en'
-                ? 'border-[#372516]/40 bg-[#FBD271] text-[#372516]'
-                : 'border-transparent bg-transparent ef-ink-muted hover:ef-ink shadow-none'
+                ? 'btn-mb-sea'
+                : 'text-[#3A352D] hover:text-[#1C1712]'
             }`}
           >
-            English
+            EN
           </button>
           <button
             type="button"
             onClick={() => setGuideLang('bn')}
-            className={`btn-tactile h-7 px-2.5 rounded-lg text-[11px] font-bold cursor-pointer ${
+            aria-pressed={guideLang === 'bn'}
+            className={`h-7 px-3 rounded-[9px] text-[11px] font-bold cursor-pointer transition-all whitespace-nowrap ${
               guideLang === 'bn'
-                ? 'border-[#372516]/40 bg-[#89A377] text-[#372516]'
-                : 'border-transparent bg-transparent ef-ink-muted hover:ef-ink shadow-none'
+                ? 'btn-mb-matcha'
+                : 'text-[#3A352D] hover:text-[#1C1712]'
             }`}
           >
-            বাংলা Helper
+            বাংলা
           </button>
         </div>
       </div>
@@ -363,7 +369,7 @@ export const AISuggestPanel: React.FC<AISuggestPanelProps> = ({
           {/* 5 AI Summary Options */}
           <div className="rounded-2xl border border-[#D8C7B2] ef-subtle p-3.5 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-bold uppercase tracking-wide text-[#372516]">
+              <span className="text-[11px] font-bold uppercase tracking-wide text-[#1C1712]">
                 5 AI Summary Suggestions ({activePack.designation})
               </span>
               <span className="text-[10px] font-semibold text-[#0F4E77]">Click to apply</span>
@@ -379,19 +385,19 @@ export const AISuggestPanel: React.FC<AISuggestPanelProps> = ({
                     aria-pressed={isApplied}
                     className={`ai-summary-card w-full text-left rounded-xl border px-3 py-2.5 cursor-pointer ${
                       isApplied
-                        ? 'ai-summary-card-active text-[#372516]'
+                        ? 'ai-summary-card-active text-[#1C1712]'
                         : 'border-[#DFD2C0] bg-[#FAF8F5] hover:border-[#0F4E77]/60'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-bold text-[#372516] flex items-center gap-1.5">
+                      <span className="text-[11px] font-bold text-[#1C1712] flex items-center gap-1.5">
                         <span className="font-mono-tabular text-[#0F4E77]">0{idx + 1}.</span>
                         <span>{opt.angle}</span>
                       </span>
                       <span
                         className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${
                           isApplied
-                            ? 'bg-[#FBD271] border border-[#C99B3B] text-[#372516]'
+                            ? 'bg-[#FBD271] border border-[#C99B3B] text-[#1C1712]'
                             : 'text-[#0F4E77]'
                         }`}
                       >
@@ -490,7 +496,7 @@ export const AISuggestPanel: React.FC<AISuggestPanelProps> = ({
           <button
             type="button"
             onClick={handleApplyAllForRole}
-            className="btn-tactile inline-flex items-center gap-1.5 rounded-xl border-[#372516]/40 bg-[#FBD271] px-4 py-2 text-xs font-bold text-[#372516] hover:bg-[#F5C452] cursor-pointer"
+            className="btn-tactile inline-flex items-center gap-1.5 rounded-xl border-[#1C1712]/40 bg-[#FBD271] px-4 py-2 text-xs font-bold text-[#1C1712] hover:bg-[#F5C452] cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5" />
             Apply All for Role

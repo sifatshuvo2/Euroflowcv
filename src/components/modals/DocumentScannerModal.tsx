@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import {
   BookOpen,
   CheckSquare,
+  ChevronDown,
   CreditCard,
   FileScan,
   FileText,
@@ -567,16 +568,24 @@ export const DocumentScannerModal: React.FC<DocumentScannerModalProps> = ({
                             {meta.label}
                           </button>
                           {meta.key === 'documentNumber' && (
-                            <select
-                              value={documentType}
-                              onChange={(e) =>
-                                setDocumentType(e.target.value as 'Passport' | 'NID')
-                              }
-                              className="text-[11px] font-medium text-[#4A5568] bg-[#F4F6F8] border border-[#CBD5E1] rounded px-1.5 py-0.5"
-                            >
-                              <option value="NID">NID</option>
-                              <option value="Passport">Passport</option>
-                            </select>
+                            <div className="relative inline-flex items-center">
+                              <select
+                                value={documentType}
+                                onChange={(e) =>
+                                  setDocumentType(e.target.value as 'Passport' | 'NID')
+                                }
+                                className="appearance-none text-[11px] font-medium text-[#1C1712] bg-[#FAF9F4] border border-[var(--border-warm)] rounded pl-1.5 pr-6 py-0.5 cursor-pointer"
+                              >
+                                <option value="NID">NID</option>
+                                <option value="Passport">Passport</option>
+                              </select>
+                              <span
+                                aria-hidden="true"
+                                className="pointer-events-none chevron-pill absolute right-0.5 h-4 w-4 rounded-[4px] inline-flex items-center justify-center"
+                              >
+                                <ChevronDown className="w-2.5 h-2.5 text-[#1C1712]" />
+                              </span>
+                            </div>
                           )}
                         </div>
                         <input
@@ -841,18 +850,26 @@ export const DocumentScannerModal: React.FC<DocumentScannerModalProps> = ({
                         <LayoutTemplate className="w-3.5 h-3.5 text-[#0F5C6E]" />
                         Render Immediately in Template
                       </label>
-                      <select
-                        id="import-template-select"
-                        value={targetTemplate}
-                        onChange={(e) => setTargetTemplate(e.target.value as TemplateId)}
-                        className="w-full rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-2 text-xs font-semibold text-[#1E3A5F] focus:border-[#25B9C5] focus:outline-none"
-                      >
-                        {TEMPLATE_CATALOG.map((tpl) => (
-                          <option key={tpl.id} value={tpl.id}>
-                            {tpl.uppercaseTitle} — {tpl.categoryLabel}
-                          </option>
-                        ))}
-                      </select>
+                      <div className="relative flex items-center">
+                        <select
+                          id="import-template-select"
+                          value={targetTemplate}
+                          onChange={(e) => setTargetTemplate(e.target.value as TemplateId)}
+                          className="w-full appearance-none rounded-lg border border-[#CBD5E1] bg-white pl-2.5 pr-9 py-2 text-xs font-semibold text-[#1E3A5F] cursor-pointer focus:border-[#25B9C5] focus:outline-none"
+                        >
+                          {TEMPLATE_CATALOG.map((tpl) => (
+                            <option key={tpl.id} value={tpl.id}>
+                              {tpl.uppercaseTitle} — {tpl.categoryLabel}
+                            </option>
+                          ))}
+                        </select>
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none chevron-pill absolute right-1.5 h-6 w-6 rounded-md inline-flex items-center justify-center"
+                        >
+                          <ChevronDown className="w-3.5 h-3.5 text-[#1C1712]" />
+                        </span>
+                      </div>
                     </div>
 
                     <div>

@@ -1,9 +1,13 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
+  Clock,
   FileDown,
+  Loader2,
+  Lock,
   Printer,
+  RefreshCw,
   ShieldCheck,
   Sparkles,
   X,
@@ -13,6 +17,16 @@ import {
   TypeHereOccurrence,
   findTypeHereOccurrences,
 } from '../../utils/typeHereTracker';
+import {
+  ExportConfigResponse,
+  ExportOrderResponse,
+  createExportOrder,
+  fetchExportConfig,
+  formatExportPrice,
+  getExportOrderStatus,
+  requestSignedDownloadToken,
+  verifyAndConsumeDownloadToken,
+} from '../../services/exportPaymentService';
 import { EditorSectionId } from '../editor/FormEditor';
 
 interface PreExportCheckModalProps {
@@ -26,7 +40,7 @@ interface PreExportCheckModalProps {
   onEnableSmartFit: () => void;
   onJumpToSection: (section: EditorSectionId) => void;
   onJumpToNextTypeHere?: (occurrence: TypeHereOccurrence) => void;
-  onExportPDF: () => void;
+  onVerifiedExportPDF: (orderId: string) => void;
   onExportWord: () => void;
   onClose: () => void;
 }
@@ -52,10 +66,48 @@ export const PreExportCheckModal: React.FC<PreExportCheckModalProps> = ({
   onEnableSmartFit,
   onJumpToSection,
   onJumpToNextTypeHere,
-  onExportPDF,
+  onVerifiedExportPDF,
   onExportWord,
   onClose,
 }) => {
+  const [config, setConfig] = useState<ExportConfigResponse | null>(null);
+  const [configError, setConfigError] = useState<string | null>(null);
+  const [order, setOrder] = useState<ExportOrderResponse | null>(null);
+  const [busyAction, setBusyAction] = useState<'create' | 'check' | 'download' | null>(null);
+  const [flowError, setFlowError] = useState<string | null>(null);
+  const [flowNotice, setFlowNotice] = useState<string | null>(null);
+  const [tokenExpiry, setTokenExpiry] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    let active = true;
+    setConfigError(null);
+    setFlowError(null);
+    setFlowNotice(null);
+    fetchExportConfig()
+      .then((data) => {
+        if (active) setConfig(data);
+      })
+      .catch((err) => {
+        if (active) {
+          setConfigError(
+            err instanceof Error ? err.message : 'Export verification server unavailable.'
+          );
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [isOpen]);
+
+  // Reset order if user changes export scope so token matches selected scope
+  useEffect(() => {
+    setOrder(null);
+    setTokenExpiry(null);
+    setFlowError(null);
+    setFlowNotice(null);
+  }, [exportScope]);
+
   if (!isOpen) return null;
 
   const checks: ExportCheckItem[] = [];
@@ -155,53 +207,126 @@ export const PreExportCheckModal: React.FC<PreExportCheckModalProps> = ({
 
   const warningCount = checks.filter((c) => c.status === 'warn').length;
 
+  const handleCreateOrder = async () => {
+    setBusyAction('create');
+    setFlowError(null);
+    setFlowNotice(null);
+    try {
+      const created = await createExportOrder({
+        exportScope,
+        cvTitle: state.personal.fullName.trim() || 'CareerCanvas CV',
+        customerEmail: state.personal.email.trim() || undefined,
+      });
+      setOrder(created);
+      setFlowNotice(
+        created.webhookConfigured
+          ? 'Order created. Complete payment with your provider, then check verification status.'
+          : 'Order created and awaiting payment webhook verification. Configure PAYMENT_WEBHOOK_SECRET on the server to accept signed webhook events.'
+      );
+    } catch (err) {
+      setFlowError(err instanceof Error ? err.message : 'Failed to create export order.');
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
+  const handleCheckStatus = async () => {
+    if (!order) return;
+    setBusyAction('check');
+    setFlowError(null);
+    try {
+      const latest = await getExportOrderStatus(order.orderId);
+      setOrder(latest);
+      if (latest.status === 'paid') {
+        setFlowNotice('Payment verified by server webhook. Ready to issue signed download token.');
+      } else if (latest.status === 'expired') {
+        setFlowError('This order has expired. Please create a new export order.');
+      } else {
+        setFlowNotice('Still awaiting server-verified payment webhook confirmation.');
+      }
+    } catch (err) {
+      setFlowError(err instanceof Error ? err.message : 'Could not refresh order status.');
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
+  const handleDownloadVerifiedPDF = async () => {
+    if (!order || order.status !== 'paid') {
+      setFlowError('PDF export unlocks only after server-verified webhook payment.');
+      return;
+    }
+    setBusyAction('download');
+    setFlowError(null);
+    try {
+      const minted = await requestSignedDownloadToken(order.orderId);
+      setTokenExpiry(minted.expiresAt);
+      const verified = await verifyAndConsumeDownloadToken(minted.token);
+      if (!verified.valid) {
+        setFlowError(verified.error || 'Signed download token could not be verified.');
+        return;
+      }
+      onVerifiedExportPDF(order.orderId);
+    } catch (err) {
+      setFlowError(err instanceof Error ? err.message : 'Could not authorize PDF export.');
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
+  const priceDisplay = config
+    ? formatExportPrice(config.priceCents, config.currency)
+    : order
+    ? formatExportPrice(order.amountCents, order.currency)
+    : '$2.00';
+
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="pre-export-title"
       onClick={onClose}
-      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-[#372516]/45 backdrop-blur-[2px] p-4 overflow-y-auto"
+      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-[#1C1712]/45 backdrop-blur-[2px] p-4 overflow-y-auto"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-xl rounded-2xl border border-[#D8C7B2] bg-[#FAF8F5] shadow-[0_20px_50px_rgba(55,37,22,0.18)] overflow-hidden my-auto"
+        className="modal-slide-right w-full max-w-xl rounded-2xl border border-[var(--border-warm)] ef-workspace shadow-[0_20px_50px_rgba(28,23,18,0.18)] overflow-hidden my-auto"
       >
         {/* Header */}
-        <div className="px-6 py-4 border-b border-[#E6DAC9] flex items-center justify-between gap-3">
+        <div className="px-6 py-4 border-b border-[var(--border-warm)] bg-gradient-to-b from-[#E2EBD1] to-[#F3F5EC] flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#E7F0E2] border border-[#89A377] text-[#372516] flex items-center justify-center shrink-0">
-              <ShieldCheck className="w-5 h-5 text-[#0F4E77]" />
+            <div className="w-10 h-10 rounded-xl btn-mb-matcha flex items-center justify-center shrink-0">
+              <ShieldCheck className="w-5 h-5 text-[#1D5F7A]" />
             </div>
             <div>
               <h2
                 id="pre-export-title"
-                className="font-editorial text-lg font-semibold text-[#372516]"
+                className="font-editorial text-lg font-semibold text-[#1C1712]"
               >
-                Pre-Export Print &amp; Overflow Check
+                Pre-Export Check &amp; Verified PDF Download
               </h2>
-              <p className="text-xs text-[#6B5544]">
-                Verify A4 alignment, select export scope, and download PDF or MS Word (.doc) free.
+              <p className="text-xs text-[#3A352D]">
+                Audit A4 alignment and unlock print-ready PDF via webhook-verified order.
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-[#6B5544] hover:bg-[#EDE6DA] hover:text-[#372516] cursor-pointer"
+            className="btn-mb-slate w-8 h-8 rounded-xl inline-flex items-center justify-center cursor-pointer"
             aria-label="Close Pre-Export Check"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="p-6 space-y-5">
+        <div className="p-6 space-y-5 max-h-[80vh] overflow-y-auto workspace-scroll">
           {/* Export Scope Selector */}
           <div className="space-y-2">
-            <div className="text-xs font-bold uppercase tracking-wider text-[#6B5544]">
+            <div className="text-xs font-bold uppercase tracking-wider text-[#3A352D]">
               Export Scope
             </div>
-            <div className="ef-subplate-gray grid grid-cols-3 gap-2 p-1.5">
+            <div className="ef-subplate-gray rounded-[14px] grid grid-cols-3 gap-1.5 p-1.5">
               {(
                 [
                   ['cv', 'CV Only'],
@@ -213,10 +338,8 @@ export const PreExportCheckModal: React.FC<PreExportCheckModalProps> = ({
                   key={scopeId}
                   type="button"
                   onClick={() => onChangeScope(scopeId)}
-                  className={`btn-tactile h-9 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
-                    exportScope === scopeId
-                      ? 'bg-[#FBD271] text-[#372516] border-[#372516]/45'
-                      : 'bg-[#FAF8F5] text-[#372516] border-[#C8BFB2] hover:bg-[#E7BD8B]/35'
+                  className={`h-9 rounded-[8px] text-xs font-bold cursor-pointer whitespace-nowrap ${
+                    exportScope === scopeId ? 'btn-mb-lemon' : 'btn-mb-slate'
                   }`}
                 >
                   {label}
@@ -228,12 +351,12 @@ export const PreExportCheckModal: React.FC<PreExportCheckModalProps> = ({
           {/* Automated Quality & Overflow Checks */}
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#6B5544]">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#3A352D]">
                 Readiness &amp; Overflow Audit
               </span>
               <span
                 className={`text-xs font-bold ${
-                  warningCount === 0 ? 'text-[#4A6439]' : 'text-[#8C5B15]'
+                  warningCount === 0 ? 'text-[#2D4D24]' : 'text-[#734A22]'
                 }`}
               >
                 {warningCount === 0
@@ -248,19 +371,19 @@ export const PreExportCheckModal: React.FC<PreExportCheckModalProps> = ({
                   key={check.id}
                   className={`rounded-xl border px-3.5 py-3 flex items-start justify-between gap-3 ${
                     check.status === 'pass'
-                      ? 'border-[#89A377] bg-[#E7F0E2]/70'
-                      : 'border-[#E7BD8B] bg-[#FEF4D1]/80'
+                      ? 'border-[#96AB86] bg-[#F2F6EC]'
+                      : 'border-[#CEB08A] bg-[#FAF3E8]'
                   }`}
                 >
                   <div className="flex items-start gap-2.5 min-w-0">
                     {check.status === 'pass' ? (
-                      <CheckCircle2 className="w-4 h-4 text-[#4A6439] shrink-0 mt-0.5" />
+                      <CheckCircle2 className="w-4 h-4 text-[#2D4D24] shrink-0 mt-0.5" />
                     ) : (
-                      <AlertTriangle className="w-4 h-4 text-[#8C5B15] shrink-0 mt-0.5" />
+                      <AlertTriangle className="w-4 h-4 text-[#734A22] shrink-0 mt-0.5" />
                     )}
                     <div className="min-w-0">
-                      <div className="text-xs font-bold text-[#372516]">{check.label}</div>
-                      <p className="text-xs text-[#5C4A3A] mt-0.5 leading-relaxed">
+                      <div className="text-xs font-bold text-[#1C1712]">{check.label}</div>
+                      <p className="text-xs text-[#3A352D] mt-0.5 leading-relaxed">
                         {check.detail}
                       </p>
                     </div>
@@ -273,7 +396,7 @@ export const PreExportCheckModal: React.FC<PreExportCheckModalProps> = ({
                         onClose();
                         onJumpToNextTypeHere(check.fixTypeHere!);
                       }}
-                      className="btn-tactile shrink-0 rounded-lg border-[#C99B3B] bg-[#FBD271] px-2.5 py-1.5 text-[11px] font-bold text-[#372516] hover:bg-[#F5C553] cursor-pointer whitespace-nowrap"
+                      className="btn-mb-lemon shrink-0 rounded-lg px-2.5 py-1.5 text-[11px] font-bold cursor-pointer whitespace-nowrap"
                     >
                       Jump to [type here]
                     </button>
@@ -283,9 +406,9 @@ export const PreExportCheckModal: React.FC<PreExportCheckModalProps> = ({
                     <button
                       type="button"
                       onClick={onEnableSmartFit}
-                      className="btn-tactile shrink-0 inline-flex items-center gap-1 rounded-lg border-[#89A377] bg-[#E7F0E2] px-2.5 py-1.5 text-[11px] font-bold text-[#372516] hover:bg-[#dce8d5] cursor-pointer whitespace-nowrap"
+                      className="btn-mb-matcha shrink-0 inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-bold cursor-pointer whitespace-nowrap"
                     >
-                      <Sparkles className="w-3 h-3 text-[#0F4E77]" />
+                      <Sparkles className="w-3 h-3 text-[#1D5F7A]" />
                       Enable Smart Fit
                     </button>
                   )}
@@ -297,7 +420,7 @@ export const PreExportCheckModal: React.FC<PreExportCheckModalProps> = ({
                         onClose();
                         onJumpToSection(check.fixSection!);
                       }}
-                      className="btn-tactile shrink-0 rounded-lg border-[#D8C7B2] bg-[#FAF8F5] px-2.5 py-1.5 text-[11px] font-bold text-[#372516] hover:bg-white cursor-pointer whitespace-nowrap"
+                      className="btn-mb-slate shrink-0 rounded-lg px-2.5 py-1.5 text-[11px] font-bold cursor-pointer whitespace-nowrap"
                     >
                       Fix Section
                     </button>
@@ -307,31 +430,147 @@ export const PreExportCheckModal: React.FC<PreExportCheckModalProps> = ({
             </div>
           </div>
 
-          {/* Direct Download Actions (No Payment Gate) */}
-          <div className="pt-2 border-t border-[#D6CEC2] space-y-3">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <button
-                type="button"
-                onClick={onExportPDF}
-                className="btn-tactile min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl border-[#0A3552] bg-[#0F4E77] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#0B3D5E] cursor-pointer"
-              >
-                <Printer className="w-4 h-4 shrink-0" />
-                <span>Download PDF (A4 Print)</span>
-              </button>
+          {/* Server / Webhook-Verified Export Order (No built-in wallet) */}
+          <div className="pt-3 border-t border-[var(--border-warm)] space-y-3">
+            <div className="rounded-xl border border-[var(--border-warm)] bg-[#FFFFFF] p-4 space-y-3">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1C1712]">
+                    <Lock className="w-3.5 h-3.5 text-[#1D5F7A]" />
+                    <span>Verified PDF Export Pass</span>
+                  </div>
+                  <p className="text-[11px] text-[#3A352D] mt-0.5 leading-relaxed">
+                    Unlocks print-exact A4 PDF export using a server/webhook-verified order and a 5-minute single-use signed download token.
+                  </p>
+                </div>
+                <span className="font-mono-tabular text-sm font-bold text-[#1C1712] shrink-0">
+                  {priceDisplay}
+                </span>
+              </div>
 
-              {enableWordExport && (
-                <button
-                  type="button"
-                  onClick={onExportWord}
-                  className="btn-tactile min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl border-[#372516]/40 bg-[#FBD271] px-4 py-2.5 text-sm font-bold text-[#372516] hover:bg-[#F5C452] cursor-pointer"
-                >
-                  <FileDown className="w-4 h-4 text-[#372516] shrink-0" />
-                  <span>Download MS Word (.doc)</span>
-                </button>
+              {configError && (
+                <div className="rounded-lg border border-[#C98B8B] bg-[#FAF0F0] px-3 py-2 text-xs text-[#6E1F1F]">
+                  {configError}
+                </div>
               )}
+
+              {config && !config.webhookConfigured && (
+                <div className="rounded-lg border border-[#CEB08A] bg-[#FAF3E8] px-3 py-2 text-[11px] text-[#3A352D] leading-relaxed">
+                  Payment webhook secret (<code className="font-mono-tabular text-[#1C1712]">PAYMENT_WEBHOOK_SECRET</code>) is not yet configured on the server. Orders can be created, and PDF downloads will unlock automatically once signed webhooks verify payment.
+                </div>
+              )}
+
+              {order && (
+                <div className="rounded-lg border border-[var(--border-warm)] bg-[#F7F6F0] px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div className="min-w-0">
+                    <span className="text-[#3A352D] font-medium">Order: </span>
+                    <code className="font-mono-tabular font-bold text-[#1C1712]">
+                      {order.orderId}
+                    </code>
+                  </div>
+                  <span
+                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold border ${
+                      order.status === 'paid'
+                        ? 'bg-[#E6ECCB] border-[#7C9866] text-[#1C1712]'
+                        : order.status === 'expired'
+                        ? 'bg-[#FAF0F0] border-[#C98B8B] text-[#6E1F1F]'
+                        : 'bg-[#FFFFFF] border-[#CEB08A] text-[#3A352D]'
+                    }`}
+                  >
+                    {order.status === 'paid' ? (
+                      <CheckCircle2 className="w-3 h-3 text-[#2D4D24]" />
+                    ) : (
+                      <Clock className="w-3 h-3 text-[#734A22]" />
+                    )}
+                    {order.status === 'paid'
+                      ? 'Verified Paid'
+                      : order.status === 'expired'
+                      ? 'Expired'
+                      : 'Awaiting Webhook'}
+                  </span>
+                </div>
+              )}
+
+              {flowNotice && (
+                <p className="text-[11px] text-[#3A352D] leading-relaxed">{flowNotice}</p>
+              )}
+
+              {flowError && (
+                <div className="rounded-lg border border-[#C98B8B] bg-[#FAF0F0] px-3 py-2 text-xs text-[#6E1F1F]">
+                  {flowError}
+                </div>
+              )}
+
+              {tokenExpiry && (
+                <p className="text-[11px] text-[#2D4D24] font-medium">
+                  Signed single-use download token verified (expires{' '}
+                  {new Date(tokenExpiry).toLocaleTimeString([], {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  })}
+                  ).
+                </p>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                {!order || order.status === 'expired' ? (
+                  <button
+                    type="button"
+                    disabled={busyAction !== null || Boolean(configError)}
+                    onClick={handleCreateOrder}
+                    className="btn-mb-sea min-h-[42px] inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-bold cursor-pointer disabled:opacity-55"
+                  >
+                    {busyAction === 'create' ? (
+                      <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                    ) : (
+                      <Lock className="w-4 h-4 shrink-0" />
+                    )}
+                    <span>Create Export Order ({priceDisplay})</span>
+                  </button>
+                ) : order.status === 'pending' ? (
+                  <button
+                    type="button"
+                    disabled={busyAction !== null}
+                    onClick={handleCheckStatus}
+                    className="btn-mb-matcha min-h-[42px] inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-bold cursor-pointer disabled:opacity-55"
+                  >
+                    {busyAction === 'check' ? (
+                      <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                    ) : (
+                      <RefreshCw className="w-4 h-4 shrink-0" />
+                    )}
+                    <span>Verify Payment Status</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={busyAction !== null}
+                    onClick={handleDownloadVerifiedPDF}
+                    className="btn-mb-sea min-h-[42px] inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-bold cursor-pointer disabled:opacity-55"
+                  >
+                    {busyAction === 'download' ? (
+                      <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                    ) : (
+                      <Printer className="w-4 h-4 shrink-0" />
+                    )}
+                    <span>Download PDF (Signed Token)</span>
+                  </button>
+                )}
+
+                {enableWordExport && (
+                  <button
+                    type="button"
+                    onClick={onExportWord}
+                    className="btn-mb-slate min-h-[42px] inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-bold cursor-pointer"
+                  >
+                    <FileDown className="w-4 h-4 text-[#1C1712] shrink-0" />
+                    <span>Download MS Word (.doc)</span>
+                  </button>
+                )}
+              </div>
             </div>
-            <p className="text-[11px] text-[#5C4A3A] text-center">
-              Free with CareerCanvas — zero watermarks and no payment required.
+            <p className="text-[11px] text-[#3A352D] text-center">
+              Drafts remain saved locally in your browser. No wallet or stored balance is required.
             </p>
           </div>
         </div>

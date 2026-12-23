@@ -6,6 +6,7 @@ import { CVPreviewRenderer } from './CVPreviewRenderer';
 interface LiveTemplateThumbnailProps {
   templateId: TemplateId;
   state: CVState;
+  flush?: boolean;
 }
 
 const A4_WIDTH_PX = 794;
@@ -176,7 +177,7 @@ function buildThumbnailState(state: CVState, templateId: TemplateId): CVState {
  * and micro-typographic detail fits proportionally without zoomed-in blocks or clipping.
  */
 export const LiveTemplateThumbnail: React.FC<LiveTemplateThumbnailProps> = React.memo(
-  ({ templateId, state }) => {
+  ({ templateId, state, flush = false }) => {
     const frameRef = useRef<HTMLDivElement>(null);
     const [scale, setScale] = useState<number>(0.29);
 
@@ -216,7 +217,11 @@ export const LiveTemplateThumbnail: React.FC<LiveTemplateThumbnailProps> = React
     return (
       <div
         ref={frameRef}
-        className="relative w-full aspect-[210/297] overflow-hidden bg-white rounded-xl border border-[#D8C7B2] shadow-[0_2px_8px_rgba(55,37,22,0.08)] select-none pointer-events-none"
+        className={`relative w-full aspect-[210/297] overflow-hidden bg-white select-none pointer-events-none ${
+          flush
+            ? ''
+            : 'rounded-[3px] border border-[#1C1712]/18 shadow-[0_2px_8px_rgba(28,23,18,0.1)]'
+        }`}
       >
         <div
           style={{

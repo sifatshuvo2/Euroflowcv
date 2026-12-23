@@ -1,21 +1,28 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowLeft,
+  ArrowRight,
   ChevronDown,
   Eye,
   FileEdit,
+  FileText,
   FolderOpen,
   LayoutTemplate,
   Link2,
+  Lock,
   LogIn,
   LogOut,
   Maximize2,
   Printer,
   Save,
+  Settings,
   Shield,
   SlidersHorizontal,
   User,
   UserPlus,
   X,
+  ZoomIn,
+  ZoomOut,
 } from 'lucide-react';
 import {
   CVSnapshot,
@@ -147,7 +154,8 @@ export default function App() {
   const accountMenuRef = useRef<HTMLDivElement>(null);
 
   const [snapshots, setSnapshots] = useState<CVSnapshot[]>(() => loadSnapshots());
-  const [activeTab, setActiveTab] = useState<WorkspaceTab>('home');
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>('content');
+  const [isPreviewExpanded, setIsPreviewExpanded] = useState<boolean>(false);
   const [designSubTab, setDesignSubTab] = useState<DesignSubTab>('gallery');
   const [activeFormSection, setActiveFormSection] = useState<EditorSectionId>('personal');
   const [mobilePane, setMobilePane] = useState<MobilePane>('edit-ai');
@@ -218,7 +226,7 @@ export default function App() {
       importJSON,
       exportWordDoc,
       exportPDF: () => {
-        window.print();
+        setIsPreExportOpen(true);
       },
       renderCV: () => {
         setActiveTab('content');
@@ -501,14 +509,14 @@ export default function App() {
   };
 
   const handlePrintPDF = () => {
-    requireAuthOrRun(
-      'Download PDF (A4 Print)',
-      () => {
-        setIsPreExportOpen(false);
-        window.setTimeout(() => window.print(), 80);
-      },
-      true
-    );
+    setIsPrintPreviewOpen(false);
+    setIsPreExportOpen(true);
+  };
+
+  const executeVerifiedPrint = (orderId: string) => {
+    setIsPreExportOpen(false);
+    showToast(`Export verified for order ${orderId}. Opening print dialog.`);
+    window.setTimeout(() => window.print(), 80);
   };
 
   const handleExportWordDoc = () => {
@@ -969,81 +977,96 @@ export default function App() {
       {/* =================================================================
           INTERACTIVE WORKSPACE SHELL (80% CLEAN GRAY CANVAS, HIDDEN ON PRINT)
           ================================================================= */}
-      <div className="no-print min-h-screen lg:h-screen w-full max-w-full overflow-x-hidden flex flex-col ef-workspace">
-        {/* SINGLE-LINE FROSTED-GLASS HEADER: CAREERCANVAS | SEGMENTED SWITCHER | PRIMARY EXPORT PDF */}
-        <header className="sticky top-0 z-30 h-14 shrink-0 bg-[#FAF8F5]/85 backdrop-blur-md border-b border-[#D8C7B2]/75">
-          <div
-            className={`h-full w-full mx-auto px-4 sm:px-6 flex items-center justify-between gap-4 ${
-              isFrontView ? 'max-w-[1280px]' : 'max-w-[1600px]'
-            }`}
-          >
-            {/* Left Zone: Restrained CareerCanvas Brand Wordmark (Subtle Double-C Highlight) */}
+      <div className="no-print min-h-screen lg:h-screen w-full max-w-full overflow-x-hidden flex flex-col ef-workspace pb-[calc(4rem+env(safe-area-inset-bottom,0px))] lg:pb-0">
+        {/* GLOBAL FROSTED LIGHT-OLIVE HEADER */}
+        <header className="sticky top-0 z-30 h-14 sm:h-16 shrink-0 olive-header-glass">
+          <div className="h-full w-full max-w-[1720px] mx-auto px-3 sm:px-5 flex items-center justify-between gap-2 sm:gap-4">
+            {/* Left Zone: CareerCanvas Brand Wordmark (Sea Blue C / Matcha C / Coffee Grounds) */}
             <button
               type="button"
-              onClick={() => setActiveTab('home')}
-              className="flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer group"
-              title="CareerCanvas Studio Home"
+              onClick={() => {
+                setIsPreviewExpanded(false);
+                setActiveTab('content');
+                setMobilePane('edit-ai');
+              }}
+              className="flex flex-col items-start text-left whitespace-nowrap shrink-0 cursor-pointer group"
+              title="CareerCanvas — Live CV Studio"
             >
-              <span className="font-display text-[17px] sm:text-[18px] font-bold tracking-tight text-[#372516] inline-flex items-baseline">
+              <span className="font-display text-[18px] sm:text-[20px] font-bold tracking-tight text-[#1C1712] inline-flex items-baseline leading-none">
                 <span
-                  className="font-extrabold underline decoration-2 underline-offset-4 mr-[0.5px]"
+                  className="font-extrabold mr-[0.5px]"
                   style={{
-                    color: adminSettings.brand.firstLetterColor,
-                    textDecorationColor: adminSettings.brand.firstLetterColor,
+                    color:
+                      adminSettings.brand.firstLetterColor.toUpperCase() === '#38BDF8'
+                        ? '#0F4E77'
+                        : adminSettings.brand.firstLetterColor,
                   }}
                 >
                   {adminSettings.brand.firstLetter}
                 </span>
                 <span>{adminSettings.brand.middleText}</span>
                 <span
-                  className="font-extrabold underline decoration-2 underline-offset-4 ml-[1px] mr-[0.5px]"
-                  style={{
-                    color: adminSettings.brand.secondLetterColor,
-                    textDecorationColor: adminSettings.brand.secondLetterColor,
-                  }}
+                  className="font-extrabold ml-[0.5px] mr-[0.5px]"
+                  style={{ color: adminSettings.brand.secondLetterColor || '#89A377' }}
                 >
                   {adminSettings.brand.secondLetter}
                 </span>
                 <span>{adminSettings.brand.endText}</span>
               </span>
+              <span className="text-[10px] font-semibold tracking-wide text-[#5A6B4A] mt-0.5 leading-none">
+                Live CV Studio &bull; v2.4
+              </span>
             </button>
 
-            {/* Center Zone: Clean Segmented View Switcher */}
+            {/* Center Zone: Desktop 3-Mode Segmented Switcher */}
             <nav
-              aria-label="Workspace view switcher"
-              className="hidden md:flex items-center gap-0.5 bg-[#EDE6DA]/90 border border-[#D8C7B2]/80 p-1 rounded-[14px] shrink-0"
+              aria-label="Workspace mode switcher"
+              className="hidden lg:flex items-center gap-1.5 ef-subplate-gray p-1 rounded-[14px] shrink-0"
             >
               {(
                 [
-                  ['home', 'Templates'],
-                  ['editor', 'Editor'],
-                  ['preview', 'Preview'],
+                  ['templates', 'Templates'],
+                  ['draft', 'Draft Editor'],
+                  ['preview', 'A4 Preview'],
                 ] as const
               ).map(([mode, label]) => {
                 const isActive =
-                  (mode === 'home' && isFrontView) ||
-                  (mode === 'editor' && !isFrontView && !isPrintPreviewOpen) ||
-                  (mode === 'preview' && isPrintPreviewOpen);
+                  (mode === 'draft' &&
+                    !isFrontView &&
+                    !isPreviewExpanded &&
+                    (activeTab === 'content' ||
+                      activeTab === 'cover-letter' ||
+                      activeTab === 'ai' ||
+                      activeTab === 'backup')) ||
+                  (mode === 'templates' &&
+                    !isPreviewExpanded &&
+                    (activeTab === 'templates' || isFrontView)) ||
+                  (mode === 'preview' && (isPreviewExpanded || isPrintPreviewOpen));
                 return (
                   <button
                     key={mode}
                     type="button"
                     onClick={() => {
-                      if (mode === 'home') {
+                      if (mode === 'draft') {
                         setIsPrintPreviewOpen(false);
-                        setActiveTab('home');
-                      } else if (mode === 'editor') {
+                        setIsPreviewExpanded(false);
+                        setActiveTab('content');
+                      } else if (mode === 'templates') {
+                        setIsPrintPreviewOpen(false);
+                        setIsPreviewExpanded(false);
+                        setDesignSubTab('gallery');
+                        setActiveTab('templates');
+                      } else {
                         setIsPrintPreviewOpen(false);
                         if (isFrontView) setActiveTab('content');
-                      } else {
-                        setIsPrintPreviewOpen(true);
+                        setIsPreviewExpanded((v) => !v);
                       }
                     }}
                     aria-pressed={isActive}
-                    className={`h-7 px-3.5 rounded-[10px] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                    className={`h-8 px-4 rounded-[10px] text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                       isActive
-                        ? 'bg-[#FBD271] text-[#372516] border border-[#C99B3B]/80'
-                        : 'text-[#6B5544] border border-transparent hover:text-[#372516]'
+                        ? 'btn-mb-lemon'
+                        : 'text-[#3A352D] hover:text-[#1C1712] hover:bg-white/45'
                     }`}
                   >
                     {label}
@@ -1052,16 +1075,64 @@ export default function App() {
               })}
             </nav>
 
-            {/* Right Zone: Quiet Account Trigger + One Primary Sea Blue Export Button */}
-            <div className="flex items-center gap-2.5 shrink-0">
+            {/* Right Zone: Export PDF | Save Draft | Options | Admin | Avatar */}
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  if (isPreviewExpanded) {
+                    setIsPreviewExpanded(false);
+                  } else if (isFrontView) {
+                    setActiveTab('content');
+                  } else {
+                    setActiveTab('home');
+                  }
+                }}
+                className="btn-mb-slate hidden xl:inline-flex h-8.5 px-2.5 items-center gap-1 rounded-[11px] text-xs font-semibold whitespace-nowrap cursor-pointer"
+                title={isFrontView ? 'Return to Editor' : 'View All Templates'}
+              >
+                <ArrowLeft className="w-3.5 h-3.5 text-[#3A352D]" />
+                <span>Gallery</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleSaveCVToAccount()}
+                className="btn-mb-matcha hidden md:inline-flex h-8.5 px-3 items-center gap-1.5 rounded-[11px] text-xs font-bold whitespace-nowrap cursor-pointer"
+                title="Save draft to local browser storage"
+              >
+                <Save className="w-3.5 h-3.5 shrink-0" />
+                <span>Save Draft</span>
+              </button>
+
               <button
                 type="button"
                 onClick={() => setIsPreExportOpen(true)}
-                className="btn-tactile h-8.5 px-4 inline-flex items-center gap-1.5 rounded-[12px] border-[#0A3856] bg-[#0F4E77] text-xs font-semibold text-white hover:bg-[#0B3C5C] whitespace-nowrap shrink-0 cursor-pointer"
+                className="btn-mb-sea h-9 px-3 sm:px-3.5 inline-flex items-center gap-1.5 rounded-[11px] text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer"
                 title="Check layout & export A4 PDF or Word"
               >
                 <Printer className="w-3.5 h-3.5 text-white shrink-0" />
                 <span>Export PDF</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setIsOptionsDrawerOpen(true)}
+                className="btn-mb-slate w-9 h-9 rounded-[11px] inline-flex items-center justify-center cursor-pointer shrink-0"
+                title="Studio Options (Undo, Zoom, Word Export & Backups)"
+                aria-label="Studio Options"
+              >
+                <Settings className="w-4 h-4 text-[#1C1712]" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setIsAdminModalOpen(true)}
+                className="btn-mb-honey hidden xl:inline-flex h-8.5 px-3 items-center gap-1.5 rounded-[11px] text-xs font-bold whitespace-nowrap cursor-pointer shrink-0"
+                title="Open Master Admin Portal (Local Gate)"
+              >
+                <Lock className="w-3.5 h-3.5 text-[#1C1712] shrink-0" />
+                <span>Admin</span>
               </button>
 
               <div ref={accountMenuRef} className="relative">
@@ -1070,32 +1141,34 @@ export default function App() {
                   onClick={() => setIsAccountMenuOpen((o) => !o)}
                   aria-expanded={isAccountMenuOpen}
                   aria-label="Account Menu"
-                  className="w-8.5 h-8.5 rounded-[12px] border border-[#D8C7B2] bg-[#FAF8F5] hover:bg-[#EDE6DA] text-[#372516] flex items-center justify-center cursor-pointer transition-colors shrink-0"
-                  title={authUser ? `Account: ${authUser.fullName}` : 'Saved Resumes & Options'}
+                  className="btn-mb-slate w-9 h-9 rounded-[11px] flex items-center justify-center cursor-pointer shrink-0"
+                  title={authUser ? `Account: ${authUser.fullName}` : 'Saved Resumes & Account'}
                 >
                   {authUser ? (
-                    <span className="w-6 h-6 rounded-full bg-[#0F4E77] text-white font-display text-[11px] font-bold flex items-center justify-center">
+                    <span className="w-6 h-6 rounded-full bg-gradient-to-t from-[#0B3E61] to-[#2C7CA8] text-white font-display text-[11px] font-bold flex items-center justify-center">
                       {userInitials}
                     </span>
                   ) : (
-                    <User className="w-4 h-4 text-[#372516]" />
+                    <span className="w-6 h-6 rounded-full bg-gradient-to-t from-[#7C9866] to-[#A7C293] text-[#16220F] font-display text-[11px] font-extrabold flex items-center justify-center">
+                      SS
+                    </span>
                   )}
                 </button>
 
-                {/* Account & Auth Drawer Pop-up Modal */}
+                {/* Account & Auth Drawer Pop-up Menu */}
                 {isAccountMenuOpen && (
-                  <div className="absolute right-0 mt-2 w-64 rounded-[16px] border border-[#D8C7B2] ef-card shadow-[0_14px_30px_rgba(55,37,22,0.14)] p-2.5 z-50">
+                  <div className="absolute right-0 mt-2.5 w-64 rounded-[18px] border border-[var(--border-warm)] bento-plate shadow-[0_16px_36px_rgba(55,37,22,0.18)] p-2.5 z-50">
                     {authUser ? (
                       <>
-                        <div className="px-3 py-2.5 rounded-xl ef-subplate-honey mb-2">
-                          <div className="text-xs font-bold text-[#372516] truncate">
+                        <div className="px-3 py-2.5 rounded-xl ef-subplate-mint mb-2">
+                          <div className="text-xs font-bold text-[#1C1712] truncate">
                             {authUser.fullName}
                           </div>
-                          <div className="text-[11px] text-[#6B5544] truncate mt-0.5">
+                          <div className="text-[11px] text-[#3A352D] truncate mt-0.5">
                             {authUser.email}
                           </div>
-                          <div className="mt-1.5 inline-flex items-center gap-1 rounded-md bg-[#E7F0E2] border border-[#89A377] px-2 py-0.5 text-[10px] font-bold text-[#372516]">
-                            Active Session · Local Browser
+                          <div className="mt-1.5 text-[10px] font-bold text-[#3E5630]">
+                            Local Session Active &bull; Saved Locally
                           </div>
                         </div>
 
@@ -1106,7 +1179,7 @@ export default function App() {
                               setIsAccountMenuOpen(false);
                               handleSaveCVToAccount();
                             }}
-                            className="w-full px-3 py-2 rounded-xl text-left text-xs font-semibold text-[#372516] hover:bg-[#EDE6DA] flex items-center gap-2 cursor-pointer transition-colors"
+                            className="w-full px-3 py-2 rounded-xl text-left text-xs font-semibold text-[#1C1712] hover:bg-[#E4ECD6] flex items-center gap-2 cursor-pointer transition-colors"
                           >
                             <Save className="w-3.5 h-3.5 text-[#0F4E77]" />
                             <span>Save Current CV</span>
@@ -1115,13 +1188,13 @@ export default function App() {
                           <button
                             type="button"
                             onClick={handleOpenMyResumes}
-                            className="w-full px-3 py-2 rounded-xl text-left text-xs font-semibold text-[#372516] hover:bg-[#EDE6DA] flex items-center justify-between gap-2 cursor-pointer transition-colors"
+                            className="w-full px-3 py-2 rounded-xl text-left text-xs font-semibold text-[#1C1712] hover:bg-[#E4ECD6] flex items-center justify-between gap-2 cursor-pointer transition-colors"
                           >
                             <span className="inline-flex items-center gap-2">
                               <FolderOpen className="w-3.5 h-3.5 text-[#0F4E77]" />
                               <span>My Resumes</span>
                             </span>
-                            <span className="font-mono-tabular text-[11px] font-bold text-[#372516] bg-[#FBD271] px-2 py-0.5 rounded-md">
+                            <span className="font-mono-tabular text-[11px] font-bold text-[#1C1712]">
                               {savedCVs.length}
                             </span>
                           </button>
@@ -1132,9 +1205,9 @@ export default function App() {
                               setIsAccountMenuOpen(false);
                               setIsAdminModalOpen(true);
                             }}
-                            className="w-full px-3 py-2 rounded-xl text-left text-xs font-semibold text-[#372516] hover:bg-[#EDE6DA] flex items-center gap-2 cursor-pointer transition-colors"
+                            className="w-full px-3 py-2 rounded-xl text-left text-xs font-semibold text-[#1C1712] hover:bg-[#E4ECD6] flex items-center gap-2 cursor-pointer transition-colors"
                           >
-                            <Shield className="w-3.5 h-3.5 text-[#5F7F4E]" />
+                            <Shield className="w-3.5 h-3.5 text-[#5A7447]" />
                             <span>Master Admin Portal</span>
                           </button>
                         </div>
@@ -1152,13 +1225,13 @@ export default function App() {
                       </>
                     ) : (
                       <>
-                        <div className="px-3 py-2.5 rounded-xl ef-subplate-honey mb-2.5">
-                          <div className="flex items-center gap-2 text-xs font-bold text-[#372516]">
+                        <div className="px-3 py-2.5 rounded-xl ef-subplate-mint mb-2.5">
+                          <div className="flex items-center gap-2 text-xs font-bold text-[#1C1712]">
                             <User className="w-4 h-4 text-[#0F4E77]" />
-                            <span>Account &amp; Access</span>
+                            <span>Studio Account</span>
                           </div>
-                          <p className="text-[11px] text-[#6B5544] mt-1 leading-relaxed">
-                            Sign in to save multiple resumes locally, or continue editing in Guest Mode.
+                          <p className="text-[11px] text-[#3A352D] mt-1 leading-relaxed">
+                            Sign in to save multiple resumes locally, or continue in Guest Mode.
                           </p>
                         </div>
 
@@ -1166,7 +1239,7 @@ export default function App() {
                           <button
                             type="button"
                             onClick={() => openAuthDialog('signin')}
-                            className="btn-tactile w-full h-9 inline-flex items-center justify-center gap-2 rounded-xl border-[#0A3856] bg-[#0F4E77] text-xs font-bold text-white hover:bg-[#0B3C5C] cursor-pointer"
+                            className="btn-mb-sea w-full h-9 inline-flex items-center justify-center gap-2 rounded-xl text-xs font-bold cursor-pointer"
                           >
                             <LogIn className="w-3.5 h-3.5 text-white" />
                             <span>Sign In</span>
@@ -1175,9 +1248,9 @@ export default function App() {
                           <button
                             type="button"
                             onClick={() => openAuthDialog('signup')}
-                            className="btn-tactile w-full h-9 inline-flex items-center justify-center gap-2 rounded-xl border-[#C99B3B] bg-[#FBD271] text-xs font-bold text-[#372516] hover:bg-[#F5C553] cursor-pointer"
+                            className="btn-mb-lemon w-full h-9 inline-flex items-center justify-center gap-2 rounded-xl text-xs font-bold cursor-pointer"
                           >
-                            <UserPlus className="w-3.5 h-3.5 text-[#372516]" />
+                            <UserPlus className="w-3.5 h-3.5 text-[#1C1712]" />
                             <span>Sign Up Free</span>
                           </button>
                         </div>
@@ -1188,13 +1261,13 @@ export default function App() {
                           <button
                             type="button"
                             onClick={handleOpenMyResumes}
-                            className="w-full px-3 py-1.5 rounded-xl text-left text-xs font-semibold text-[#372516] hover:bg-[#EDE6DA] flex items-center justify-between gap-2 cursor-pointer transition-colors"
+                            className="w-full px-3 py-1.5 rounded-xl text-left text-xs font-semibold text-[#1C1712] hover:bg-[#E4ECD6] flex items-center justify-between gap-2 cursor-pointer transition-colors"
                           >
                             <span className="inline-flex items-center gap-2">
                               <FolderOpen className="w-3.5 h-3.5 text-[#0F4E77]" />
                               <span>My Saved Resumes</span>
                             </span>
-                            <span className="font-mono-tabular text-[11px] font-bold text-[#372516] bg-[#FBD271] px-2 py-0.5 rounded-md">
+                            <span className="font-mono-tabular text-[11px] font-bold text-[#1C1712]">
                               {savedCVs.length}
                             </span>
                           </button>
@@ -1205,9 +1278,9 @@ export default function App() {
                               setIsAccountMenuOpen(false);
                               setIsAdminModalOpen(true);
                             }}
-                            className="w-full px-3 py-1.5 rounded-xl text-left text-xs font-semibold text-[#372516] hover:bg-[#EDE6DA] flex items-center gap-2 cursor-pointer transition-colors"
+                            className="w-full px-3 py-1.5 rounded-xl text-left text-xs font-semibold text-[#1C1712] hover:bg-[#E4ECD6] flex items-center gap-2 cursor-pointer transition-colors"
                           >
-                            <Shield className="w-3.5 h-3.5 text-[#5F7F4E]" />
+                            <Shield className="w-3.5 h-3.5 text-[#5A7447]" />
                             <span>Master Admin Portal</span>
                           </button>
                         </div>
@@ -1222,7 +1295,7 @@ export default function App() {
 
         {/* OPTIONAL ADMIN ANNOUNCEMENT BANNER (SAFE TEXT RENDERING) */}
         {adminSettings.announcementBanner && (
-          <div className="shrink-0 bg-[#0F4E77] text-white px-4 py-1.5 text-center text-xs font-medium">
+          <div className="shrink-0 bg-gradient-to-t from-[#0B3E61] to-[#2C7CA8] text-white px-4 py-1.5 text-center text-xs font-medium">
             {adminSettings.announcementBanner}
           </div>
         )}
@@ -1252,16 +1325,14 @@ export default function App() {
           />
         ) : (
           <>
-            {/* MOBILE 3-OPTION COLORED TACTILE ROW INSIDE ROUNDED SUB-PLATE */}
-            <div className="lg:hidden ef-workspace border-b border-[var(--border-warm)] px-3 py-2.5">
-              <div className="ef-subplate-gray rounded-2xl p-1.5 grid grid-cols-3 gap-2">
+            {/* MOBILE 3-MODE SWITCHER (Templates / Draft Editor / A4 Preview) */}
+            <div className="lg:hidden ef-workspace border-b border-[var(--border-soft)] px-3 py-2">
+              <div className="ef-subplate-gray rounded-[14px] p-1 grid grid-cols-3 gap-1.5">
                 <button
                   type="button"
                   onClick={() => handleMobileSwitch('design')}
-                  className={`btn-tactile min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-xl px-2 sm:px-3 py-2 text-xs font-bold whitespace-nowrap cursor-pointer ${
-                    mobilePane === 'design'
-                      ? 'bg-[#0F4E77] text-white border-[#0A3856]'
-                      : 'bg-[#FAF8F5] text-[#372516] border-[#D8C7B2] hover:bg-white'
+                  className={`min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-[10px] px-2 py-1.5 text-xs font-bold whitespace-nowrap cursor-pointer ${
+                    mobilePane === 'design' ? 'btn-mb-lemon' : 'btn-mb-slate'
                   }`}
                 >
                   <LayoutTemplate className="w-3.5 h-3.5 shrink-0" />
@@ -1271,23 +1342,19 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => handleMobileSwitch('edit-ai')}
-                  className={`btn-tactile min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-xl px-2 sm:px-3 py-2 text-xs font-bold whitespace-nowrap cursor-pointer ${
-                    mobilePane === 'edit-ai'
-                      ? 'bg-[#FBD271] text-[#372516] border-[#C99B3B]'
-                      : 'bg-[#FAF8F5] text-[#372516] border-[#D8C7B2] hover:bg-white'
+                  className={`min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-[10px] px-2 py-1.5 text-xs font-bold whitespace-nowrap cursor-pointer ${
+                    mobilePane === 'edit-ai' ? 'btn-mb-lemon' : 'btn-mb-slate'
                   }`}
                 >
                   <FileEdit className="w-3.5 h-3.5 shrink-0" />
-                  <span>Edit &amp; Fill</span>
+                  <span>Draft Editor</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => handleMobileSwitch('preview')}
-                  className={`btn-tactile min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-xl px-2 sm:px-3 py-2 text-xs font-bold whitespace-nowrap cursor-pointer ${
-                    mobilePane === 'preview'
-                      ? 'bg-[#89A377] text-[#372516] border-[#6F8B5D]'
-                      : 'bg-[#FAF8F5] text-[#372516] border-[#D8C7B2] hover:bg-white'
+                  className={`min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-[10px] px-2 py-1.5 text-xs font-bold whitespace-nowrap cursor-pointer ${
+                    mobilePane === 'preview' ? 'btn-mb-lemon' : 'btn-mb-slate'
                   }`}
                 >
                   <Eye className="w-3.5 h-3.5 shrink-0" />
@@ -1297,52 +1364,27 @@ export default function App() {
             </div>
 
             {/* =================================================================
-                VIEW 2: LIVE SPLIT-SCREEN EDITOR & A4 WORKSPACE (WARM IVORY CANVAS)
+                RESPONSIVE DUAL-PANE STUDIO (LEFT CONTROL STUDIO / RIGHT A4 STAGE)
                 ================================================================= */}
             <div className="flex-1 flex flex-col lg:flex-row lg:overflow-hidden min-h-0 ef-workspace">
-              {/* LEFT PANE: FORM / COVER LETTER / AI / TEMPLATES / BACKUP */}
+              {/* LEFT PANE: INTERACTIVE CONTROL STUDIO */}
               <section
-                aria-label="CV Editor"
+                aria-label="Interactive Control Studio"
                 className={`${
                   mobilePane !== 'preview' ? 'flex' : 'hidden'
-                } lg:flex flex-col w-full lg:w-[46%] xl:w-[580px] shrink-0 ef-workspace lg:border-r border-[var(--border-warm)] min-h-0`}
+                } ${
+                  isPreviewExpanded ? 'lg:hidden' : 'lg:flex'
+                } flex-col w-full lg:w-[46%] shrink-0 ef-workspace lg:border-r border-[var(--border-warm)] min-h-0`}
               >
-                {/* Mobile Sub-tabs for Edit Pane */}
-                {mobilePane === 'edit-ai' && (
-                  <div className="lg:hidden grid grid-cols-4 ef-card border-b border-[var(--border-warm)] px-2">
+                {/* Sub-Navigation Bar: CV Form (moss underline) | Letter | AI (n) | Backup + Utility Pills */}
+                <div className="bg-gradient-to-b from-[#DFE8CE] to-[#F3F4EB] border-b border-[var(--border-warm)] px-3 sm:px-4 py-1.5 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar min-w-0">
                     {(
                       [
                         ['content', 'CV Form'],
                         ['cover-letter', 'Letter'],
                         ['ai', `AI (${aiSummary.contentSuggestions.length})`],
                         ['backup', 'Backup'],
-                      ] as const
-                    ).map(([id, label]) => (
-                      <button
-                        key={id}
-                        type="button"
-                        onClick={() => handleTopTabClick(id)}
-                        className={`h-10 inline-flex items-center justify-center px-2 text-xs font-bold border-b-2 transition-colors whitespace-nowrap cursor-pointer ${
-                          activeTab === id
-                            ? 'border-[#0F4E77] text-[#0F4E77]'
-                            : 'border-transparent ef-ink-muted'
-                        }`}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                )}
-
-                {/* Restrained Single-Row Editor Toolbar */}
-                <div className="bg-[#FAF8F5] border-b border-[#D8C7B2]/80 px-4 py-2.5 flex items-center justify-between gap-2 flex-wrap">
-                  <div className="hidden lg:inline-flex items-center gap-0.5 bg-[#EDE6DA] border border-[#D8C7B2]/80 rounded-[12px] p-0.5">
-                    {(
-                      [
-                        ['content', 'Edit'],
-                        ['templates', 'Templates'],
-                        ['cover-letter', 'Letter'],
-                        ['ai', `AI (${aiSummary.contentSuggestions.length})`],
                       ] as const
                     ).map(([id, label]) => {
                       const isActive = activeTab === id;
@@ -1351,10 +1393,10 @@ export default function App() {
                           key={id}
                           type="button"
                           onClick={() => handleTopTabClick(id)}
-                          className={`h-7.5 inline-flex items-center justify-center rounded-[9px] px-3 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                          className={`h-9 inline-flex items-center justify-center px-2 sm:px-2.5 text-xs font-bold border-b-[2.5px] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                             isActive
-                              ? 'bg-[#FBD271] text-[#372516] border border-[#C99B3B]/80'
-                              : 'text-[#6B5544] border border-transparent hover:text-[#372516]'
+                              ? 'border-[#5A7447] text-[#1C1712]'
+                              : 'border-transparent text-[#3A352D] hover:text-[#1C1712]'
                           }`}
                         >
                           {label}
@@ -1363,65 +1405,50 @@ export default function App() {
                     })}
                   </div>
 
-                  <div className="flex items-center gap-1.5 ml-auto">
+                  <div className="flex items-center gap-1.5 shrink-0">
                     <button
                       type="button"
                       onClick={() => setIsSocialModalOpen(true)}
-                      className="h-7.5 inline-flex items-center justify-center gap-1.5 rounded-[10px] border border-[#D8C7B2] bg-[#FAF8F5] px-2.5 text-xs font-semibold text-[#372516] hover:bg-[#EDE6DA] transition-colors whitespace-nowrap cursor-pointer"
-                      title="LinkedIn & Social Profile Auto-Place"
+                      className="btn-mb-slate h-8 inline-flex items-center justify-center gap-1 rounded-[10px] px-2.5 text-[11px] font-bold whitespace-nowrap cursor-pointer"
+                      title="Import from LinkedIn or Social Profile"
                     >
-                      <Link2 className="w-3.5 h-3.5 text-[#0F4E77] shrink-0" />
+                      <Link2 className="w-3 h-3 text-[#0F4E77] shrink-0" />
                       <span>Import</span>
                     </button>
 
                     <button
                       type="button"
-                      onClick={() => handleSaveCVToAccount()}
-                      aria-label="Save CV"
-                      title="Save CV locally"
-                      className="h-7.5 inline-flex items-center justify-center gap-1.5 rounded-[10px] border border-[#C99B3B]/80 bg-[#FEF4D1] px-2.5 text-xs font-semibold text-[#372516] hover:bg-[#FBD271] transition-colors whitespace-nowrap cursor-pointer"
-                    >
-                      <Save className="w-3.5 h-3.5 shrink-0" />
-                      <span>Save</span>
-                    </button>
-
-                    <button
-                      type="button"
                       onClick={() => setIsOptionsDrawerOpen(true)}
-                      className="h-7.5 inline-flex items-center justify-center gap-1.5 rounded-[10px] border border-[#E7BD8B] bg-[#F7E8D4] px-2.5 text-xs font-semibold text-[#372516] hover:bg-[#E7BD8B]/70 transition-colors whitespace-nowrap cursor-pointer"
-                      title="Workspace Options (Undo, Zoom, Word Export & Backups)"
+                      className="btn-mb-slate h-8 inline-flex items-center justify-center gap-1 rounded-[10px] px-2.5 text-[11px] font-bold whitespace-nowrap cursor-pointer"
+                      title="Workspace Options & Backups"
                     >
-                      <SlidersHorizontal className="w-3.5 h-3.5 text-[#372516] shrink-0" />
-                      <span>Options</span>
+                      <SlidersHorizontal className="w-3 h-3 text-[#5A7447] shrink-0" />
+                      <span className="hidden sm:inline">Options</span>
                     </button>
                   </div>
                 </div>
 
                 {/* Sub-switcher inside Design & Order pane for Templates vs Drag-and-Drop Section Order */}
                 {activeTab === 'templates' && (
-                  <div className="ef-card border-b border-[var(--border-warm)] px-4 py-2.5">
-                    <div className="ef-subplate-gray rounded-xl p-1 grid grid-cols-2 gap-2">
+                  <div className="bg-[#ECF1E1] border-b border-[var(--border-warm)] px-4 py-2">
+                    <div className="ef-subplate-gray rounded-xl p-1 grid grid-cols-2 gap-1.5">
                       <button
                         type="button"
                         onClick={() => setDesignSubTab('gallery')}
-                        className={`btn-tactile h-9 inline-flex items-center justify-center px-3 rounded-lg text-xs font-bold cursor-pointer whitespace-nowrap ${
-                          designSubTab === 'gallery'
-                            ? 'bg-[#FBD271] text-[#372516] border-[#C99B3B]'
-                            : 'bg-[#FAF8F5] text-[#372516] border-[#D8C7B2] hover:bg-white'
+                        className={`h-9 inline-flex items-center justify-center px-3 rounded-lg text-xs font-bold cursor-pointer whitespace-nowrap ${
+                          designSubTab === 'gallery' ? 'btn-mb-matcha' : 'btn-mb-slate'
                         }`}
                       >
-                        {TEMPLATE_CATALOG.length} Templates &amp; Colors
+                        {TEMPLATE_CATALOG.length} Templates
                       </button>
                       <button
                         type="button"
                         onClick={() => setDesignSubTab('sections')}
-                        className={`btn-tactile h-9 inline-flex items-center justify-center px-3 rounded-lg text-xs font-bold cursor-pointer whitespace-nowrap ${
-                          designSubTab === 'sections'
-                            ? 'bg-[#FBD271] text-[#372516] border-[#C99B3B]'
-                            : 'bg-[#FAF8F5] text-[#372516] border-[#D8C7B2] hover:bg-white'
+                        className={`h-9 inline-flex items-center justify-center px-3 rounded-lg text-xs font-bold cursor-pointer whitespace-nowrap ${
+                          designSubTab === 'sections' ? 'btn-mb-matcha' : 'btn-mb-slate'
                         }`}
                       >
-                        Section Order (Drag &amp; Drop)
+                        Section Order
                       </button>
                     </div>
                   </div>
@@ -1494,20 +1521,23 @@ export default function App() {
                 </div>
               </section>
 
-              {/* RIGHT PANE: INTERACTIVE A4 LIVE CANVAS (WARM IVORY DRAFTING TABLE) */}
+              {/* RIGHT PANE: LIVE A4 ATELIER STAGE (slides in from right on full preview switch) */}
               <section
-                aria-label="Live A4 Preview"
+                key={isPreviewExpanded ? 'preview-expanded' : mobilePane === 'preview' ? 'preview-mobile' : 'preview-split'}
+                aria-label="Live A4 Atelier Stage"
                 className={`${
                   mobilePane === 'preview' ? 'flex' : 'hidden'
-                } lg:flex flex-1 flex-col ef-workspace min-w-0 min-h-0`}
+                } lg:flex flex-1 flex-col atelier-desk min-w-0 min-h-0 relative ${
+                  isPreviewExpanded || mobilePane === 'preview' ? 'page-slide-right' : ''
+                }`}
               >
-                {/* Clean Restrained Preview Bar */}
-                <div className="bg-[#FAF8F5] border-b border-[#D8C7B2]/80 px-4 py-2 flex items-center justify-between gap-3">
+                {/* Top Zoom & Document Control Bar */}
+                <div className="olive-header-glass px-3 sm:px-4 py-2 flex items-center justify-between gap-2 flex-wrap">
                   <div className="flex items-center gap-2 min-w-0">
-                    <div className="h-8 inline-flex items-center gap-0.5 bg-[#EDE6DA] border border-[#D8C7B2]/80 p-0.5 rounded-[10px] shrink-0">
+                    <div className="inline-flex items-center gap-[2px] ef-subplate-gray p-[3px] rounded-[11px] shrink-0">
                       {(
                         [
-                          ['cv', 'CV'],
+                          ['cv', 'A4 CV'],
                           ['cover-letter', 'Letter'],
                         ] as const
                       ).map(([mode, label]) => (
@@ -1515,10 +1545,10 @@ export default function App() {
                           key={mode}
                           type="button"
                           onClick={() => setPreviewMode(mode)}
-                          className={`h-7 px-3 rounded-[7px] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                          className={`h-7 px-3 rounded-[8px] text-xs font-bold transition-colors whitespace-nowrap cursor-pointer ${
                             previewMode === mode
-                              ? 'bg-[#FBD271] text-[#372516]'
-                              : 'text-[#6B5544] hover:text-[#372516]'
+                              ? 'btn-mb-lemon'
+                              : 'text-[#3A352D] hover:text-[#1C1712]'
                           }`}
                         >
                           {label}
@@ -1529,51 +1559,129 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setIsTemplateModalOpen(true)}
-                      className="h-8 inline-flex items-center gap-1.5 rounded-[10px] border border-[#E7BD8B] bg-[#F7E8D4] px-3 text-xs font-semibold text-[#372516] hover:bg-[#E7BD8B]/60 transition-colors whitespace-nowrap cursor-pointer min-w-0"
-                      title="Switch Resume Template"
+                      className="btn-mb-slate h-9 inline-flex items-center gap-1.5 rounded-[11px] pl-3 pr-1.5 text-xs font-bold whitespace-nowrap cursor-pointer min-w-0"
+                      title="Switch FlowCV Template"
                     >
                       <LayoutTemplate className="w-3.5 h-3.5 text-[#0F4E77] shrink-0" />
                       <span className="truncate">{activeTemplateMeta.shortName}</span>
-                      <ChevronDown className="w-3.5 h-3.5 text-[#6B5544] shrink-0" />
+                      <span className="chevron-pill h-6 w-6 rounded-[7px] inline-flex items-center justify-center shrink-0">
+                        <ChevronDown className="w-3.5 h-3.5 text-[#1C1712]" />
+                      </span>
                     </button>
                   </div>
 
-                  <div className="flex items-center gap-2 shrink-0">
-                    <span className="hidden sm:inline text-xs text-[#6B5544] font-mono-tabular whitespace-nowrap">
+                  {/* Zoom Controls + Page Counter + Expand */}
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <div className="hidden sm:inline-flex items-center gap-[2px] ef-subplate-gray rounded-[11px] p-[3px]">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setZoomMode((prev) => {
+                            const cur = prev === 'fit' ? autoScale : prev;
+                            return Math.max(0.55, Number((cur - 0.1).toFixed(2))) as ZoomMode;
+                          })
+                        }
+                        className="h-7 w-7 inline-flex items-center justify-center rounded-[8px] text-[#1C1712] hover:bg-white/60 cursor-pointer"
+                        title="Zoom Out"
+                        aria-label="Zoom Out"
+                      >
+                        <ZoomOut className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setZoomMode('fit')}
+                        className="h-7 px-2 rounded-[8px] font-mono-tabular text-[11px] font-semibold text-[#1C1712] hover:bg-white/60 cursor-pointer"
+                        title="Fit A4 Page to Stage"
+                      >
+                        {Math.round(effectiveScale * 100)}%
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setZoomMode((prev) => {
+                            const cur = prev === 'fit' ? autoScale : prev;
+                            return Math.min(1.25, Number((cur + 0.1).toFixed(2))) as ZoomMode;
+                          })
+                        }
+                        className="h-7 w-7 inline-flex items-center justify-center rounded-[8px] text-[#1C1712] hover:bg-white/60 cursor-pointer"
+                        title="Zoom In"
+                        aria-label="Zoom In"
+                      >
+                        <ZoomIn className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+
+                    <span className="hidden xl:inline text-[11px] text-[#3A352D] font-mono-tabular px-1.5 whitespace-nowrap">
                       {previewMode === 'both'
-                        ? `${estimatedPages + 1} pages`
+                        ? `${estimatedPages + 1}p`
                         : `${estimatedPages} ${estimatedPages === 1 ? 'page' : 'pages'}`}
                     </span>
 
                     <button
                       type="button"
+                      onClick={() => setIsPreviewExpanded((v) => !v)}
+                      className={`hidden lg:inline-flex h-8 items-center gap-1.5 rounded-[10px] px-3 text-xs font-bold whitespace-nowrap cursor-pointer ${
+                        isPreviewExpanded ? 'btn-mb-lemon' : 'btn-mb-matcha'
+                      }`}
+                    >
+                      <span>{isPreviewExpanded ? 'Split View' : 'Expand A4'}</span>
+                      <ArrowRight
+                        className={`w-3.5 h-3.5 transition-transform duration-300 ${
+                          isPreviewExpanded ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+
+                    <button
+                      type="button"
                       onClick={() => setIsPrintPreviewOpen(true)}
                       aria-pressed={isPrintPreviewOpen}
-                      className="h-8 inline-flex items-center justify-center gap-1.5 rounded-[10px] border border-[#D8C7B2] bg-[#FAF8F5] px-3 text-xs font-semibold text-[#372516] hover:bg-[#EDE6DA] transition-colors whitespace-nowrap cursor-pointer"
+                      className="btn-mb-slate h-8 inline-flex items-center justify-center gap-1.5 rounded-[10px] px-2.5 text-xs font-bold whitespace-nowrap cursor-pointer"
                       title="Full-Screen Print Preview"
                     >
                       <Maximize2 className="w-3.5 h-3.5 text-[#0F4E77] shrink-0" />
-                      <span>Preview</span>
+                      <span className="hidden sm:inline">Print View</span>
                     </button>
                   </div>
                 </div>
 
-                {/* Scrollable A4 Drafting Canvas (Warm Ivory Framing Crisp White / Matte A4 Paper) */}
+                {/* Scrollable Floating Physical A4 Sheet on Warm Olive Atelier Desk */}
                 <div
                   ref={previewViewportRef}
-                  className="flex-1 overflow-auto workspace-scroll p-5 flex justify-center items-start ef-workspace"
+                  className="flex-1 overflow-auto workspace-scroll px-4 sm:px-7 pt-3 pb-7 flex justify-center items-start relative"
                 >
                   <div
-                    style={{
-                      width: `${Math.round(A4_WIDTH_PX * effectiveScale)}px`,
-                      height: `${Math.round(
-                        (previewMode === 'both'
-                          ? sheetHeightPx + A4_HEIGHT_PX + 28
-                          : sheetHeightPx) * effectiveScale
-                      )}px`,
-                    }}
-                    className="relative shrink-0"
+                    className="flex flex-col shrink-0"
+                    style={{ width: `${Math.round(A4_WIDTH_PX * effectiveScale)}px` }}
                   >
+                    {/* Compact subtle circular Close button just above the top-right edge of the A4 sheet */}
+                    <div className="mb-2 flex justify-end">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsPrintPreviewOpen(false);
+                          if (isPreviewExpanded) setIsPreviewExpanded(false);
+                          setMobilePane('edit-ai');
+                        }}
+                        aria-label="Close A4 Preview"
+                        title="Close Preview"
+                        className="no-print w-7 h-7 rounded-full inline-flex items-center justify-center bg-[#FAF9F4]/90 border border-[#89A377]/65 text-[#3A352D] hover:bg-[#FFFFFF] hover:text-[#1C1712] hover:border-[#5F794B] shadow-[0_2px_6px_rgba(55,37,22,0.1)] transition-all cursor-pointer"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+
+                    <div
+                      style={{
+                        width: `${Math.round(A4_WIDTH_PX * effectiveScale)}px`,
+                        height: `${Math.round(
+                          (previewMode === 'both'
+                            ? sheetHeightPx + A4_HEIGHT_PX + 28
+                            : sheetHeightPx) * effectiveScale
+                        )}px`,
+                      }}
+                      className="relative shrink-0"
+                    >
                     <div
                       style={{
                         transform: `scale(${effectiveScale})`,
@@ -1585,10 +1693,10 @@ export default function App() {
                       {(previewMode === 'cv' || previewMode === 'both') && (
                         <div
                           ref={sheetMeasureRef}
-                          className={`relative transition-all duration-150 ${
+                          className={`relative transition-all duration-200 ${
                             (cvState.settings.paperFinish ?? 'crisp') === 'matte'
-                              ? 'shadow-[0_12px_34px_rgba(55,37,22,0.12)] border border-[#DED5C7] bg-[#FAF9F5]'
-                              : 'shadow-[0_14px_40px_rgba(55,37,22,0.14)] border border-[#E6DAC9] bg-white'
+                              ? 'shadow-[0_18px_42px_rgba(55,37,22,0.16),0_2px_8px_rgba(55,37,22,0.08)] border border-[#D4DAC7] bg-[#FAF9F5]'
+                              : 'shadow-[0_20px_48px_rgba(55,37,22,0.18),0_2px_10px_rgba(55,37,22,0.09)] border border-[#D9DECE] bg-white'
                           }`}
                         >
                           <CVPreviewRenderer
@@ -1608,8 +1716,8 @@ export default function App() {
                                 style={{ top: `${y}px` }}
                                 className="pointer-events-none absolute left-0 right-0 z-10 border-t-2 border-dashed border-[#0F4E77]/45 flex justify-end"
                               >
-                                <span className="-mt-3 mr-2 rounded-md bg-[#F7E8D4] border border-[#E7BD8B] px-2 py-0.5 font-mono-tabular text-[10px] font-semibold text-[#372516]">
-                                  A4 Page {index + 1} / {index + 2} Boundary
+                                <span className="-mt-3 mr-2 rounded-md bg-[#FAF9F4] border border-[#7C9866] px-2 py-0.5 font-mono-tabular text-[10px] font-bold text-[#1C1712] shadow-sm">
+                                  A4 Page {index + 1} / {index + 2}
                                 </span>
                               </div>
                             ))}
@@ -1621,8 +1729,8 @@ export default function App() {
                           ref={previewMode === 'cover-letter' ? sheetMeasureRef : undefined}
                           className={`relative ${
                             (cvState.settings.paperFinish ?? 'crisp') === 'matte'
-                              ? 'shadow-[0_12px_34px_rgba(55,37,22,0.12)] border border-[#DED5C7] bg-[#FAF9F5]'
-                              : 'shadow-[0_14px_40px_rgba(55,37,22,0.14)] border border-[#E6DAC9] bg-white'
+                              ? 'shadow-[0_18px_42px_rgba(55,37,22,0.16)] border border-[#D4DAC7] bg-[#FAF9F5]'
+                              : 'shadow-[0_20px_48px_rgba(55,37,22,0.18)] border border-[#D9DECE] bg-white'
                           }`}
                         >
                           <CoverLetterPreviewRenderer state={cvState} />
@@ -1630,41 +1738,146 @@ export default function App() {
                       )}
                     </div>
                   </div>
+                  </div>
                 </div>
               </section>
             </div>
           </>
         )}
 
-        {/* =================================================================
-            MANDATORY FOOTER ON EVERY PAGE / VIEW (HIDDEN ON A4 PRINT)
-            ================================================================= */}
-        <footer className="shrink-0 bg-[#FAF8F5] border-t border-[#D8C7B2]/80 px-4 sm:px-6 lg:px-8 py-4 text-xs text-[#6B5544]">
-          <div
-            className={`mx-auto flex flex-col sm:flex-row items-center justify-center gap-x-3.5 gap-y-1 text-center tracking-[0.01em] ${
-              isFrontView ? 'max-w-[1280px]' : 'max-w-[1440px]'
-            }`}
-          >
-            {adminSettings.brand.footerAttribution ===
-            'Web Page Creator: Shikkat Hossain Shuvo | Powered By: Sanaf Creative' ? (
-              <>
-                <span>
-                  <strong className="font-semibold text-[#372516]">Web Page Creator:</strong>{' '}
-                  Shikkat Hossain Shuvo
-                </span>
-                <span className="hidden sm:inline text-[#D8C7B2]" aria-hidden="true">
-                  |
-                </span>
-                <span>
-                  <strong className="font-semibold text-[#372516]">Powered By:</strong>{' '}
-                  Sanaf Creative
-                </span>
-              </>
-            ) : (
-              <span>{adminSettings.brand.footerAttribution}</span>
-            )}
+        {/* FOOTER ON EVERY VIEW (HIDDEN ON A4 PRINT) */}
+        <footer className="shrink-0 bg-gradient-to-b from-[#ECEFE2] to-[#F9F8F3] border-t border-[var(--border-warm)] px-4 sm:px-6 py-3 text-xs text-[#3A352D]">
+          <div className="max-w-[1720px] mx-auto flex flex-col sm:flex-row items-center justify-center gap-x-3 gap-y-1 text-center flex-wrap">
+            <span>
+              <strong className="font-semibold text-[#1C1712]">Web Page Creator:</strong>{' '}
+              Shikkat Hossain Shuvo
+            </span>
+            <span className="hidden sm:inline text-[#8E9B7C]" aria-hidden="true">
+              |
+            </span>
+            <span>
+              <strong className="font-semibold text-[#1C1712]">Powered By:</strong>{' '}
+              Sanaf Creative
+            </span>
+            <span className="hidden sm:inline text-[#8E9B7C]" aria-hidden="true">
+              &middot;
+            </span>
+            <button
+              type="button"
+              onClick={() => setIsAdminModalOpen(true)}
+              className="inline-flex items-center gap-1 font-semibold text-[#0F4E77] hover:underline transition-colors cursor-pointer"
+            >
+              <Lock className="w-3 h-3" />
+              <span>Admin</span>
+            </button>
           </div>
         </footer>
+
+        {/* MOBILE FIXED BOTTOM TAB BAR (4 MINIMALIST ICONS: Doc, Eye, Folder, Profile) */}
+        <nav
+          aria-label="Mobile quick navigation"
+          className="no-print lg:hidden fixed bottom-0 left-0 right-0 z-40 olive-bottom-bar h-16 pb-safe grid grid-cols-4 items-center px-2"
+        >
+          <button
+            type="button"
+            onClick={() => {
+              setIsPreviewExpanded(false);
+              setActiveTab('content');
+              setMobilePane('edit-ai');
+            }}
+            aria-label="CV Document Editor"
+            className={`min-h-[44px] flex flex-col items-center justify-center gap-0.5 rounded-xl transition-all cursor-pointer ${
+              !isFrontView && mobilePane === 'edit-ai' && activeTab !== 'backup'
+                ? 'text-[#1C1712]'
+                : 'text-[#677458]'
+            }`}
+          >
+            <span
+              className={`w-10 h-7 rounded-full flex items-center justify-center transition-all ${
+                !isFrontView && mobilePane === 'edit-ai' && activeTab !== 'backup'
+                  ? 'btn-mb-matcha'
+                  : ''
+              }`}
+            >
+              <FileText className="w-[19px] h-[19px]" strokeWidth={2.2} />
+            </span>
+            <span className="text-[10px] font-bold tracking-tight">Doc</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              if (isFrontView) setActiveTab('content');
+              setMobilePane('preview');
+            }}
+            aria-label="Live A4 Preview"
+            className={`min-h-[44px] flex flex-col items-center justify-center gap-0.5 rounded-xl transition-all cursor-pointer ${
+              !isFrontView && mobilePane === 'preview' ? 'text-[#1C1712]' : 'text-[#677458]'
+            }`}
+          >
+            <span
+              className={`w-10 h-7 rounded-full flex items-center justify-center transition-all ${
+                !isFrontView && mobilePane === 'preview' ? 'btn-mb-matcha' : ''
+              }`}
+            >
+              <Eye className="w-[19px] h-[19px]" strokeWidth={2.2} />
+            </span>
+            <span className="text-[10px] font-bold tracking-tight">Preview</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setIsPreviewExpanded(false);
+              setActiveTab('backup');
+              setMobilePane('edit-ai');
+            }}
+            aria-label="Saved Backups and Folder"
+            className={`min-h-[44px] flex flex-col items-center justify-center gap-0.5 rounded-xl transition-all cursor-pointer ${
+              activeTab === 'backup' ? 'text-[#1C1712]' : 'text-[#677458]'
+            }`}
+          >
+            <span
+              className={`w-10 h-7 rounded-full flex items-center justify-center transition-all ${
+                activeTab === 'backup' ? 'btn-mb-matcha' : ''
+              }`}
+            >
+              <FolderOpen className="w-[19px] h-[19px]" strokeWidth={2.2} />
+            </span>
+            <span className="text-[10px] font-bold tracking-tight">Folder</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setIsPreviewExpanded(false);
+              setActiveTab('content');
+              setActiveFormSection('personal');
+              setMobilePane('edit-ai');
+            }}
+            aria-label="Personal Profile"
+            className={`min-h-[44px] flex flex-col items-center justify-center gap-0.5 rounded-xl transition-all cursor-pointer ${
+              activeTab === 'content' &&
+              activeFormSection === 'personal' &&
+              mobilePane === 'edit-ai'
+                ? 'text-[#1C1712]'
+                : 'text-[#677458]'
+            }`}
+          >
+            <span
+              className={`w-10 h-7 rounded-full flex items-center justify-center transition-all ${
+                activeTab === 'content' &&
+                activeFormSection === 'personal' &&
+                mobilePane === 'edit-ai'
+                  ? 'btn-mb-lemon'
+                  : ''
+              }`}
+            >
+              <User className="w-[19px] h-[19px]" strokeWidth={2.2} />
+            </span>
+            <span className="text-[10px] font-bold tracking-tight">Profile</span>
+          </button>
+        </nav>
       </div>
 
       {/* =================================================================
@@ -1707,7 +1920,7 @@ export default function App() {
         }}
         onJumpToSection={handleJumpToSection}
         onJumpToNextTypeHere={handleJumpToNextTypeHere}
-        onExportPDF={handlePrintPDF}
+        onVerifiedExportPDF={executeVerifiedPrint}
         onExportWord={handleExportWordDoc}
         onClose={() => setIsPreExportOpen(false)}
       />
@@ -1996,10 +2209,10 @@ export default function App() {
       {toast && (
         <div
           role="status"
-          className={`no-print fixed bottom-12 right-4 z-50 rounded-xl border px-4 py-2.5 text-xs font-bold shadow-md transition-opacity ${
+          className={`no-print fixed bottom-20 lg:bottom-12 right-4 z-50 rounded-xl border px-4 py-2.5 text-xs font-bold shadow-md transition-opacity ${
             toast.tone === 'error'
-              ? 'border-red-200 bg-red-50 text-red-700'
-              : 'border-[#6F8B5D] bg-[#E7F0E2] text-[#372516]'
+              ? 'border-red-300 bg-red-50 text-red-700'
+              : 'border-[#5F794B] bg-gradient-to-t from-[#D4E2BF] to-[#FAF9F4] text-[#1C1712]'
           }`}
         >
           {toast.message}

@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import {
   ArrowLeft,
   CheckCircle2,
+  ChevronDown,
   ChevronRight,
   Cloud,
   FileCode2,
@@ -477,17 +478,25 @@ export const UploadFlowModal: React.FC<UploadFlowModalProps> = ({
                       <label className="block text-[11px] font-bold text-[#1E3A5F] mb-1">
                         Target Template
                       </label>
-                      <select
-                        value={targetTemplate}
-                        onChange={(e) => setTargetTemplate(e.target.value as TemplateId)}
-                        className="w-full h-9 rounded-lg border border-[#CBD5E1] bg-white px-2.5 text-xs font-semibold text-[#0F172A] focus:outline-none focus:border-[#25B9C5]"
-                      >
-                        {TEMPLATE_CATALOG.map((tpl) => (
-                          <option key={tpl.id} value={tpl.id}>
-                            {tpl.name}
-                          </option>
-                        ))}
-                      </select>
+                      <div className="relative flex items-center">
+                        <select
+                          value={targetTemplate}
+                          onChange={(e) => setTargetTemplate(e.target.value as TemplateId)}
+                          className="w-full h-9 appearance-none rounded-lg border border-[#CBD5E1] bg-white pl-2.5 pr-9 text-xs font-semibold text-[#0F172A] cursor-pointer focus:outline-none focus:border-[#25B9C5]"
+                        >
+                          {TEMPLATE_CATALOG.map((tpl) => (
+                            <option key={tpl.id} value={tpl.id}>
+                              {tpl.name}
+                            </option>
+                          ))}
+                        </select>
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none chevron-pill absolute right-1.5 h-6 w-6 rounded-md inline-flex items-center justify-center"
+                        >
+                          <ChevronDown className="w-3.5 h-3.5 text-[#1C1712]" />
+                        </span>
+                      </div>
                     </div>
                     <div>
                       <label className="block text-[11px] font-bold text-[#1E3A5F] mb-1">

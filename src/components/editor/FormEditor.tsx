@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
+  ArrowUpRight,
   Award,
   BookOpen,
   Briefcase,
@@ -75,9 +76,9 @@ interface FormEditorProps {
 }
 
 const INPUT_CLASS =
-  'w-full rounded-xl border border-[#C8BFB2] ef-input px-3.5 py-2.5 text-sm text-[#372516] placeholder:text-[#786B5E] focus:border-[#0F4E77] focus:outline-none focus:ring-2 focus:ring-[#0F4E77]/20 transition-colors';
+  'w-full rounded-xl border border-[var(--border-warm)] ef-input px-3.5 py-2.5 text-sm text-[#1C1712] placeholder:text-[#748066] focus:border-[#0F4E77] focus:outline-none focus:ring-2 focus:ring-[#2C7CA8]/20 transition-colors';
 
-const LABEL_CLASS = 'block text-xs font-semibold ef-ink-slate mb-1.5';
+const LABEL_CLASS = 'block text-xs font-semibold text-[#3A352D] mb-1.5';
 
 /**
  * Compresses an uploaded image file safely via offscreen canvas (max 480px)
@@ -199,31 +200,8 @@ const JOB_TITLE_RESPONSIBILITY_MAP: Array<{
   }
 ];
 
-function getSkillChipClass(skillName: string, index: number): string {
-  const lower = skillName.trim().toLowerCase();
-  if (lower.includes('operations')) {
-    return 'bg-[#89A377] border-[#372516]/45 text-[#372516]';
-  }
-  if (lower.includes('leadership')) {
-    return 'bg-[#FBD271] border-[#372516]/45 text-[#372516]';
-  }
-  if (lower.includes('brand')) {
-    return 'bg-[#0F4E77] border-[#0A3552] text-white';
-  }
-  if (lower.includes('workflow') || lower.includes('automation')) {
-    return 'bg-[#E7BD8B] border-[#372516]/40 text-[#372516]';
-  }
-  if (lower.includes('client') || lower.includes('relation')) {
-    return 'bg-[#EDE6DA] border-[#C8BFB2] text-[#372516]';
-  }
-  const cycle = [
-    'bg-[#89A377] border-[#372516]/45 text-[#372516]',
-    'bg-[#FBD271] border-[#372516]/45 text-[#372516]',
-    'bg-[#0F4E77] border-[#0A3552] text-white',
-    'bg-[#E7BD8B] border-[#372516]/40 text-[#372516]',
-    'bg-[#EDE6DA] border-[#C8BFB2] text-[#372516]',
-  ];
-  return cycle[index % cycle.length];
+function getSkillChipClass(_skillName: string, _index: number): string {
+  return 'chip-muted';
 }
 
 const FEATURED_A4_TEMPLATES: Array<{
@@ -231,9 +209,9 @@ const FEATURED_A4_TEMPLATES: Array<{
   label: string;
   tag: string;
 }> = [
-  { id: 'classic-clear', label: '1. Classic Simple', tag: 'ATS Clean' },
-  { id: 'modern-header', label: '2. Modern Pro', tag: '2-Column' },
-  { id: 'pro-executive', label: '3. Compact Executive', tag: 'Executive' },
+  { id: 'classic-clear', label: 'Classic Simple', tag: 'ATS Clean' },
+  { id: 'modern-header', label: 'Modern Pro', tag: '2-Column' },
+  { id: 'pro-executive', label: 'Compact Executive', tag: 'Executive' },
 ];
 
 export const FormEditor: React.FC<FormEditorProps> = ({
@@ -258,6 +236,8 @@ export const FormEditor: React.FC<FormEditorProps> = ({
   const [checkedResponsibilities, setCheckedResponsibilities] = useState<Record<string, boolean>>({});
   const [summaryLangMode, setSummaryLangMode] = useState<'en' | 'bn'>('en');
   const [expandedSummaryId, setExpandedSummaryId] = useState<string | null>(null);
+  const [hoveredSummaryId, setHoveredSummaryId] = useState<string | null>(null);
+  const [showCustomSummaryBox, setShowCustomSummaryBox] = useState<boolean>(false);
   const [showBnSummary, setShowBnSummary] = useState(false);
   const [showBnExperience, setShowBnExperience] = useState(false);
   const [showBnSkills, setShowBnSkills] = useState(false);
@@ -551,8 +531,8 @@ export const FormEditor: React.FC<FormEditorProps> = ({
 
   return (
     <div className="flex flex-col h-full">
-      {/* Clean Single-Row Section Switcher inside Rounded Sub-Plate */}
-      <div className="border-b border-[#D8C7B2]/80 bg-[#FAF8F5] px-4 py-2">
+      {/* Light-Olive Single-Row Section Switcher */}
+      <div className="border-b border-[var(--border-warm)] bg-gradient-to-b from-[#DFE8CE] to-[#F3F4EB] px-4 py-2">
         <div className="overflow-x-auto no-scrollbar">
           <div className="inline-flex items-center gap-1 min-w-max">
             {navItems.map((tab) => {
@@ -562,10 +542,10 @@ export const FormEditor: React.FC<FormEditorProps> = ({
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveSection(tab.id)}
-                  className={`h-8 inline-flex items-center justify-center gap-1.5 rounded-[10px] px-3 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`h-8 inline-flex items-center justify-center gap-1.5 rounded-[10px] px-3 text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                     active
-                      ? 'bg-[#FBD271] text-[#372516] border border-[#C99B3B]/80'
-                      : 'text-[#6B5544] border border-transparent hover:bg-[#EDE6DA] hover:text-[#372516]'
+                      ? 'btn-mb-matcha'
+                      : 'text-[#3A352D] border border-transparent hover:bg-white/45 hover:text-[#1C1712]'
                   }`}
                 >
                   {tab.icon}
@@ -578,18 +558,43 @@ export const FormEditor: React.FC<FormEditorProps> = ({
       </div>
 
       {/* Section Editor Content */}
-      <div className="flex-1 overflow-y-auto workspace-scroll p-5 space-y-5">
-        {/* ==================== 1. STEP-BY-STEP CV STUDIO (PERSONAL + STEP 1–3 + TEMPLATE PICKER) ==================== */}
+      <div className="flex-1 overflow-y-auto workspace-scroll p-4 sm:p-5 space-y-4">
+        {/* ==================== 1. BENTO CONTROL STUDIO (MODULES 1–4 + PHOTO & CONTACT) ==================== */}
         {activeSection === 'personal' && (
-          <div className="space-y-5">
-            {/* 01. Identity & Role Selection */}
-            <div className="rounded-[16px] border border-[#D8C7B2] ef-card p-5 space-y-4">
+          <div className="space-y-4">
+            {/* Tactile Reverse-Gradient AI Resume Agent Pill */}
+            <button
+              type="button"
+              onClick={() => {
+                const el = document.getElementById('bento-ai-suggestions');
+                el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              }}
+              className="raycast-pill w-full rounded-full px-4 py-2.5 flex items-center justify-between gap-2 text-left cursor-pointer group"
+            >
+              <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#1C1712] min-w-0">
+                <Sparkles className="w-3.5 h-3.5 text-[#5A7447] shrink-0" />
+                <span className="truncate">
+                  <strong className="text-[#0F4E77]">AI Resume Agent</strong>
+                  <span className="text-[#748066] mx-1.5">&bull;</span>
+                  <span>
+                    5 tailored suggestions generated for{' '}
+                    {(state.personal.jobTitle || '').trim()
+                      ? state.personal.jobTitle.trim()
+                      : 'your profile'}
+                  </span>
+                </span>
+              </span>
+              <ArrowUpRight className="w-3.5 h-3.5 text-[#4D663B] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform shrink-0" />
+            </button>
+
+            {/* MODULE 1: IDENTITY & ROLE */}
+            <div className="rounded-[18px] border border-[var(--border-warm)] bento-plate p-5 space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <div className="inline-flex items-baseline gap-2">
-                  <span className="font-mono-tabular text-xs font-semibold text-[#0F4E77]">
+                  <span className="font-mono-tabular text-xs font-bold text-[#0F4E77]">
                     01.
                   </span>
-                  <h2 className="font-editorial text-base sm:text-lg font-semibold text-[#372516]">
+                  <h2 className="font-editorial text-base sm:text-lg font-semibold text-[#1C1712]">
                     Identity &amp; Role
                   </h2>
                 </div>
@@ -603,9 +608,12 @@ export const FormEditor: React.FC<FormEditorProps> = ({
                     });
                     setCheckedResponsibilities(initialChecks);
                   }}
-                  className="btn-tactile h-8 px-2.5 rounded-lg border-[#372516]/40 bg-[#89A377] text-[11px] font-bold text-[#372516] hover:bg-[#7A9468] cursor-pointer whitespace-nowrap"
+                  className="btn-mb-matcha h-8 pl-3 pr-1 rounded-[10px] text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                 >
-                  + Customize Your Own
+                  <span>Role Bullets Drawer</span>
+                  <span className="chevron-pill h-6 w-6 rounded-[7px] inline-flex items-center justify-center shrink-0">
+                    <ChevronDown className="w-3.5 h-3.5 text-[#1C1712]" />
+                  </span>
                 </button>
               </div>
 
@@ -624,81 +632,132 @@ export const FormEditor: React.FC<FormEditorProps> = ({
                     }))
                   }
                   placeholder="SHIKKAT HOSSAIN SHUVO"
-                  className={`${INPUT_CLASS} font-bold`}
+                  className={`${INPUT_CLASS} font-bold tracking-wide`}
                 />
               </div>
 
               <div>
-                <JobCategorySelector
-                  compact
-                  selectedLabel={selectedCategoryLabel || state.personal.jobTitle}
-                  onSelect={handleSelectJobCategory}
-                />
-              </div>
-
-              <div>
-                <label className={LABEL_CLASS} htmlFor="cv-jobtitle">
-                  Job Title / Headline (Click caret for role presets &amp; bullets)
+                <label className={LABEL_CLASS} htmlFor="cv-role-dropdown">
+                  Role Preset Dropdown
                 </label>
                 <div className="relative flex items-center">
-                  <input
-                    id="cv-jobtitle"
-                    type="text"
-                    value={state.personal.jobTitle}
-                    onChange={(e) =>
+                  <select
+                    id="cv-role-dropdown"
+                    value={
+                      JOB_TITLE_RESPONSIBILITY_MAP.some((r) => r.title === state.personal.jobTitle)
+                        ? state.personal.jobTitle
+                        : '__custom__'
+                    }
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (val === '__custom__') return;
+                      const found = JOB_TITLE_RESPONSIBILITY_MAP.find((r) => r.title === val);
+                      if (found) setSelectedJobMapItem(found);
                       onChange((prev) => ({
                         ...prev,
-                        personal: { ...prev.personal, jobTitle: e.target.value },
-                      }))
-                    }
-                    placeholder="Proprietor / CEO — Operations & Management"
-                    className={`${INPUT_CLASS} pr-10 font-medium`}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsJobTitleModalOpen(true);
-                      const initialChecks: Record<string, boolean> = {};
-                      selectedJobMapItem.responsibilities.forEach((_, i) => {
-                        initialChecks[i] = true;
-                      });
-                      setCheckedResponsibilities(initialChecks);
+                        personal: { ...prev.personal, jobTitle: val },
+                      }));
+                      onToast?.(`Active role updated: ${val}`);
                     }}
-                    className="btn-tactile absolute right-2 h-7 w-7 rounded-lg border-[#372516]/30 bg-[#E7BD8B] text-[#372516] flex items-center justify-center cursor-pointer"
-                    title="Open Job Titles & Responsibilities Drawer"
+                    className={`${INPUT_CLASS} appearance-none h-[42px] py-0 pr-10 font-semibold cursor-pointer`}
                   >
-                    <ChevronDown className="w-4 h-4" />
-                  </button>
+                    {JOB_TITLE_RESPONSIBILITY_MAP.map((role) => (
+                      <option key={role.title} value={role.title} className="bg-[#FAF9F4] text-[#1C1712]">
+                        {role.title}
+                      </option>
+                    ))}
+                    {!JOB_TITLE_RESPONSIBILITY_MAP.some((r) => r.title === state.personal.jobTitle) && (
+                      <option value="__custom__" className="bg-[#FAF9F4] text-[#1C1712]">
+                        {state.personal.jobTitle || 'Custom Headline'}
+                      </option>
+                    )}
+                  </select>
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none chevron-pill absolute right-1.5 h-7 w-7 rounded-lg inline-flex items-center justify-center"
+                  >
+                    <ChevronDown className="w-4 h-4 text-[#1C1712]" />
+                  </span>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className={LABEL_CLASS} htmlFor="cv-jobtitle">
+                    Custom Headline
+                  </label>
+                  <div className="relative flex items-center">
+                    <input
+                      id="cv-jobtitle"
+                      type="text"
+                      value={state.personal.jobTitle}
+                      onChange={(e) =>
+                        onChange((prev) => ({
+                          ...prev,
+                          personal: { ...prev.personal, jobTitle: e.target.value },
+                        }))
+                      }
+                      placeholder="Proprietor / CEO — Operations & Management"
+                      className={`${INPUT_CLASS} h-[42px] py-0 pr-10 font-medium`}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsJobTitleModalOpen(true);
+                        const initialChecks: Record<string, boolean> = {};
+                        selectedJobMapItem.responsibilities.forEach((_, i) => {
+                          initialChecks[i] = true;
+                        });
+                        setCheckedResponsibilities(initialChecks);
+                      }}
+                      className="chevron-pill absolute right-1.5 h-7 w-7 rounded-lg flex items-center justify-center cursor-pointer"
+                      title="Open Job Titles & Responsibilities Drawer"
+                    >
+                      <ChevronDown className="w-4 h-4 text-[#1C1712]" />
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <label className={LABEL_CLASS}>Job Category Auto-Fill</label>
+                  <JobCategorySelector
+                    compact
+                    selectedLabel={selectedCategoryLabel || state.personal.jobTitle}
+                    onSelect={handleSelectJobCategory}
+                  />
                 </div>
               </div>
             </div>
 
-            {/* 02. Professional Summary (Active prominent, others compact & expandable) */}
-            <div className="rounded-[16px] border border-[#D8C7B2] ef-card p-5 space-y-4">
+            {/* MODULE 2: 5 AI SUGGESTIONS */}
+            <div
+              id="bento-ai-suggestions"
+              className="rounded-[18px] border border-[var(--border-warm)] bento-plate p-5 space-y-4"
+            >
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <div className="inline-flex items-baseline gap-2">
-                  <span className="font-mono-tabular text-xs font-semibold text-[#0F4E77]">
+                  <span className="font-mono-tabular text-xs font-bold text-[#734A22]">
                     02.
                   </span>
-                  <h2 className="font-editorial text-base sm:text-lg font-semibold text-[#372516]">
-                    Professional Summary
+                  <h2 className="font-editorial text-base sm:text-lg font-semibold text-[#1C1712]">
+                    5 AI Summary Suggestions
                   </h2>
                 </div>
 
-                {/* Clean EN | বাংলা Segmented Toggle */}
+                {/* Tactile EN | বাংলা Segmented Toggle */}
                 <div
                   role="group"
                   aria-label="Toggle summary language helper"
-                  className="bg-[#EDE6DA] border border-[#D8C7B2]/80 inline-flex items-center gap-0.5 p-0.5 rounded-[12px]"
+                  className="ef-subplate-gray inline-flex items-center gap-[2px] p-[3px] rounded-[12px]"
                 >
                   <button
                     type="button"
                     onClick={() => setSummaryLangMode('en')}
                     aria-pressed={summaryLangMode === 'en'}
-                    className={`h-7 px-3 rounded-[9px] text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                    className={`h-7 px-3 rounded-[9px] text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap ${
                       summaryLangMode === 'en'
-                        ? 'bg-[#0F4E77] text-white'
-                        : 'text-[#6B5544] hover:text-[#372516]'
+                        ? 'btn-mb-sea'
+                        : 'text-[#3A352D] hover:text-[#1C1712]'
                     }`}
                   >
                     EN
@@ -707,94 +766,103 @@ export const FormEditor: React.FC<FormEditorProps> = ({
                     type="button"
                     onClick={() => setSummaryLangMode('bn')}
                     aria-pressed={summaryLangMode === 'bn'}
-                    className={`h-7 px-3 rounded-[9px] text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                    className={`h-7 px-3 rounded-[9px] text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap ${
                       summaryLangMode === 'bn'
-                        ? 'bg-[#89A377] text-[#372516]'
-                        : 'text-[#6B5544] hover:text-[#372516]'
+                        ? 'btn-mb-matcha'
+                        : 'text-[#3A352D] hover:text-[#1C1712]'
                     }`}
                   >
-                    EN | বাংলা
+                    বাংলা
                   </button>
                 </div>
               </div>
 
-              <div className="space-y-2">
+              <div className="space-y-2.5">
                 {getSummarySuggestionsForRole(state.personal.jobTitle, summaryPresets).map((choice, idx) => {
                   const isApplied =
                     state.summary.trim() === choice.en.trim() ||
                     (!state.summary.trim() && idx === 0);
-                  const isExpanded = isApplied || expandedSummaryId === choice.id;
+                  const isExpanded =
+                    isApplied || expandedSummaryId === choice.id || hoveredSummaryId === choice.id;
                   return (
                     <div
                       key={choice.id}
-                      className={`rounded-[14px] border transition-colors ${
+                      onMouseEnter={() => setHoveredSummaryId(choice.id)}
+                      onMouseLeave={() =>
+                        setHoveredSummaryId((prev) => (prev === choice.id ? null : prev))
+                      }
+                      onMouseMove={(e) => {
+                        const rect = e.currentTarget.getBoundingClientRect();
+                        e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+                        e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
+                      }}
+                      onClick={() => {
+                        onChange((prev) => ({ ...prev, summary: choice.en }));
+                        setExpandedSummaryId(choice.id);
+                        onToast?.(`Applied Summary: ${choice.title}`);
+                      }}
+                      role="radio"
+                      aria-checked={isApplied}
+                      tabIndex={0}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          onChange((prev) => ({ ...prev, summary: choice.en }));
+                          setExpandedSummaryId(choice.id);
+                          onToast?.(`Applied Summary: ${choice.title}`);
+                        }
+                      }}
+                      className={`ai-summary-card rounded-[15px] border cursor-pointer ${
                         isApplied
-                          ? 'ai-summary-card-active text-[#372516] p-4'
-                          : 'border-[#E6DAC9] bg-[#FAF8F5] hover:border-[#E7BD8B] px-3.5 py-2.5'
+                          ? 'ai-summary-card-active p-4'
+                          : 'px-3.5 py-3'
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (isApplied) return;
-                            setExpandedSummaryId((prev) =>
-                              prev === choice.id ? null : choice.id
-                            );
-                          }}
-                          className="flex-1 text-left flex items-center gap-2 min-w-0 cursor-pointer"
-                        >
-                          <span className="font-mono-tabular text-[11px] font-semibold text-[#0F4E77] shrink-0">
+                      <div className="relative z-10 flex items-center justify-between gap-2.5">
+                        <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                          {/* Tactile Radio Indicator */}
+                          <span
+                            className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 transition-colors ${
+                              isApplied
+                                ? 'border-[#5F794B] bg-[#DCE8CC]'
+                                : 'border-[#8D997D] bg-[#FAF9F4]'
+                            }`}
+                          >
+                            {isApplied && (
+                              <span className="w-2 h-2 rounded-full bg-[#4D663B]" />
+                            )}
+                          </span>
+                          <span className="font-mono-tabular text-[11px] font-bold text-[#0F4E77] shrink-0">
                             0{idx + 1}.
                           </span>
-                          <span className="text-xs font-bold text-[#372516] truncate">
+                          <span className="text-xs font-bold text-[#1C1712] truncate">
                             {choice.title}
                           </span>
-                          <span className="hidden sm:inline text-[11px] text-[#6B5544] truncate">
-                            · {choice.angle}
+                          <span className="hidden sm:inline text-[11px] text-[#3A352D] truncate">
+                            &bull; {choice.angle}
                           </span>
-                        </button>
+                        </div>
 
                         {isApplied ? (
-                          <span className="inline-flex items-center gap-1 rounded-[8px] bg-[#FBD271] border border-[#C99B3B]/80 px-2 py-0.5 text-[10px] font-bold text-[#372516] shrink-0">
+                          <span className="inline-flex items-center gap-1 rounded-[8px] bg-gradient-to-t from-[#C2CF9E] to-[#F2F5DC] border border-[#96A870] px-2 py-0.5 text-[10px] font-extrabold text-[#1C1712] shrink-0">
                             <Check className="w-3 h-3" />
                             Active
                           </span>
                         ) : (
-                          <div className="flex items-center gap-2 shrink-0">
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setExpandedSummaryId((prev) =>
-                                  prev === choice.id ? null : choice.id
-                                )
-                              }
-                              className="text-[11px] font-medium text-[#6B5544] hover:text-[#372516] cursor-pointer"
-                            >
-                              {isExpanded ? 'Hide' : 'Read'}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                onChange((prev) => ({ ...prev, summary: choice.en }));
-                                onToast?.(`Applied Summary: ${choice.title}`);
-                              }}
-                              className="rounded-[8px] border border-[#D8C7B2] bg-white hover:bg-[#FEF4D1] hover:border-[#C99B3B] px-2.5 py-0.5 text-[11px] font-semibold text-[#372516] transition-colors cursor-pointer"
-                            >
-                              Use
-                            </button>
-                          </div>
+                          <span className="text-[10px] font-semibold text-[#734A22] shrink-0">
+                            Click to Apply
+                          </span>
                         )}
                       </div>
 
                       {isExpanded && (
-                        <div className="bn-reveal mt-2 pt-2 border-t border-[#D8C7B2]/60 space-y-1.5">
-                          <p className="text-xs text-[#4A3525] leading-relaxed">
+                        <div className="relative z-10 bn-reveal mt-2.5 pt-2.5 border-t border-[var(--border-warm)] space-y-1.5">
+                          <p className="text-xs text-[#3A352D] leading-relaxed">
                             {choice.en}
                           </p>
                           {summaryLangMode === 'bn' && (
-                            <p className="text-[11px] font-medium text-[#5C4A3A] leading-relaxed pt-1 border-t border-[#E6DAC9]/70">
-                              <span className="font-semibold text-[#0F4E77] mr-1">বাংলা:</span>
+                            <p className="text-[11px] font-medium text-[#1C1712] leading-relaxed pt-1.5 border-t border-[var(--border-warm)]">
+                              <span className="font-bold text-[#4D663B] mr-1">বাংলা:</span>
                               {choice.bn}
                             </p>
                           )}
@@ -804,35 +872,66 @@ export const FormEditor: React.FC<FormEditorProps> = ({
                   );
                 })}
               </div>
+
+              <div className="pt-1 space-y-2.5">
+                <button
+                  type="button"
+                  onClick={() => setShowCustomSummaryBox((v) => !v)}
+                  className="btn-mb-honey w-full h-10 rounded-[12px] text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>
+                    {showCustomSummaryBox ? 'Hide Custom Summary Editor' : '+ Customize Your Own'}
+                  </span>
+                </button>
+
+                {showCustomSummaryBox && (
+                  <div className="bn-reveal space-y-1.5">
+                    <label className={LABEL_CLASS} htmlFor="bento-custom-summary">
+                      Custom Career Summary
+                    </label>
+                    <textarea
+                      id="bento-custom-summary"
+                      rows={3}
+                      value={state.summary}
+                      onChange={(e) =>
+                        onChange((prev) => ({ ...prev, summary: e.target.value }))
+                      }
+                      placeholder="Write or refine your bespoke executive summary..."
+                      className={`${INPUT_CLASS} leading-relaxed`}
+                    />
+                  </div>
+                )}
+              </div>
             </div>
 
-            {/* 03. Core Skills & Languages (Clean Matcha Sub-Plate, No Heavy Chip Shadows) */}
-            <div className="ef-subplate-mint rounded-[16px] p-5 space-y-3.5">
+            {/* MODULE 3: CORE SKILLS & LANGUAGES (GRADIENT PILL CHIPS) */}
+            <div className="rounded-[18px] border border-[var(--border-warm)] bento-plate p-5 space-y-4">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <div className="inline-flex items-baseline gap-2">
-                  <span className="font-mono-tabular text-xs font-semibold text-[#4A6439]">
+                  <span className="font-mono-tabular text-xs font-bold text-[#4D663B]">
                     03.
                   </span>
-                  <h2 className="font-editorial text-base sm:text-lg font-semibold text-[#372516]">
+                  <h2 className="font-editorial text-base sm:text-lg font-semibold text-[#1C1712]">
                     Core Skills &amp; Languages
                   </h2>
                 </div>
                 <button
                   type="button"
                   onClick={() => setShowQuickAddSkill((v) => !v)}
-                  className="h-7.5 px-3 rounded-[10px] border border-[#6F8B5D] bg-[#89A377] text-xs font-semibold text-[#372516] hover:bg-[#7A9468] inline-flex items-center gap-1 cursor-pointer transition-colors"
+                  className="btn-mb-matcha h-8 px-3.5 rounded-full text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add Skill</span>
                 </button>
               </div>
 
-              {/* Clean Flat Skill Chips (Restrained Borders, Zero Heavy Shadows) */}
+              {/* Uniform Muted Skill Pill Chips */}
               <div className="flex flex-wrap gap-2">
                 {state.skills.map((skill, idx) => (
                   <span
                     key={skill.id}
-                    className={`inline-flex items-center gap-1.5 rounded-[10px] border px-3 py-1 text-xs font-semibold ${getSkillChipClass(
+                    className={`h-8 inline-flex items-center gap-1.5 rounded-full px-3 text-xs font-semibold ${getSkillChipClass(
                       skill.name,
                       idx
                     )}`}
@@ -846,7 +945,7 @@ export const FormEditor: React.FC<FormEditorProps> = ({
                           skills: prev.skills.filter((x) => x.id !== skill.id),
                         }))
                       }
-                      className="opacity-70 hover:opacity-100 cursor-pointer"
+                      className="text-[#3A352D] hover:text-[#1C1712] cursor-pointer"
                       aria-label={`Remove ${skill.name}`}
                       title={`Remove ${skill.name}`}
                     >
@@ -879,12 +978,12 @@ export const FormEditor: React.FC<FormEditorProps> = ({
                     value={quickSkillInput}
                     onChange={(e) => setQuickSkillInput(e.target.value)}
                     placeholder="Add skill (e.g. Strategic Planning)..."
-                    className="flex-1 h-9 rounded-lg border border-[#89A377] bg-white px-3 text-xs text-[#372516] focus:outline-none focus:border-[#0F4E77]"
+                    className="flex-1 h-9 rounded-xl border border-[var(--border-warm)] ef-input px-3 text-xs focus:outline-none focus:border-[#0F4E77]"
                     autoFocus
                   />
                   <button
                     type="submit"
-                    className="btn-tactile h-9 px-3.5 rounded-lg border-[#372516]/40 bg-[#89A377] text-xs font-bold text-[#372516] cursor-pointer"
+                    className="btn-mb-lemon h-9 px-4 rounded-xl text-xs font-bold cursor-pointer"
                   >
                     Add
                   </button>
@@ -892,8 +991,8 @@ export const FormEditor: React.FC<FormEditorProps> = ({
               )}
 
               {/* Languages Row */}
-              <div className="pt-2.5 border-t border-[#89A377]/55 space-y-2">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-[#372516]">
+              <div className="pt-3 border-t border-[var(--border-warm)] space-y-2.5">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-[#3A352D]">
                   Languages
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -904,7 +1003,7 @@ export const FormEditor: React.FC<FormEditorProps> = ({
                     .map((nativeLang) => (
                       <span
                         key={nativeLang}
-                        className="btn-tactile inline-flex items-center rounded-lg border-[#C8BFB2] bg-[#FAF8F5] px-3 py-1.5 text-xs font-bold text-[#372516]"
+                        className="chip-muted h-8 inline-flex items-center rounded-full px-3 text-xs font-semibold"
                       >
                         {nativeLang} (Native)
                       </span>
@@ -913,7 +1012,7 @@ export const FormEditor: React.FC<FormEditorProps> = ({
                   {state.languages.foreignLanguages.map((lang) => (
                     <span
                       key={lang.id}
-                      className="btn-tactile inline-flex items-center gap-1.5 rounded-lg border-[#0A3552] bg-[#0F4E77] px-3 py-1.5 text-xs font-bold text-white"
+                      className="chip-muted h-8 inline-flex items-center gap-1.5 rounded-full px-3 text-xs font-semibold"
                     >
                       <span>
                         {lang.name}{' '}
@@ -936,7 +1035,7 @@ export const FormEditor: React.FC<FormEditorProps> = ({
                             },
                           }))
                         }
-                        className="opacity-80 hover:opacity-100 cursor-pointer"
+                        className="text-[#3A352D] hover:text-[#1C1712] cursor-pointer"
                         aria-label={`Remove ${lang.name}`}
                       >
                         <X className="w-3 h-3" />
@@ -947,7 +1046,7 @@ export const FormEditor: React.FC<FormEditorProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowQuickAddLang((v) => !v)}
-                    className="btn-tactile inline-flex items-center gap-1 rounded-lg border-[#372516]/40 bg-[#89A377] px-3 py-1.5 text-xs font-bold text-[#372516] hover:bg-[#7A9468] cursor-pointer"
+                    className="btn-mb-matcha h-8 inline-flex items-center gap-1 rounded-full px-3.5 text-xs font-bold cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Add</span>
@@ -967,12 +1066,12 @@ export const FormEditor: React.FC<FormEditorProps> = ({
                       value={newLanguageInput}
                       onChange={(e) => setNewLanguageInput(e.target.value)}
                       placeholder="Add language (e.g. German, French, Arabic)..."
-                      className="flex-1 h-9 rounded-lg border border-[#89A377] bg-white px-3 text-xs text-[#372516] focus:outline-none focus:border-[#0F4E77]"
+                      className="flex-1 h-9 rounded-xl border border-[var(--border-warm)] ef-input px-3 text-xs focus:outline-none focus:border-[#0F4E77]"
                       autoFocus
                     />
                     <button
                       type="submit"
-                      className="btn-tactile h-9 px-3.5 rounded-lg border-[#372516]/40 bg-[#FBD271] text-xs font-bold text-[#372516] cursor-pointer"
+                      className="btn-mb-lemon h-9 px-3.5 rounded-xl text-xs font-bold cursor-pointer"
                     >
                       Save
                     </button>
@@ -981,82 +1080,82 @@ export const FormEditor: React.FC<FormEditorProps> = ({
               </div>
             </div>
 
-            {/* SELECT A4 TEMPLATE QUICK GALLERY */}
-            <div className="rounded-2xl border border-[#C8BFB2] ef-card p-4 space-y-3 shadow-[0_2px_8px_rgba(55,37,22,0.06)]">
+            {/* MODULE 4: FLOWCV TEMPLATE DRAWER (3 TRUE-TO-SCALE MINI A4 THUMBNAILS) */}
+            <div className="rounded-[18px] border border-[var(--border-warm)] bento-plate p-5 space-y-3.5">
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <h2 className="font-display text-xs sm:text-sm font-bold uppercase tracking-wider ef-ink">
-                    SELECT A4 TEMPLATE
-                  </h2>
-                  <p className="text-[11px] ef-ink-muted">
-                    Click any layout to update your live A4 resume preview immediately
+                  <div className="inline-flex items-baseline gap-2">
+                    <span className="font-mono-tabular text-xs font-bold text-[#734A22]">
+                      04.
+                    </span>
+                    <h2 className="font-editorial text-base sm:text-lg font-semibold text-[#1C1712]">
+                      FlowCV Template Drawer
+                    </h2>
+                  </div>
+                  <p className="text-[11px] text-[#3A352D] mt-0.5">
+                    Click any true-to-scale A4 layout to update the right stage live
                   </p>
                 </div>
                 {onOpenTemplateModal && (
                   <button
                     type="button"
                     onClick={onOpenTemplateModal}
-                    className="btn-tactile h-8 px-2.5 rounded-lg border-[#372516]/40 bg-[#89A377] text-[11px] font-bold text-[#372516] hover:bg-[#7A9468] cursor-pointer whitespace-nowrap"
+                    className="btn-mb-sea h-8 px-3 rounded-[10px] text-[11px] font-bold cursor-pointer whitespace-nowrap"
                   >
                     All 32 Layouts
                   </button>
                 )}
               </div>
 
-              <div className="grid grid-cols-3 gap-2.5">
+              <div className="grid grid-cols-3 gap-3">
                 {FEATURED_A4_TEMPLATES.map((tpl) => {
                   const isActive = state.settings.template === tpl.id;
                   return (
-                    <button
-                      key={tpl.id}
-                      type="button"
-                      onClick={() => {
-                        if (onSelectTemplate) {
-                          onSelectTemplate(tpl.id);
-                        } else {
-                          onChange((prev) => ({
-                            ...prev,
-                            settings: { ...prev.settings, template: tpl.id },
-                          }));
-                        }
-                      }}
-                      aria-pressed={isActive}
-                      className={`btn-tactile text-left rounded-xl p-2 cursor-pointer flex flex-col transition-all ${
-                        isActive
-                          ? 'ef-subplate-lemon border-[#C99B3B] ring-2 ring-[#0F4E77]/35'
-                          : 'border-[#D8C7B2] bg-[#FAF8F5] hover:border-[#0F4E77]'
-                      }`}
-                    >
-                      <div className="relative w-full">
-                        <LiveTemplateThumbnail templateId={tpl.id} state={state} />
-                        {isActive && (
-                          <span className="absolute top-1 right-1 inline-flex items-center gap-0.5 rounded bg-[#FBD271] border border-[#C99B3B] px-1.5 py-0.5 text-[9px] font-bold text-[#372516] shadow-xs">
-                            <Check className="w-2.5 h-2.5" />
-                            Active
-                          </span>
-                        )}
+                    <div key={tpl.id} className="flex flex-col min-w-0">
+                      <div className="a4-stack-card">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (onSelectTemplate) {
+                              onSelectTemplate(tpl.id);
+                            } else {
+                              onChange((prev) => ({
+                                ...prev,
+                                settings: { ...prev.settings, template: tpl.id },
+                              }));
+                            }
+                          }}
+                          aria-pressed={isActive}
+                          aria-label={tpl.label}
+                          className={`w-full overflow-hidden rounded-[3px] border p-0 bg-white cursor-pointer transition-colors duration-150 ${
+                            isActive
+                              ? 'border-[#5F794B] ring-2 ring-[#7C9866]/50'
+                              : 'border-[#1C1712]/18 hover:border-[#0F4E77]/65'
+                          }`}
+                        >
+                          <LiveTemplateThumbnail templateId={tpl.id} state={state} flush />
+                        </button>
                       </div>
-                      <div className="mt-2 px-0.5">
-                        <div className="text-[11px] font-bold text-[#372516] leading-tight truncate">
-                          {tpl.label}
-                        </div>
-                        <div className="text-[10px] text-[#5C4A3A] truncate">
-                          {tpl.tag}
-                        </div>
-                      </div>
-                    </button>
+                      <span
+                        className={`mt-2 block w-full text-center text-[11px] font-bold whitespace-nowrap overflow-hidden text-ellipsis ${
+                          isActive ? 'text-[#2D4D24]' : 'text-[#1C1712]'
+                        }`}
+                      >
+                        {tpl.label}
+                      </span>
+                    </div>
                   );
                 })}
               </div>
             </div>
 
             {/* Profile Photo Control */}
-            <div className="rounded-xl border border-[#CBD5E1] ef-card p-4 shadow-[0_2px_6px_rgba(15,23,42,0.05)]">
+            <div className="rounded-[18px] border border-[var(--border-warm)] bento-plate p-4">
               <div className="flex flex-wrap items-center gap-4">
                 <div className="relative shrink-0">
                   {state.personal.photoDataUrl ? (
                     <div
-                      className={`w-20 h-20 overflow-hidden border border-[#CBD5E1] bg-[#F4F6F8] ${
+                      className={`w-20 h-20 overflow-hidden border border-[var(--border-warm)] bg-[#EEF2E4] ${
                         state.personal.photoShape === 'circle'
                           ? 'rounded-full'
                           : state.personal.photoShape === 'square'
@@ -1091,8 +1190,8 @@ export const FormEditor: React.FC<FormEditorProps> = ({
                       />
                     </div>
                   ) : (
-                    <div className="w-20 h-20 rounded-lg border border-dashed border-[#CBD5E1] bg-[#F4F6F8] flex flex-col items-center justify-center text-[#64748B] text-[11px]">
-                      <ImagePlus className="w-5 h-5 mb-0.5 text-[#94A3B8]" />
+                    <div className="w-20 h-20 rounded-lg border border-dashed border-[var(--border-warm)] bg-[#F5F7EE] flex flex-col items-center justify-center text-[#3A352D] text-[11px]">
+                      <ImagePlus className="w-5 h-5 mb-0.5 text-[#3A352D]" />
                       No photo
                     </div>
                   )}
@@ -1110,7 +1209,7 @@ export const FormEditor: React.FC<FormEditorProps> = ({
                     <button
                       type="button"
                       onClick={() => photoInputRef.current?.click()}
-                      className="btn-tactile inline-flex items-center gap-1.5 rounded-lg border-[#372516]/40 bg-[#FBD271] px-3.5 py-2 text-xs font-bold text-[#372516] hover:bg-[#F5C452] cursor-pointer whitespace-nowrap"
+                      className="btn-mb-lemon inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-extrabold cursor-pointer whitespace-nowrap"
                     >
                       <ImagePlus className="w-3.5 h-3.5" />
                       {state.personal.photoDataUrl ? 'Replace Photo' : 'Upload Photo'}
@@ -1131,7 +1230,7 @@ export const FormEditor: React.FC<FormEditorProps> = ({
                             },
                           }))
                         }
-                        className="btn-tactile inline-flex items-center gap-1 rounded-lg border-[#CBD5E1] ef-subtle px-3 py-2 text-xs font-semibold ef-ink-slate hover:border-[#0284C7] cursor-pointer whitespace-nowrap"
+                        className="btn-mb-slate inline-flex items-center gap-1 rounded-xl px-3 py-2 text-xs font-semibold cursor-pointer whitespace-nowrap"
                       >
                         Use Default Photo
                       </button>
@@ -1146,10 +1245,10 @@ export const FormEditor: React.FC<FormEditorProps> = ({
                               personal: { ...prev.personal, hidePhoto: !prev.personal.hidePhoto },
                             }))
                           }
-                          className={`btn-tactile inline-flex items-center gap-1 rounded-lg px-3 py-2 text-xs font-semibold cursor-pointer ${
+                          className={`inline-flex items-center gap-1 rounded-xl px-3 py-2 text-xs font-semibold cursor-pointer ${
                             state.personal.hidePhoto
-                              ? 'border-[#0F172A] bg-[#1E293B] text-white'
-                              : 'border-[#CBD5E1] ef-subtle ef-ink-slate hover:border-[#0284C7]'
+                              ? 'btn-mb-honey'
+                              : 'btn-mb-slate'
                           }`}
                         >
                           <EyeOff className="w-3.5 h-3.5" />
@@ -1169,7 +1268,7 @@ export const FormEditor: React.FC<FormEditorProps> = ({
                               },
                             }))
                           }
-                          className="btn-tactile inline-flex items-center gap-1 rounded-lg border-[#CBD5E1] ef-subtle px-3 py-2 text-xs font-medium ef-ink-slate hover:border-[#0284C7] cursor-pointer"
+                          className="btn-mb-slate inline-flex items-center gap-1 rounded-xl px-3 py-2 text-xs font-medium cursor-pointer"
                         >
                           <X className="w-3.5 h-3.5" />
                           Remove
@@ -1182,7 +1281,7 @@ export const FormEditor: React.FC<FormEditorProps> = ({
                     <div className="space-y-2 pt-1">
                       <div className="flex flex-wrap items-center gap-3">
                         <div className="flex items-center gap-1 text-xs">
-                          <span className="text-[#64748B] mr-1">Shape:</span>
+                          <span className="text-[#3A352D] mr-1">Shape:</span>
                           {(['rounded', 'square', 'circle'] as PhotoShape[]).map((shape) => (
                             <button
                               key={shape}
@@ -1193,10 +1292,10 @@ export const FormEditor: React.FC<FormEditorProps> = ({
                                   personal: { ...prev.personal, photoShape: shape },
                                 }))
                               }
-                              className={`px-2 py-1 rounded text-xs font-medium capitalize cursor-pointer transition-colors ${
+                              className={`px-2 py-1 rounded text-xs font-semibold capitalize cursor-pointer transition-colors ${
                                 state.personal.photoShape === shape
-                                  ? 'bg-[#DCFCE7] text-[#0F172A] border border-[#10B981]'
-                                  : 'bg-[#F4F6F8] text-[#475569] border border-transparent hover:text-[#0F172A]'
+                                  ? 'btn-mb-matcha'
+                                  : 'bg-[#F5F7EE] text-[#3A352D] border border-[var(--border-warm)] hover:text-[#1C1712]'
                               }`}
                             >
                               {shape}
@@ -1204,7 +1303,7 @@ export const FormEditor: React.FC<FormEditorProps> = ({
                           ))}
                         </div>
                         <div className="flex items-center gap-1 text-xs">
-                          <span className="text-[#64748B] mr-1">Crop Fit:</span>
+                          <span className="text-[#3A352D] mr-1">Crop Fit:</span>
                           {(['top', 'center', 'bottom'] as PhotoFocus[]).map((focus) => (
                             <button
                               key={focus}
@@ -1215,10 +1314,10 @@ export const FormEditor: React.FC<FormEditorProps> = ({
                                   personal: { ...prev.personal, photoFocus: focus },
                                 }))
                               }
-                              className={`px-2 py-1 rounded text-xs font-medium capitalize cursor-pointer transition-colors ${
+                              className={`px-2 py-1 rounded text-xs font-semibold capitalize cursor-pointer transition-colors ${
                                 state.personal.photoFocus === focus
-                                  ? 'bg-[#DCFCE7] text-[#0F172A] border border-[#10B981]'
-                                  : 'bg-[#F4F6F8] text-[#475569] border border-transparent hover:text-[#0F172A]'
+                                  ? 'btn-mb-matcha'
+                                  : 'bg-[#F5F7EE] text-[#3A352D] border border-[var(--border-warm)] hover:text-[#1C1712]'
                               }`}
                             >
                               {focus}
@@ -1229,7 +1328,7 @@ export const FormEditor: React.FC<FormEditorProps> = ({
 
                       {/* Photo Zoom Framing Control */}
                       <div className="flex items-center gap-2.5 text-xs">
-                        <label htmlFor="cv-photo-zoom" className="text-[#64748B] whitespace-nowrap">
+                        <label htmlFor="cv-photo-zoom" className="text-[#3A352D] whitespace-nowrap">
                           Zoom:
                         </label>
                         <input
@@ -1248,16 +1347,16 @@ export const FormEditor: React.FC<FormEditorProps> = ({
                               },
                             }))
                           }
-                          className="w-32 accent-[#06B6D4] cursor-pointer"
+                          className="w-32 accent-[#0F4E77] cursor-pointer"
                         />
-                        <span className="font-mono-tabular text-[11px] font-semibold text-[#0F172A]">
+                        <span className="font-mono-tabular text-[11px] font-semibold text-[#1C1712]">
                           {Math.round((state.personal.photoZoom ?? 1) * 100)}%
                         </span>
                       </div>
                     </div>
                   )}
 
-                  {photoError && <p className="text-xs text-red-600">{photoError}</p>}
+                  {photoError && <p className="text-xs text-red-700">{photoError}</p>}
                 </div>
               </div>
             </div>
@@ -1569,23 +1668,31 @@ export const FormEditor: React.FC<FormEditorProps> = ({
                   <label className={LABEL_CLASS} htmlFor="cv-doc-type">
                     Document Type
                   </label>
-                  <select
-                    id="cv-doc-type"
-                    value={state.personal.documentType}
-                    onChange={(e) =>
-                      onChange((prev) => ({
-                        ...prev,
-                        personal: {
-                          ...prev.personal,
-                          documentType: e.target.value as 'Passport' | 'NID',
-                        },
-                      }))
-                    }
-                    className={INPUT_CLASS}
-                  >
-                    <option value="Passport">Passport</option>
-                    <option value="NID">National ID (NID)</option>
-                  </select>
+                  <div className="relative flex items-center">
+                    <select
+                      id="cv-doc-type"
+                      value={state.personal.documentType}
+                      onChange={(e) =>
+                        onChange((prev) => ({
+                          ...prev,
+                          personal: {
+                            ...prev.personal,
+                            documentType: e.target.value as 'Passport' | 'NID',
+                          },
+                        }))
+                      }
+                      className={`${INPUT_CLASS} appearance-none h-[42px] py-0 pr-10 cursor-pointer`}
+                    >
+                      <option value="Passport">Passport</option>
+                      <option value="NID">National ID (NID)</option>
+                    </select>
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none chevron-pill absolute right-1.5 h-7 w-7 rounded-lg inline-flex items-center justify-center"
+                    >
+                      <ChevronDown className="w-4 h-4 text-[#1C1712]" />
+                    </span>
+                  </div>
                 </div>
                 <div className="sm:col-span-2">
                   <label className={LABEL_CLASS} htmlFor="cv-doc-number">
@@ -1763,17 +1870,17 @@ export const FormEditor: React.FC<FormEditorProps> = ({
           <div className="space-y-4">
             <div className="flex items-center justify-between gap-3 flex-wrap">
               <div>
-                <h2 className="font-editorial text-lg font-semibold text-[#372516]">
+                <h2 className="font-editorial text-lg font-semibold text-[#1C1712]">
                   Professional Summary
                 </h2>
-                <p className="text-xs text-[#6B5544] mt-0.5">
+                <p className="text-xs text-[#3A352D] mt-0.5">
                   Select from 5 curated suggestions or refine your career overview below.
                 </p>
               </div>
               <div
                 role="group"
                 aria-label="Toggle summary language helper"
-                className="ef-subplate-gray inline-flex items-center gap-0.5 p-0.5 rounded-xl"
+                className="ef-subplate-gray inline-flex items-center gap-[2px] p-[3px] rounded-[12px]"
               >
                 <button
                   type="button"
@@ -1782,10 +1889,10 @@ export const FormEditor: React.FC<FormEditorProps> = ({
                     setShowBnSummary(false);
                   }}
                   aria-pressed={summaryLangMode === 'en'}
-                  className={`h-7.5 px-3 rounded-lg text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap ${
+                  className={`h-7 px-3 rounded-[9px] text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap ${
                     summaryLangMode === 'en'
-                      ? 'bg-[#0F4E77] text-white shadow-xs'
-                      : 'text-[#6B5544] hover:text-[#372516]'
+                      ? 'btn-mb-sea'
+                      : 'text-[#3A352D] hover:text-[#1C1712]'
                   }`}
                 >
                   EN
@@ -1797,24 +1904,23 @@ export const FormEditor: React.FC<FormEditorProps> = ({
                     setShowBnSummary(true);
                   }}
                   aria-pressed={summaryLangMode === 'bn'}
-                  className={`h-7.5 px-3 rounded-lg text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap inline-flex items-center gap-1 ${
+                  className={`h-7 px-3 rounded-[9px] text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap ${
                     summaryLangMode === 'bn'
-                      ? 'bg-[#89A377] text-[#372516] shadow-xs'
-                      : 'text-[#6B5544] hover:text-[#372516]'
+                      ? 'btn-mb-matcha'
+                      : 'text-[#3A352D] hover:text-[#1C1712]'
                   }`}
                 >
-                  <Languages className="w-3 h-3" />
-                  <span>EN | বাংলা</span>
+                  বাংলা
                 </button>
               </div>
             </div>
 
             {showBnSummary && (
               <div className="bn-reveal ef-subplate-mint rounded-2xl p-3.5 space-y-1">
-                <div className="text-xs font-bold text-[#372516]">
+                <div className="text-xs font-bold text-[#1C1712]">
                   বাংলা অর্থ ও নির্দেশিকা
                 </div>
-                <p className="text-xs text-[#4A3525] leading-relaxed">
+                <p className="text-xs text-[#3A352D] leading-relaxed">
                   পেশাগত সারাংশ হলো আপনার সিভি-র প্রথম আকর্ষণ। নিচে দেওয়া ৫টি প্রস্তাবনা থেকে আপনার পেশার সাথে মানানসই সারাংশটি বেছে নিন বা নিজের মতো সম্পাদনা করুন।
                 </p>
               </div>
@@ -1823,7 +1929,7 @@ export const FormEditor: React.FC<FormEditorProps> = ({
             {/* 5 Role-Aware AI Summary Choices Quick-Pick Grid */}
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2">
-                <div className="text-xs font-bold uppercase tracking-wider text-[#372516]">
+                <div className="text-xs font-bold uppercase tracking-wider text-[#1C1712]">
                   5 AI Summary Suggestions
                 </div>
                 <span className="text-[11px] font-semibold text-[#0F4E77]">
@@ -1839,10 +1945,15 @@ export const FormEditor: React.FC<FormEditorProps> = ({
                   return (
                     <div
                       key={choice.id}
-                      className={`rounded-[14px] border transition-colors ${
+                      onMouseMove={(e) => {
+                        const rect = e.currentTarget.getBoundingClientRect();
+                        e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+                        e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
+                      }}
+                      className={`ai-summary-card rounded-[14px] border ${
                         isApplied
-                          ? 'ai-summary-card-active text-[#372516] p-4'
-                          : 'border-[#E6DAC9] bg-[#FAF8F5] hover:border-[#E7BD8B] px-3.5 py-2.5'
+                          ? 'ai-summary-card-active text-[#1C1712] p-4'
+                          : 'px-3.5 py-2.5'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
@@ -1856,19 +1967,19 @@ export const FormEditor: React.FC<FormEditorProps> = ({
                           }}
                           className="flex-1 text-left flex items-center gap-2 min-w-0 cursor-pointer"
                         >
-                          <span className="font-mono-tabular text-[11px] font-semibold text-[#0F4E77] shrink-0">
+                          <span className="font-mono-tabular text-[11px] font-bold text-[#0F4E77] shrink-0">
                             0{idx + 1}.
                           </span>
-                          <span className="text-xs font-bold text-[#372516] truncate">
+                          <span className="text-xs font-bold text-[#1C1712] truncate">
                             {choice.title}
                           </span>
-                          <span className="hidden sm:inline text-[11px] text-[#6B5544] truncate">
+                          <span className="hidden sm:inline text-[11px] text-[#3A352D] truncate">
                             · {choice.angle}
                           </span>
                         </button>
 
                         {isApplied ? (
-                          <span className="inline-flex items-center gap-1 rounded-[8px] bg-[#FBD271] border border-[#C99B3B]/80 px-2 py-0.5 text-[10px] font-bold text-[#372516] shrink-0">
+                          <span className="inline-flex items-center gap-1 rounded-[8px] bg-gradient-to-t from-[#C2CF9E] to-[#F2F5DC] border border-[#96A870] px-2 py-0.5 text-[10px] font-extrabold text-[#1C1712] shrink-0">
                             <Check className="w-3 h-3" />
                             Active
                           </span>
@@ -1881,7 +1992,7 @@ export const FormEditor: React.FC<FormEditorProps> = ({
                                   prev === choice.id ? null : choice.id
                                 )
                               }
-                              className="text-[11px] font-medium text-[#6B5544] hover:text-[#372516] cursor-pointer"
+                              className="text-[11px] font-medium text-[#3A352D] hover:text-[#1C1712] cursor-pointer"
                             >
                               {isExpanded ? 'Hide' : 'Read'}
                             </button>
@@ -1891,7 +2002,7 @@ export const FormEditor: React.FC<FormEditorProps> = ({
                                 onChange((prev) => ({ ...prev, summary: choice.en }));
                                 onToast?.(`Applied Summary: ${choice.title}`);
                               }}
-                              className="rounded-[8px] border border-[#D8C7B2] bg-white hover:bg-[#FEF4D1] hover:border-[#C99B3B] px-2.5 py-0.5 text-[11px] font-semibold text-[#372516] transition-colors cursor-pointer"
+                              className="btn-mb-slate rounded-[8px] px-2.5 py-0.5 text-[11px] font-bold cursor-pointer"
                             >
                               Use
                             </button>
@@ -1900,13 +2011,13 @@ export const FormEditor: React.FC<FormEditorProps> = ({
                       </div>
 
                       {isExpanded && (
-                        <div className="bn-reveal mt-2 pt-2 border-t border-[#D8C7B2]/60 space-y-1.5">
-                          <p className="text-xs text-[#4A3525] leading-relaxed">
+                        <div className="bn-reveal mt-2 pt-2 border-t border-[var(--border-warm)] space-y-1.5">
+                          <p className="text-xs text-[#3A352D] leading-relaxed">
                             {choice.en}
                           </p>
                           {summaryLangMode === 'bn' && (
-                            <p className="text-[11px] font-medium text-[#5C4A3A] leading-relaxed pt-1 border-t border-[#E6DAC9]/70">
-                              <span className="font-semibold text-[#0F4E77] mr-1">বাংলা:</span>
+                            <p className="text-[11px] font-medium text-[#1C1712] leading-relaxed pt-1 border-t border-[var(--border-warm)]">
+                              <span className="font-semibold text-[#4D663B] mr-1">বাংলা:</span>
                               {choice.bn}
                             </p>
                           )}
@@ -2230,7 +2341,7 @@ export const FormEditor: React.FC<FormEditorProps> = ({
               <button
                 type="button"
                 onClick={addEducation}
-                className="btn-tactile inline-flex items-center gap-1.5 rounded-xl border-[#372516]/40 bg-[#FBD271] px-3.5 py-2 text-xs font-bold text-[#372516] hover:bg-[#F5C452] whitespace-nowrap shrink-0 cursor-pointer"
+                className="btn-tactile inline-flex items-center gap-1.5 rounded-xl border-[#1C1712]/40 bg-[#FBD271] px-3.5 py-2 text-xs font-bold text-[#1C1712] hover:bg-[#F5C452] whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Add Education
@@ -2456,24 +2567,24 @@ export const FormEditor: React.FC<FormEditorProps> = ({
           <div className="space-y-4">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <h2 className="font-display text-base font-bold text-[#141B24]">
+                <h2 className="font-display text-base font-bold text-[#1C1712]">
                   Language Options
                 </h2>
-                <p className="text-xs text-[#64748B] mt-0.5">
+                <p className="text-xs text-[#3A352D] mt-0.5">
                   Choose common languages or add custom ones with clean proficiency levels.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={addLanguage}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#F2C96B] bg-[#FFE8B3] px-3.5 py-2 text-xs font-bold text-[#0F172A] hover:bg-[#ffdf94] shadow-[0_2px_4px_rgba(15,23,42,0.12)] transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                className="btn-mb-lemon inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-extrabold whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Add Language
               </button>
             </div>
 
-            <div className="rounded-xl border border-[#CBD5E1] bg-white p-4 space-y-3">
+            <div className="rounded-[18px] border border-[var(--border-warm)] bento-plate p-4 space-y-3">
               <div>
                 <label className={LABEL_CLASS} htmlFor="cv-mother-tongues">
                   Mother Tongue(s)
@@ -2494,7 +2605,7 @@ export const FormEditor: React.FC<FormEditorProps> = ({
               </div>
 
               <div>
-                <div className="text-xs font-semibold text-[#475569] mb-1.5">
+                <div className="text-xs font-semibold text-[#3A352D] mb-1.5">
                   Preset Languages
                 </div>
                 <div className="flex flex-wrap gap-1.5">
@@ -2507,13 +2618,13 @@ export const FormEditor: React.FC<FormEditorProps> = ({
                         key={langName}
                         type="button"
                         onClick={() => togglePresetLanguage(langName)}
-                        className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold border transition-all cursor-pointer shadow-[0_2px_4px_rgba(15,23,42,0.08)] ${
+                        className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                           selected
-                            ? 'bg-[#DCEFFB] text-[#0F172A] border-[#60A5FA]'
-                            : 'bg-[#F8FAFC] text-[#334155] border-[#CBD5E1] hover:bg-white hover:border-[#60A5FA]'
+                            ? 'btn-mb-sea'
+                            : 'btn-mb-slate'
                         }`}
                       >
-                        {selected && <Check className="w-3 h-3 text-[#0F172A]" />}
+                        {selected && <Check className="w-3 h-3" />}
                         <span>{langName}</span>
                       </button>
                     );
@@ -2531,7 +2642,7 @@ export const FormEditor: React.FC<FormEditorProps> = ({
                 />
                 <button
                   type="submit"
-                  className="h-10 inline-flex items-center gap-1 rounded-xl border border-[#F2C96B] bg-[#FFE8B3] px-3.5 text-xs font-bold text-[#0F172A] hover:bg-[#ffdf94] shadow-[0_2px_4px_rgba(15,23,42,0.1)] whitespace-nowrap shrink-0 cursor-pointer"
+                  className="btn-mb-lemon h-10 inline-flex items-center gap-1 rounded-xl px-3.5 text-xs font-extrabold whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add</span>
@@ -2540,12 +2651,12 @@ export const FormEditor: React.FC<FormEditorProps> = ({
             </div>
 
             {state.languages.foreignLanguages.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-[#CBD5E1] bg-white p-6 text-center">
-                <p className="text-sm font-medium text-[#141B24]">No additional languages selected</p>
+              <div className="rounded-[18px] border border-dashed border-[var(--border-warm)] bento-plate p-6 text-center">
+                <p className="text-sm font-medium text-[#1C1712]">No additional languages selected</p>
                 <button
                   type="button"
                   onClick={addLanguage}
-                  className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-[#F2C96B] bg-[#FFE8B3] px-3.5 py-2 text-xs font-bold text-[#0F172A] hover:bg-[#ffdf94] shadow-[0_2px_4px_rgba(15,23,42,0.12)] cursor-pointer"
+                  className="btn-mb-lemon mt-3 inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-extrabold cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   Add Language
@@ -2558,7 +2669,7 @@ export const FormEditor: React.FC<FormEditorProps> = ({
                   return (
                     <div
                       key={lang.id}
-                      className="rounded-xl border border-[#CBD5E1] bg-white p-4 space-y-3"
+                      className="rounded-[18px] border border-[var(--border-warm)] bento-plate p-4 space-y-3"
                     >
                       <div className="flex items-center gap-2">
                         <input
@@ -2591,7 +2702,7 @@ export const FormEditor: React.FC<FormEditorProps> = ({
                               },
                             }))
                           }
-                          className="p-2 rounded-lg hover:bg-red-50 text-[#64748B] hover:text-red-600 cursor-pointer shrink-0"
+                          className="p-2 rounded-lg hover:bg-red-50 text-[#3A352D] hover:text-red-700 cursor-pointer shrink-0"
                           title="Remove language"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -2607,10 +2718,10 @@ export const FormEditor: React.FC<FormEditorProps> = ({
                                 key={opt.level}
                                 type="button"
                                 onClick={() => setLanguageProficiency(lang.id, opt.level)}
-                                className={`px-2.5 py-1.5 rounded-lg text-xs font-bold border transition-all cursor-pointer shadow-[0_2px_4px_rgba(15,23,42,0.08)] ${
+                                className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                                   active
-                                    ? 'bg-[#E8EBCB] text-[#0F172A] border-[#9EB270]'
-                                    : 'bg-[#F8FAFC] text-[#334155] border-[#CBD5E1] hover:bg-white'
+                                    ? 'btn-mb-matcha'
+                                    : 'btn-mb-slate'
                                 }`}
                               >
                                 {opt.label}
@@ -2628,14 +2739,14 @@ export const FormEditor: React.FC<FormEditorProps> = ({
                                 : [...prev, lang.id]
                             )
                           }
-                          className="text-[11px] font-semibold text-[#0F4E77] hover:text-[#372516] cursor-pointer"
+                          className="text-[11px] font-semibold text-[#0F4E77] hover:text-[#4D663B] cursor-pointer"
                         >
                           {isAdvancedOpen ? 'Hide Skill Breakdown' : 'Skill Breakdown'}
                         </button>
                       </div>
 
                       {isAdvancedOpen && (
-                        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-2 border-t border-[#E2E8F0]">
+                        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-2 border-t border-[var(--border-warm)]">
                           {(
                             [
                               ['listening', 'Listening'],
@@ -2646,32 +2757,40 @@ export const FormEditor: React.FC<FormEditorProps> = ({
                             ] as const
                           ).map(([field, label]) => (
                             <div key={field}>
-                              <label className="block text-[11px] font-medium text-[#64748B] mb-1 truncate">
+                              <label className="block text-[11px] font-medium text-[#3A352D] mb-1 truncate">
                                 {label}
                               </label>
-                              <select
-                                value={lang[field]}
-                                onChange={(e) =>
-                                  onChange((prev) => ({
-                                    ...prev,
-                                    languages: {
-                                      ...prev.languages,
-                                      foreignLanguages: prev.languages.foreignLanguages.map((x) =>
-                                        x.id === lang.id
-                                          ? { ...x, [field]: e.target.value as LanguageProficiencyLevel }
-                                          : x
-                                      ),
-                                    },
-                                  }))
-                                }
-                                className="w-full rounded-lg border border-[#DCE2E8] bg-white px-2 py-1.5 font-mono-tabular text-xs font-semibold text-[#141B24] focus:border-[#25B9C5] focus:outline-none"
-                              >
-                                {LANGUAGE_LEVELS.map((lvl) => (
-                                  <option key={lvl} value={lvl}>
-                                    {lvl}
-                                  </option>
-                                ))}
-                              </select>
+                              <div className="relative flex items-center">
+                                <select
+                                  value={lang[field]}
+                                  onChange={(e) =>
+                                    onChange((prev) => ({
+                                      ...prev,
+                                      languages: {
+                                        ...prev.languages,
+                                        foreignLanguages: prev.languages.foreignLanguages.map((x) =>
+                                          x.id === lang.id
+                                            ? { ...x, [field]: e.target.value as LanguageProficiencyLevel }
+                                            : x
+                                        ),
+                                      },
+                                    }))
+                                  }
+                                  className="w-full appearance-none rounded-lg border border-[var(--border-warm)] ef-input pl-2 pr-7 py-1.5 font-mono-tabular text-xs font-semibold cursor-pointer focus:border-[#0F4E77] focus:outline-none"
+                                >
+                                  {LANGUAGE_LEVELS.map((lvl) => (
+                                    <option key={lvl} value={lvl} className="bg-[#FAF9F4] text-[#1C1712]">
+                                      {lvl}
+                                    </option>
+                                  ))}
+                                </select>
+                                <span
+                                  aria-hidden="true"
+                                  className="pointer-events-none chevron-pill absolute right-1 h-5 w-5 rounded-[5px] inline-flex items-center justify-center"
+                                >
+                                  <ChevronDown className="w-3 h-3 text-[#1C1712]" />
+                                </span>
+                              </div>
                             </div>
                           ))}
                         </div>
@@ -2699,35 +2818,35 @@ export const FormEditor: React.FC<FormEditorProps> = ({
               <button
                 type="button"
                 onClick={() => setShowBnSkills((prev) => !prev)}
-                className="btn-tactile inline-flex items-center gap-1.5 rounded-xl border-[#372516]/40 bg-[#89A377] px-3 py-2 text-xs font-bold text-[#372516] hover:bg-[#7A9468] cursor-pointer whitespace-nowrap"
+                className="btn-mb-matcha inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold cursor-pointer whitespace-nowrap"
               >
-                <Languages className="w-3.5 h-3.5 text-[#372516]" />
-                <span>{showBnSkills ? 'Hide BN' : 'EN | বাংলা'}</span>
+                <Languages className="w-3.5 h-3.5" />
+                <span>{showBnSkills ? 'Hide বাংলা' : 'বাংলা Guide'}</span>
               </button>
             </div>
 
             {showBnSkills && (
               <div className="ef-subplate-mint rounded-2xl p-3.5 space-y-1.5">
-                <div className="text-xs font-bold text-[#0F172A]">
+                <div className="text-xs font-bold text-[#1C1712]">
                   বাংলা অর্থ ও নির্দেশিকা (Bengali Meaning &amp; Guide):
                 </div>
-                <p className="text-xs text-[#1C1917] leading-relaxed">
+                <p className="text-xs text-[#3A352D] leading-relaxed">
                   দক্ষতা বা স্কিলস অংশে আপনার প্রযুক্তিগত দক্ষতা (Technical Skills), ডিজিটাল দক্ষতা এবং ব্যক্তিগত গুণাবলী (Soft Skills) যুক্ত করতে পারেন।
                 </p>
               </div>
             )}
 
-            {/* Colored Chips Sub-Plate */}
+            {/* Uniform Muted Chips Sub-Plate */}
             {state.skills.length > 0 && (
               <div className="ef-subplate-mint rounded-2xl p-4 space-y-2.5">
-                <div className="text-xs font-bold uppercase tracking-wider text-[#0F172A]">
+                <div className="text-xs font-bold uppercase tracking-wider text-[#1C1712]">
                   Active Core Skills
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {state.skills.map((skill, idx) => (
                     <span
                       key={skill.id}
-                      className={`btn-tactile inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold ${getSkillChipClass(
+                      className={`h-8 inline-flex items-center gap-1.5 rounded-full px-3 text-xs font-semibold ${getSkillChipClass(
                         skill.name,
                         idx
                       )}`}
@@ -2741,7 +2860,7 @@ export const FormEditor: React.FC<FormEditorProps> = ({
                             skills: prev.skills.filter((x) => x.id !== skill.id),
                           }))
                         }
-                        className="opacity-75 hover:opacity-100 cursor-pointer"
+                        className="text-[#3A352D] hover:text-[#1C1712] cursor-pointer"
                         aria-label={`Remove ${skill.name}`}
                       >
                         <X className="w-3 h-3" />
@@ -2760,48 +2879,72 @@ export const FormEditor: React.FC<FormEditorProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className={LABEL_CLASS}>Category</label>
-                  <select
-                    value={newSkillCategory}
-                    onChange={(e) =>
-                      setNewSkillCategory(e.target.value as SkillItem['category'])
-                    }
-                    className={INPUT_CLASS}
-                  >
-                    <option value="digital">Digital Skills</option>
-                    <option value="technical">Technical Skills</option>
-                    <option value="soft">Organisational &amp; Soft Skills</option>
-                  </select>
+                  <div className="relative flex items-center">
+                    <select
+                      value={newSkillCategory}
+                      onChange={(e) =>
+                        setNewSkillCategory(e.target.value as SkillItem['category'])
+                      }
+                      className={`${INPUT_CLASS} appearance-none h-[42px] py-0 pr-10 cursor-pointer`}
+                    >
+                      <option value="digital">Digital Skills</option>
+                      <option value="technical">Technical Skills</option>
+                      <option value="soft">Organisational &amp; Soft Skills</option>
+                    </select>
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none chevron-pill absolute right-1.5 h-7 w-7 rounded-lg inline-flex items-center justify-center"
+                    >
+                      <ChevronDown className="w-4 h-4 text-[#1C1712]" />
+                    </span>
+                  </div>
                 </div>
 
                 {newSkillCategory === 'digital' ? (
                   <div>
                     <label className={LABEL_CLASS}>Digital Competency Area</label>
-                    <select
-                      value={newSkillDomain}
-                      onChange={(e) => setNewSkillDomain(e.target.value)}
-                      className={INPUT_CLASS}
-                    >
-                      {DIGITAL_SKILL_AREAS.map((area) => (
-                        <option key={area} value={area}>
-                          {area}
-                        </option>
-                      ))}
-                    </select>
+                    <div className="relative flex items-center">
+                      <select
+                        value={newSkillDomain}
+                        onChange={(e) => setNewSkillDomain(e.target.value)}
+                        className={`${INPUT_CLASS} appearance-none h-[42px] py-0 pr-10 cursor-pointer`}
+                      >
+                        {DIGITAL_SKILL_AREAS.map((area) => (
+                          <option key={area} value={area}>
+                            {area}
+                          </option>
+                        ))}
+                      </select>
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none chevron-pill absolute right-1.5 h-7 w-7 rounded-lg inline-flex items-center justify-center"
+                      >
+                        <ChevronDown className="w-4 h-4 text-[#1C1712]" />
+                      </span>
+                    </div>
                   </div>
                 ) : (
                   <div>
                     <label className={LABEL_CLASS}>Proficiency Level (1–5)</label>
-                    <select
-                      value={newSkillLevel}
-                      onChange={(e) => setNewSkillLevel(Number(e.target.value))}
-                      className={`${INPUT_CLASS} font-mono-tabular`}
-                    >
-                      <option value={5}>5 — Expert</option>
-                      <option value={4}>4 — Advanced</option>
-                      <option value={3}>3 — Proficient</option>
-                      <option value={2}>2 — Intermediate</option>
-                      <option value={1}>1 — Basic</option>
-                    </select>
+                    <div className="relative flex items-center">
+                      <select
+                        value={newSkillLevel}
+                        onChange={(e) => setNewSkillLevel(Number(e.target.value))}
+                        className={`${INPUT_CLASS} appearance-none h-[42px] py-0 pr-10 font-mono-tabular cursor-pointer`}
+                      >
+                        <option value={5}>5 — Expert</option>
+                        <option value={4}>4 — Advanced</option>
+                        <option value={3}>3 — Proficient</option>
+                        <option value={2}>2 — Intermediate</option>
+                        <option value={1}>1 — Basic</option>
+                      </select>
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none chevron-pill absolute right-1.5 h-7 w-7 rounded-lg inline-flex items-center justify-center"
+                      >
+                        <ChevronDown className="w-4 h-4 text-[#1C1712]" />
+                      </span>
+                    </div>
                   </div>
                 )}
               </div>
@@ -2846,7 +2989,7 @@ export const FormEditor: React.FC<FormEditorProps> = ({
                   </div>
 
                   {items.length === 0 ? (
-                    <p className="text-xs text-[#94A3B8]">No skills in this category yet.</p>
+                    <p className="text-xs text-[#3A352D]">No skills in this category yet.</p>
                   ) : (
                     <div className="divide-y divide-[#F1F5F9]">
                       {items.map((skill) => (
@@ -3568,25 +3711,25 @@ export const FormEditor: React.FC<FormEditorProps> = ({
           role="dialog"
           aria-modal="true"
           onClick={() => setIsJobTitleModalOpen(false)}
-          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-[#372516]/45 backdrop-blur-[2px] p-3 sm:p-6 overflow-y-auto"
+          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-[#2B3221]/45 backdrop-blur-[4px] p-3 sm:p-6 overflow-y-auto"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl rounded-2xl border border-[#D8C7B2] ef-card shadow-[0_20px_50px_rgba(55,37,22,0.18)] overflow-hidden my-auto flex flex-col max-h-[90vh]"
+            className="modal-slide-right w-full max-w-2xl rounded-[20px] border border-[var(--border-warm)] ef-workspace shadow-[0_24px_60px_rgba(28,23,18,0.22)] overflow-hidden my-auto flex flex-col max-h-[90vh]"
           >
-            <div className="bg-[#0F4E77] text-white px-5 py-4 flex items-center justify-between gap-3">
+            <div className="bg-gradient-to-b from-[#2B7A9B] to-[#1D5F7A] text-white px-5 py-4 flex items-center justify-between gap-3 border-b border-[#174E65]/30">
               <div>
                 <h3 className="font-editorial text-lg font-semibold">
                   Select Job Title &amp; Key Responsibilities
                 </h3>
-                <p className="text-xs text-white/85 mt-0.5">
+                <p className="text-xs text-white/90 mt-0.5">
                   Choose a professional headline and check achievement bullet options to populate your CV.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setIsJobTitleModalOpen(false)}
-                className="rounded-lg p-1.5 text-white/80 hover:bg-white/15 hover:text-white cursor-pointer"
+                className="rounded-lg p-1.5 text-white/85 hover:bg-white/15 hover:text-white cursor-pointer"
                 aria-label="Close job title selector"
               >
                 <X className="w-5 h-5" />
@@ -3614,25 +3757,25 @@ export const FormEditor: React.FC<FormEditorProps> = ({
                         aria-pressed={active}
                         className={`ai-summary-card text-left p-3 rounded-xl border text-xs font-semibold cursor-pointer ${
                           active
-                            ? 'ai-summary-card-active text-[#372516]'
-                            : 'ef-subtle text-[#4A3525] border-[#D8C7B2] hover:border-[#0F4E77]/65'
+                            ? 'ai-summary-card-active text-[#1C1712]'
+                            : 'text-[#3A352D] border-[var(--border-warm)] hover:border-[#0F4E77]/55'
                         }`}
                       >
                         <div className="text-[10px] font-bold uppercase tracking-wide text-[#0F4E77]">
                           {item.category}
                         </div>
-                        <div className="mt-0.5 text-[#372516]">{item.title}</div>
+                        <div className="mt-0.5 text-[#1C1712]">{item.title}</div>
                       </button>
                     );
                   })}
                 </div>
               </div>
 
-              <div className="space-y-2 pt-3 border-t border-[#E6DAC9]">
-                <div className="text-xs font-bold uppercase tracking-wider text-[#372516]">
+              <div className="space-y-2 pt-3 border-t border-[var(--border-warm)]">
+                <div className="text-xs font-bold uppercase tracking-wider text-[#1C1712]">
                   Key Responsibilities &amp; Achievements (Select Bullets)
                 </div>
-                <p className="text-xs text-[#6B5544]">
+                <p className="text-xs text-[#3A352D]">
                   Checked items will be formatted as bullet points in your Work Experience highlights.
                 </p>
                 <div className="space-y-2">
@@ -3643,8 +3786,8 @@ export const FormEditor: React.FC<FormEditorProps> = ({
                         key={idx}
                         className={`flex items-start gap-2.5 rounded-xl border p-3 cursor-pointer transition-colors ${
                           isChecked
-                            ? 'border-[#89A377] bg-[#E7F0E2]/55'
-                            : 'border-[#D8C7B2] ef-subtle hover:border-[#0F4E77]/50'
+                            ? 'ef-subplate-mint border-[#5F794B]/60'
+                            : 'border-[var(--border-warm)] ef-subtle hover:border-[#0F4E77]/50'
                         }`}
                       >
                         <input
@@ -3658,7 +3801,7 @@ export const FormEditor: React.FC<FormEditorProps> = ({
                           }
                           className="mt-0.5 w-4 h-4 accent-[#0F4E77]"
                         />
-                        <span className="text-xs text-[#372516] leading-relaxed">{resp}</span>
+                        <span className="text-xs text-[#1C1712] leading-relaxed">{resp}</span>
                       </label>
                     );
                   })}
@@ -3666,11 +3809,11 @@ export const FormEditor: React.FC<FormEditorProps> = ({
               </div>
             </div>
 
-            <div className="ef-subtle border-t border-[#D8C7B2] px-5 py-3.5 flex items-center justify-between gap-3">
+            <div className="bg-gradient-to-b from-[#EDF2E3] to-[#E2EBD1] border-t border-[var(--border-warm)] px-5 py-3.5 flex items-center justify-between gap-3">
               <button
                 type="button"
                 onClick={() => setIsJobTitleModalOpen(false)}
-                className="btn-tactile h-9 px-4 rounded-xl border-[#D8C7B2] ef-card text-xs font-bold text-[#372516] hover:border-[#0F4E77] cursor-pointer"
+                className="btn-mb-slate h-9 px-4 rounded-xl text-xs font-bold cursor-pointer"
               >
                 Cancel
               </button>
@@ -3712,7 +3855,7 @@ export const FormEditor: React.FC<FormEditorProps> = ({
                   setIsJobTitleModalOpen(false);
                   onToast?.(`Applied Job Title & responsibilities for "${selectedJobMapItem.title}"`);
                 }}
-                className="btn-tactile h-9 px-5 rounded-xl border-[#C99B3B] bg-[#FBD271] text-xs font-bold text-[#372516] hover:bg-[#F5C553] cursor-pointer"
+                className="btn-mb-lemon h-9 px-5 rounded-xl text-xs font-extrabold cursor-pointer"
               >
                 Apply Job Title &amp; Experience Bullets
               </button>
